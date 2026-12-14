@@ -1,0 +1,902 @@
+[
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify √200 − √72.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Simplify each surd: √200 = √(100 × 2) = 10√2, and √72 = √(36 × 2) = 6√2. Therefore, 10√2 − 6√2 = 4√2.",
+    "source": {
+      "label": "2025 WASSCE Mathematics Objective Test",
+      "year": 2025,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "8√2", "position": 1, "isCorrect": false },
+      { "label": "4√2", "position": 2, "isCorrect": true },
+      { "label": "2√2", "position": 3, "isCorrect": false },
+      { "label": "10√2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "If (3 − 4√2)(1 + 3√2) = a + b√2, find the value of a.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Expand: (3 − 4√2)(1 + 3√2) = 3 + 9√2 − 4√2 − 24 = −21 + 5√2. Comparing with a + b√2 gives a = −21.",
+    "source": {
+      "label": "2024 WASSCE Mathematics Objective Test",
+      "year": 2024,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "5", "position": 1, "isCorrect": false },
+      { "label": "−5", "position": 2, "isCorrect": false },
+      { "label": "−21", "position": 3, "isCorrect": true },
+      { "label": "21", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "If (3 − 4√2)(1 + 3√2) = a + b√2, find the value of b.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Expanding (3 − 4√2)(1 + 3√2) gives 3 + 9√2 − 4√2 − 12(2) = −21 + 5√2. Comparing coefficients with a + b√2 yields b = 5.",
+    "source": {
+      "label": "2024 WASSCE Mathematics Objective Test",
+      "year": 2024,
+      "reference": "Question 7"
+    },
+    "options": [
+      { "label": "5", "position": 1, "isCorrect": true },
+      { "label": "−5", "position": 2, "isCorrect": false },
+      { "label": "−21", "position": 3, "isCorrect": false },
+      { "label": "13", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify 3√12 + 10√3 − 6√3.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Rewrite √12 as √(4 × 3) = 2√3. Thus 3√12 = 3(2√3) = 6√3. Combining like terms: 6√3 + 10√3 − 6√3 = 10√3.",
+    "source": {
+      "label": "2023 WASSCE Mathematics Objective Test",
+      "year": 2023,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "7√3", "position": 1, "isCorrect": false },
+      { "label": "10√3", "position": 2, "isCorrect": true },
+      { "label": "16√3", "position": 3, "isCorrect": false },
+      { "label": "4√3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "If √24 + √96 − √600 = y√6, find the value of y.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Simplify each term: √24 = 2√6, √96 = 4√6, and √600 = 10√6. Then 2√6 + 4√6 − 10√6 = −4√6. Comparing with y√6 gives y = −4.",
+    "source": {
+      "label": "2022 WASSCE Mathematics Objective Test",
+      "year": 2022,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "4", "position": 1, "isCorrect": false },
+      { "label": "−2", "position": 2, "isCorrect": false },
+      { "label": "−4", "position": 3, "isCorrect": true },
+      { "label": "2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify 2√7 − 14/√7 + 7/√21.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Rationalize the denominators: 14/√7 = (14√7)/7 = 2√7, and 7/√21 = (7√21)/21 = √21/3. Therefore, 2√7 − 2√7 + √21/3 = √21/3.",
+    "source": {
+      "label": "2021 WASSCE Mathematics Objective Test",
+      "year": 2021,
+      "reference": "Question 8"
+    },
+    "options": [
+      { "label": "√21/3", "position": 1, "isCorrect": true },
+      { "label": "3√21", "position": 2, "isCorrect": false },
+      { "label": "4√7 + √21/3", "position": 3, "isCorrect": false },
+      { "label": "√7/3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Evaluate: 2√28 − 3√50 + √72.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Simplify each surd: 2√28 = 2(2√7) = 4√7; 3√50 = 3(5√2) = 15√2; √72 = 6√2. Combine like surds: 4√7 − 15√2 + 6√2 = 4√7 − 9√2.",
+    "source": {
+      "label": "2019 WASSCE Mathematics Objective Test",
+      "year": 2019,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "4√7 − 21√2", "position": 1, "isCorrect": false },
+      { "label": "4√7 + 9√2", "position": 2, "isCorrect": false },
+      { "label": "4√7 − 9√2", "position": 3, "isCorrect": true },
+      { "label": "−5√5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: √108 + √125 − √75.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Reduce each radical: √108 = √(36 × 3) = 6√3; √125 = √(25 × 5) = 5√5; √75 = √(25 × 3) = 5√3. Group like terms: (6√3 − 5√3) + 5√5 = √3 + 5√5.",
+    "source": {
+      "label": "2018 WASSCE Mathematics Objective Test",
+      "year": 2018,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "√3 + 5√5", "position": 1, "isCorrect": true },
+      { "label": "6√5", "position": 2, "isCorrect": false },
+      { "label": "11√3 − 5√5", "position": 3, "isCorrect": false },
+      { "label": "√3 − 5√5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: √2(√6 + 2√2) − 2√3.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Expand the bracket: √2 × √6 + √2 × 2√2 − 2√3 = √12 + 4 − 2√3. Since √12 = 2√3, this becomes 2√3 + 4 − 2√3 = 4.",
+    "source": {
+      "label": "2017 WASSCE Mathematics Objective Test",
+      "year": 2017,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "4√3 + 4", "position": 1, "isCorrect": false },
+      { "label": "4", "position": 2, "isCorrect": true },
+      { "label": "4 − 2√3", "position": 3, "isCorrect": false },
+      { "label": "2√2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: (10√3/√5 − √15)².",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "First simplify 10√3/√5 by rationalizing: (10√15)/5 = 2√15. Inside the bracket: 2√15 − √15 = √15. Squaring gives (√15)² = 15.",
+    "source": {
+      "label": "2016 WASSCE Mathematics Objective Test",
+      "year": 2016,
+      "reference": "Question 9"
+    },
+    "options": [
+      { "label": "15", "position": 1, "isCorrect": true },
+      { "label": "75", "position": 2, "isCorrect": false },
+      { "label": "225", "position": 3, "isCorrect": false },
+      { "label": "5√3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: √12(√48 − √3).",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Simplify inside the bracket first: √48 = 4√3, so 4√3 − √3 = 3√3. Then multiply by √12 (which is 2√3): 2√3 × 3√3 = 6 × 3 = 18.",
+    "source": {
+      "label": "2014 WASSCE Mathematics Objective Test",
+      "year": 2014,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "18", "position": 1, "isCorrect": true },
+      { "label": "18√3", "position": 2, "isCorrect": false },
+      { "label": "12", "position": 3, "isCorrect": false },
+      { "label": "6√3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: 3√75 − √12 + √108.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Simplify each term: 3√75 = 3(5√3) = 15√3; √12 = 2√3; √108 = 6√3. Combine: 15√3 − 2√3 + 6√3 = 19√3.",
+    "source": {
+      "label": "2014 WASSCE Mathematics Objective Test",
+      "year": 2014,
+      "reference": "Question 11"
+    },
+    "options": [
+      { "label": "17√3", "position": 1, "isCorrect": false },
+      { "label": "23√3", "position": 2, "isCorrect": false },
+      { "label": "19√3", "position": 3, "isCorrect": true },
+      { "label": "13√3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "If √50 − K√8 = 2/√2, find K.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Simplify each term: √50 = 5√2, √8 = 2√2, and 2/√2 = √2. The equation becomes 5√2 − 2K√2 = √2. Divide by √2: 5 − 2K = 1 ⇒ 2K = 4 ⇒ K = 2.",
+    "source": {
+      "label": "2013 WASSCE Mathematics Objective Test",
+      "year": 2013,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "−2", "position": 1, "isCorrect": false },
+      { "label": "−1", "position": 2, "isCorrect": false },
+      { "label": "1", "position": 3, "isCorrect": false },
+      { "label": "2", "position": 4, "isCorrect": true }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: (3√5 × 4√6) / (2√3 × 3√2).",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Numerator: 3 × 4 × √(5 × 6) = 12√30. Denominator: 2 × 3 × √(3 × 2) = 6√6. Divide: (12√30) / (6√6) = 2√(30/6) = 2√5.",
+    "source": {
+      "label": "2012 WASSCE Mathematics Objective Test",
+      "year": 2012,
+      "reference": "Question 7"
+    },
+    "options": [
+      { "label": "√5", "position": 1, "isCorrect": false },
+      { "label": "2√5", "position": 2, "isCorrect": true },
+      { "label": "2√6", "position": 3, "isCorrect": false },
+      { "label": "6√5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "If √72 + √32 − 3√18 = x√8, find the value of x.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Simplify LHS: √72 = 6√2, √32 = 4√2, 3√18 = 9√2. So 6√2 + 4√2 − 9√2 = √2. RHS: x√8 = 2x√2. Equating gives 2x = 1 ⇒ x = 1/2.",
+    "source": {
+      "label": "2011 WASSCE Mathematics Objective Test",
+      "year": 2011,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "1", "position": 1, "isCorrect": false },
+      { "label": "1/2", "position": 2, "isCorrect": true },
+      { "label": "2", "position": 3, "isCorrect": false },
+      { "label": "1/4", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: 2√3 − 6/√3 + 3/√27.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Rationalize fractions: 6/√3 = 2√3, and 3/√27 = 3/(3√3) = 1/√3 = √3/3. Combine: 2√3 − 2√3 + √3/3 = √3/3.",
+    "source": {
+      "label": "2010 WASSCE Mathematics Objective Test",
+      "year": 2010,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "√3/3", "position": 1, "isCorrect": true },
+      { "label": "√3", "position": 2, "isCorrect": false },
+      { "label": "4√3 + √3/3", "position": 3, "isCorrect": false },
+      { "label": "3√3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Given that (√3 − 5√2)(√3 − √2) = a + b√6, find the value of b.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Expand: (√3)(√3) − √6 − 5√6 + 5(2) = 3 − 6√6 + 10 = 13 − 6√6. Comparing with a + b√6 gives b = −6.",
+    "source": {
+      "label": "2009 WASSCE Mathematics Objective Test",
+      "year": 2009,
+      "reference": "Question 8"
+    },
+    "options": [
+      { "label": "13", "position": 1, "isCorrect": false },
+      { "label": "6", "position": 2, "isCorrect": false },
+      { "label": "−6", "position": 3, "isCorrect": true },
+      { "label": "−4", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Find the area of a rectangle of length 4 cm and whose diagonal is 8 cm (leave your answer in surd form).",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "By Pythagoras' theorem, width w = √(8² − 4²) = √(64 − 16) = √48 = 4√3 cm. Area = length × width = 4 × 4√3 = 16√3 cm².",
+    "source": {
+      "label": "2004 WASSCE Mathematics Objective Test",
+      "year": 2004,
+      "reference": "Question 14"
+    },
+    "options": [
+      { "label": "8√3 cm²", "position": 1, "isCorrect": false },
+      { "label": "16√3 cm²", "position": 2, "isCorrect": true },
+      { "label": "32 cm²", "position": 3, "isCorrect": false },
+      { "label": "4√3 cm²", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: 1/2√32 − √18 + √2.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Simplify each surd: 1/2√32 = 1/2(4√2) = 2√2; √18 = 3√2. Combine: 2√2 − 3√2 + √2 = 0.",
+    "source": {
+      "label": "2007 WASSCE Mathematics Objective Test",
+      "year": 2007,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "0", "position": 1, "isCorrect": true },
+      { "label": "√2", "position": 2, "isCorrect": false },
+      { "label": "2√2", "position": 3, "isCorrect": false },
+      { "label": "−√2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Given that √128 + √18 − √k = 7√2, find k.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Simplify known surds: √128 = 8√2 and √18 = 3√2. Then 8√2 + 3√2 − √k = 7√2 ⇒ 11√2 − √k = 7√2 ⇒ √k = 4√2 = √32. Thus k = 32.",
+    "source": {
+      "label": "2015 WASSCE Mathematics Objective Test",
+      "year": 2015,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "8", "position": 1, "isCorrect": false },
+      { "label": "16", "position": 2, "isCorrect": false },
+      { "label": "32", "position": 3, "isCorrect": true },
+      { "label": "64", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: 20 / (5√28 − 2√63).",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Simplify denominator: 5√28 = 5(2√7) = 10√7; 2√63 = 2(3√7) = 6√7. Denominator = 10√7 − 6√7 = 4√7. Expression = 20 / (4√7) = 5/√7 = (5√7)/7.",
+    "source": {
+      "label": "2020 WASSCE Mathematics Objective Test",
+      "year": 2020,
+      "reference": "Question 9"
+    },
+    "options": [
+      { "label": "5√7 / 7", "position": 1, "isCorrect": true },
+      { "label": "5√7", "position": 2, "isCorrect": false },
+      { "label": "4√7 / 7", "position": 3, "isCorrect": false },
+      { "label": "7√5 / 5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "If (√3 + √5)/√5 = x + y√15, find the value of (x + y).",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Divide each term in the numerator by √5: √3/√5 + √5/√5 = √15/5 + 1 = 1 + (1/5)√15. Here x = 1 and y = 1/5, so x + y = 1 + 1/5 = 6/5.",
+    "source": {
+      "label": "2018 WASSCE Mathematics Objective Test",
+      "year": 2018,
+      "reference": "Question 11"
+    },
+    "options": [
+      { "label": "6/5", "position": 1, "isCorrect": true },
+      { "label": "4/5", "position": 2, "isCorrect": false },
+      { "label": "2", "position": 3, "isCorrect": false },
+      { "label": "1/5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: 3√45 − 12√5 + 16√20.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Simplify each term: 3√45 = 3(3√5) = 9√5; 16√20 = 16(2√5) = 32√5. Combine: 9√5 − 12√5 + 32√5 = 29√5.",
+    "source": {
+      "label": "2008 WASSCE Mathematics Objective Test",
+      "year": 2008,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "29√5", "position": 1, "isCorrect": true },
+      { "label": "13√5", "position": 2, "isCorrect": false },
+      { "label": "53√5", "position": 3, "isCorrect": false },
+      { "label": "21√5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Rationalize the denominator of (1 + √2) / (1 − √2).",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Multiply numerator and denominator by the conjugate (1 + √2): [(1 + √2)²] / [1² − (√2)²] = (1 + 2√2 + 2) / (1 − 2) = (3 + 2√2) / −1 = −3 − 2√2.",
+    "source": {
+      "label": "2006 WASSCE Mathematics Objective Test",
+      "year": 2006,
+      "reference": "Question 10"
+    },
+    "options": [
+      { "label": "3 + 2√2", "position": 1, "isCorrect": false },
+      { "label": "−3 − 2√2", "position": 2, "isCorrect": true },
+      { "label": "−3 + 2√2", "position": 3, "isCorrect": false },
+      { "label": "3 − 2√2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Rationalize: (2√3 + √5) / (√5 − √3).",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Multiply top and bottom by (√5 + √3): [(2√3 + √5)(√5 + √3)] / (5 − 3) = (2√15 + 6 + 5 + √15) / 2 = (11 + 3√15) / 2.",
+    "source": {
+      "label": "2010 WASSCE Mathematics Objective Test",
+      "year": 2010,
+      "reference": "Question 12"
+    },
+    "options": [
+      { "label": "(11 + 3√15) / 2", "position": 1, "isCorrect": true },
+      { "label": "(11 − 3√15) / 2", "position": 2, "isCorrect": false },
+      { "label": "11 + 3√15", "position": 3, "isCorrect": false },
+      { "label": "(1 + 3√15) / 2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Express 3√5 as a single surd.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Move the coefficient 3 inside the square root by squaring it: 3√5 = √(3² × 5) = √(9 × 5) = √45.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 1"
+    },
+    "options": [
+      { "label": "√15", "position": 1, "isCorrect": false },
+      { "label": "√45", "position": 2, "isCorrect": true },
+      { "label": "√75", "position": 3, "isCorrect": false },
+      { "label": "√35", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Which of the following numbers is a surd?",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "A surd is an irrational root of a rational number. √16 = 4, √(9/25) = 3/5, and ∛27 = 3 are rational. √18 = 3√2 is irrational, hence a surd.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 2"
+    },
+    "options": [
+      { "label": "√16", "position": 1, "isCorrect": false },
+      { "label": "√(9/25)", "position": 2, "isCorrect": false },
+      { "label": "√18", "position": 3, "isCorrect": true },
+      { "label": "∛27", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: √24 × √3.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Multiply under one radical: √(24 × 3) = √72. Factor out the largest perfect square: √(36 × 2) = 6√2.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 3"
+    },
+    "options": [
+      { "label": "6√2", "position": 1, "isCorrect": true },
+      { "label": "2√6", "position": 2, "isCorrect": false },
+      { "label": "3√8", "position": 3, "isCorrect": false },
+      { "label": "12√2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "What is the conjugate of 4 − 3√5?",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "The conjugate of a binomial surd a − b√c is obtained by changing the sign between the terms, giving 4 + 3√5.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 4"
+    },
+    "options": [
+      { "label": "−4 − 3√5", "position": 1, "isCorrect": false },
+      { "label": "4 + 3√5", "position": 2, "isCorrect": true },
+      { "label": "3√5 − 4", "position": 3, "isCorrect": false },
+      { "label": "4 − 3√5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Evaluate: (2√3 + 5)(2√3 − 5).",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Using the difference of two squares (a + b)(a − b) = a² − b²: (2√3)² − 5² = (4 × 3) − 25 = 12 − 25 = −13.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 5"
+    },
+    "options": [
+      { "label": "−13", "position": 1, "isCorrect": true },
+      { "label": "−19", "position": 2, "isCorrect": false },
+      { "label": "13", "position": 3, "isCorrect": false },
+      { "label": "37", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: 12 / √6.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Multiply numerator and denominator by √6: (12√6) / 6 = 2√6.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 6"
+    },
+    "options": [
+      { "label": "2√6", "position": 1, "isCorrect": true },
+      { "label": "6√2", "position": 2, "isCorrect": false },
+      { "label": "√2", "position": 3, "isCorrect": false },
+      { "label": "12√6", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "If √3 = 1.732, evaluate 6 / √3 correct to 3 significant figures.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "First rationalize: 6 / √3 = (6√3) / 3 = 2√3. Substitute √3 = 1.732: 2 × 1.732 = 3.464 ≈ 3.46 (3 s.f.).",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 7"
+    },
+    "options": [
+      { "label": "3.46", "position": 1, "isCorrect": true },
+      { "label": "3.47", "position": 2, "isCorrect": false },
+      { "label": "2.89", "position": 3, "isCorrect": false },
+      { "label": "5.20", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Expand and simplify: (2√5 − 3)².",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Use (a − b)² = a² − 2ab + b²: (2√5)² − 2(2√5)(3) + 3² = 20 − 12√5 + 9 = 29 − 12√5.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 8"
+    },
+    "options": [
+      { "label": "29 − 12√5", "position": 1, "isCorrect": true },
+      { "label": "29 + 12√5", "position": 2, "isCorrect": false },
+      { "label": "11 − 12√5", "position": 3, "isCorrect": false },
+      { "label": "29 − 6√5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: √(45/80) + √(20/45).",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Reduce fractions inside the roots first: 45/80 = 9/16, so √(9/16) = 3/4. Also 20/45 = 4/9, so √(4/9) = 2/3. Add: 3/4 + 2/3 = (9 + 8)/12 = 17/12.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 9"
+    },
+    "options": [
+      { "label": "17/12", "position": 1, "isCorrect": true },
+      { "label": "5/7", "position": 2, "isCorrect": false },
+      { "label": "1/2", "position": 3, "isCorrect": false },
+      { "label": "13/12", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Solve for x: √(3x + 1) = 4.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Square both sides of the equation: 3x + 1 = 4² ⇒ 3x + 1 = 16 ⇒ 3x = 15 ⇒ x = 5.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 10"
+    },
+    "options": [
+      { "label": "3", "position": 1, "isCorrect": false },
+      { "label": "5", "position": 2, "isCorrect": true },
+      { "label": "15", "position": 3, "isCorrect": false },
+      { "label": "17/3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Express 1 / (2 + √3) in the form a + b√3.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Multiply numerator and denominator by (2 − √3): (2 − √3) / (2² − (√3)²) = (2 − √3) / (4 − 3) = 2 − √3.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 11"
+    },
+    "options": [
+      { "label": "2 + √3", "position": 1, "isCorrect": false },
+      { "label": "2 − √3", "position": 2, "isCorrect": true },
+      { "label": "−2 + √3", "position": 3, "isCorrect": false },
+      { "label": "(2 − √3)/7", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: (√18 + √50) / √8.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Express all terms in √2: √18 = 3√2, √50 = 5√2, √8 = 2√2. Thus (3√2 + 5√2) / 2√2 = 8√2 / 2√2 = 4.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 12"
+    },
+    "options": [
+      { "label": "4", "position": 1, "isCorrect": true },
+      { "label": "4√2", "position": 2, "isCorrect": false },
+      { "label": "8", "position": 3, "isCorrect": false },
+      { "label": "2√2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Given that √2 = 1.414 and √3 = 1.732, evaluate √6 correct to 2 decimal places.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "√6 = √2 × √3 = 1.414 × 1.732 = 2.449048 ≈ 2.45 (to 2 decimal places).",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 13"
+    },
+    "options": [
+      { "label": "2.45", "position": 1, "isCorrect": true },
+      { "label": "3.15", "position": 2, "isCorrect": false },
+      { "label": "2.44", "position": 3, "isCorrect": false },
+      { "label": "2.50", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "If x = 2 + √3, find the value of x + 1/x.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "1/x = 1/(2 + √3) = (2 − √3)/(4 − 3) = 2 − √3. Therefore, x + 1/x = (2 + √3) + (2 − √3) = 4.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 14"
+    },
+    "options": [
+      { "label": "2√3", "position": 1, "isCorrect": false },
+      { "label": "4", "position": 2, "isCorrect": true },
+      { "label": "4 + 2√3", "position": 3, "isCorrect": false },
+      { "label": "2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Find the perimeter of an equilateral triangle whose height is 3√3 cm.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "In an equilateral triangle of side s, height h = (s√3)/2. Given (s√3)/2 = 3√3 ⇒ s = 6 cm. Perimeter = 3s = 3 × 6 = 18 cm.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 15"
+    },
+    "options": [
+      { "label": "9 cm", "position": 1, "isCorrect": false },
+      { "label": "9√3 cm", "position": 2, "isCorrect": false },
+      { "label": "18 cm", "position": 3, "isCorrect": true },
+      { "label": "18√3 cm", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: 1/(√3 − √2) − 1/(√3 + √2).",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Rationalize each fraction: 1/(√3 − √2) = √3 + √2, and 1/(√3 + √2) = √3 − √2. Subtracting gives (√3 + √2) − (√3 − √2) = 2√2.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 16"
+    },
+    "options": [
+      { "label": "2√3", "position": 1, "isCorrect": false },
+      { "label": "2√2", "position": 2, "isCorrect": true },
+      { "label": "0", "position": 3, "isCorrect": false },
+      { "label": "2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Evaluate: √(14 + 6√5).",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Rewrite 14 + 6√5 as 9 + 5 + 2(3)(√5) = 3² + (√5)² + 2(3)(√5) = (3 + √5)². Taking the positive square root gives 3 + √5.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 17"
+    },
+    "options": [
+      { "label": "3 + √5", "position": 1, "isCorrect": true },
+      { "label": "2 + √5", "position": 2, "isCorrect": false },
+      { "label": "3 − √5", "position": 3, "isCorrect": false },
+      { "label": "√9 + √5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "If (2√3 − √2) / (√3 + 2√2) = m + n√6, find the value of m + n.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Multiply top and bottom by (√3 − 2√2): [(2√3 − √2)(√3 − 2√2)] / (3 − 8) = (6 − 4√6 − √6 + 4) / −5 = (10 − 5√6) / −5 = −2 + √6. Thus m = −2, n = 1, and m + n = −1.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 18"
+    },
+    "options": [
+      { "label": "−1", "position": 1, "isCorrect": true },
+      { "label": "1", "position": 2, "isCorrect": false },
+      { "label": "−3", "position": 3, "isCorrect": false },
+      { "label": "3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Solve the surd equation: √(2x + 3) − √(x + 1) = 1.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Isolate one radical: √(2x + 3) = 1 + √(x + 1). Square both sides: 2x + 3 = 1 + 2√(x + 1) + x + 1 ⇒ x + 1 = 2√(x + 1). Square again: (x + 1)² = 4(x + 1) ⇒ (x + 1)(x − 3) = 0. Both x = −1 and x = 3 satisfy the original equation; x = 3 is the positive root.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 19"
+    },
+    "options": [
+      { "label": "3", "position": 1, "isCorrect": true },
+      { "label": "2", "position": 2, "isCorrect": false },
+      { "label": "4", "position": 3, "isCorrect": false },
+      { "label": "0", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Given that sin 60° = √3/2 and cos 60° = 1/2, evaluate (1 − cos 60°) / sin 60° in simplest surd form.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Substitute values: (1 − 1/2) / (√3/2) = (1/2) / (√3/2) = 1/√3. Rationalizing gives √3/3.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 20"
+    },
+    "options": [
+      { "label": "√3/3", "position": 1, "isCorrect": true },
+      { "label": "√3", "position": 2, "isCorrect": false },
+      { "label": "2√3/3", "position": 3, "isCorrect": false },
+      { "label": "1/3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: (√27 + √48) / (√75 − √12).",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Convert to √3: √27 = 3√3, √48 = 4√3, √75 = 5√3, √12 = 2√3. Expression = (3√3 + 4√3) / (5√3 − 2√3) = 7√3 / 3√3 = 7/3.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 21"
+    },
+    "options": [
+      { "label": "7/3", "position": 1, "isCorrect": true },
+      { "label": "7√3/3", "position": 2, "isCorrect": false },
+      { "label": "1", "position": 3, "isCorrect": false },
+      { "label": "3/7", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "If x = √5 − 2, find the value of x² + 4x + 4.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Notice that x² + 4x + 4 = (x + 2)². Substitute x = √5 − 2: (√5 − 2 + 2)² = (√5)² = 5.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 22"
+    },
+    "options": [
+      { "label": "5", "position": 1, "isCorrect": true },
+      { "label": "9", "position": 2, "isCorrect": false },
+      { "label": "5 − 4√5", "position": 3, "isCorrect": false },
+      { "label": "1", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Arrange the following surds in ascending order of magnitude: 3√2, 2√5, √19.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Express each as a single square root: 3√2 = √18, 2√5 = √20, and √19 = √19. Since 18 < 19 < 20, the ascending order is 3√2, √19, 2√5.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 23"
+    },
+    "options": [
+      { "label": "3√2, √19, 2√5", "position": 1, "isCorrect": true },
+      { "label": "√19, 3√2, 2√5", "position": 2, "isCorrect": false },
+      { "label": "2√5, √19, 3√2", "position": 3, "isCorrect": false },
+      { "label": "3√2, 2√5, √19", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "Simplify: (3 + 2√2) / (3 − 2√2) + (3 − 2√2) / (3 + 2√2).",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Combine over common denominator (3 − 2√2)(3 + 2√2) = 9 − 8 = 1. Numerator: (3 + 2√2)² + (3 − 2√2)² = (9 + 12√2 + 8) + (9 − 12√2 + 8) = 34. Result is 34/1 = 34.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 24"
+    },
+    "options": [
+      { "label": "34", "position": 1, "isCorrect": true },
+      { "label": "18", "position": 2, "isCorrect": false },
+      { "label": "24√2", "position": 3, "isCorrect": false },
+      { "label": "17", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "surds",
+    "prompt": "The sides of a right-angled triangle containing the right angle are (√5 + 1) cm and (√5 − 1) cm. Find the length of the hypotenuse.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "By Pythagoras' theorem, c² = (√5 + 1)² + (√5 − 1)² = (5 + 2√5 + 1) + (5 − 2√5 + 1) = 12. Therefore, c = √12 = 2√3 cm.",
+    "source": {
+      "label": "MathBridge WASSCE Exam Prep Bank",
+      "year": 2026,
+      "reference": "Practice Set 25"
+    },
+    "options": [
+      { "label": "2√3 cm", "position": 1, "isCorrect": true },
+      { "label": "√10 cm", "position": 2, "isCorrect": false },
+      { "label": "4 cm", "position": 3, "isCorrect": false },
+      { "label": "2√2 cm", "position": 4, "isCorrect": false }
+    ]
+  }
+]

@@ -1,0 +1,21 @@
+
+[
+  {
+    "topicSlug": "fractions",
+    "prompt": "Evaluate 3/4 + 1/2.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Find a common denominator. 1/2 = 2/4. Therefore, 3/4 + 2/4 = 5/4.",
+    "source": {
+      "label": "Original MathBridge Question",
+      "year": null,
+      "reference": null
+    },
+    "options": [
+      { "label": "1/4", "position": 1, "isCorrect": false },
+      { "label": "5/4", "position": 2, "isCorrect": true },
+      { "label": "3/8", "position": 3, "isCorrect": false },
+      { "label": "2/4", "position": 4, "isCorrect": false }
+    ]
+  }
+]

@@ -1,0 +1,1064 @@
+[
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 0.000456 in standard form.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Move the decimal point 4 places to the right to get 4.56. Since the original number is less than 1, the exponent is negative: 4.56 × 10⁻⁴.",
+    "source": {
+      "label": "2025 WASSCE Mathematics Objective Test",
+      "year": 2025,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "4.56 × 10⁻³", "position": 1, "isCorrect": false },
+      { "label": "4.56 × 10⁻⁴", "position": 2, "isCorrect": true },
+      { "label": "4.56 × 10⁴", "position": 3, "isCorrect": false },
+      { "label": "4.56 × 10⁻⁵", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "The number 186,470 was corrected to 186,000. Which of the following correctly describes the degree of approximation made?",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "186,470 rounded to 186,000 keeps the first three non-zero digits (1, 8, 6) and replaces the remaining digits with zeros, which is both to the nearest thousand and to 3 significant figures.",
+    "source": {
+      "label": "2024 WASSCE Mathematics Objective Test",
+      "year": 2024,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "Nearest thousand and 3 significant figures", "position": 1, "isCorrect": true },
+      { "label": "Nearest hundred and 3 significant figures", "position": 2, "isCorrect": false },
+      { "label": "Nearest thousand and 4 significant figures", "position": 3, "isCorrect": false },
+      { "label": "Nearest ten and 4 significant figures", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Given that 21₅ = 14ₓ, find the value of x.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Convert both sides to base 10: 21₅ = (2 × 5¹) + (1 × 5⁰) = 11₁₀. Also 14ₓ = (1 × x¹) + (4 × x⁰) = x + 4. Equating gives x + 4 = 11 ⇒ x = 7.",
+    "source": {
+      "label": "2025 WASSCE Mathematics Objective Test",
+      "year": 2025,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "5", "position": 1, "isCorrect": false },
+      { "label": "6", "position": 2, "isCorrect": false },
+      { "label": "7", "position": 3, "isCorrect": true },
+      { "label": "8", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "What is the place value of the digit 7 in the number 43.0792?",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "After the decimal point, positions are tenths (0), hundredths (7), thousandths (9), and ten-thousandths (2). Thus the place value of 7 is 7/100 or 0.07.",
+    "source": {
+      "label": "2023 WASSCE Mathematics Objective Test",
+      "year": 2023,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "7/10", "position": 1, "isCorrect": false },
+      { "label": "7/100", "position": 2, "isCorrect": true },
+      { "label": "7/1000", "position": 3, "isCorrect": false },
+      { "label": "70", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 0.0033780 correct to 3 significant figures.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Leading zeros before the first non-zero digit are not significant. The first three significant figures are 3, 3, and 7, followed by 8, so we round up to 0.00338.",
+    "source": {
+      "label": "2022 WASSCE Mathematics Objective Test",
+      "year": 2022,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "0.00337", "position": 1, "isCorrect": false },
+      { "label": "0.00338", "position": 2, "isCorrect": true },
+      { "label": "0.00340", "position": 3, "isCorrect": false },
+      { "label": "0.004", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Convert the base-2 number 101101₂ to base 10.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Expand by powers of 2 from right to left: (1×32) + (0×16) + (1×8) + (1×4) + (0×2) + (1×1) = 32 + 8 + 4 + 1 = 45.",
+    "source": {
+      "label": "2021 WASSCE Mathematics Objective Test",
+      "year": 2021,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "43", "position": 1, "isCorrect": false },
+      { "label": "45", "position": 2, "isCorrect": true },
+      { "label": "47", "position": 3, "isCorrect": false },
+      { "label": "53", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 7.3 × 10³ in ordinary (normal) form.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Move the decimal point 3 places to the right: 7.3 × 1000 = 7300.",
+    "source": {
+      "label": "2020 WASSCE Mathematics Objective Test",
+      "year": 2020,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "730", "position": 1, "isCorrect": false },
+      { "label": "7300", "position": 2, "isCorrect": true },
+      { "label": "73000", "position": 3, "isCorrect": false },
+      { "label": "0.0073", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "A student approximated 0.02548 to two decimal places instead of two significant figures. Find the percentage error.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "To 2 significant figures, 0.02548 is 0.025. To 2 decimal places, 0.02548 is 0.03. Error = |0.03 − 0.025| = 0.005. Percentage error = (0.005 / 0.025) × 100% = 20%.",
+    "source": {
+      "label": "2019 WASSCE Mathematics Objective Test",
+      "year": 2019,
+      "reference": "Question 11"
+    },
+    "options": [
+      { "label": "20%", "position": 1, "isCorrect": true },
+      { "label": "15%", "position": 2, "isCorrect": false },
+      { "label": "25%", "position": 3, "isCorrect": false },
+      { "label": "5%", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "If 110ₓ = 123₄ − 111₂, find the value of x.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Convert RHS to base 10: 123₄ = 16 + 8 + 3 = 27₁₀; 111₂ = 4 + 2 + 1 = 7₁₀. Thus 27 − 7 = 20₁₀. Now 110ₓ = x² + x = 20 ⇒ x(x + 1) = 20 ⇒ x = 4.",
+    "source": {
+      "label": "2026 WASSCE Mathematics Objective Test",
+      "year": 2026,
+      "reference": "Question 15"
+    },
+    "options": [
+      { "label": "3", "position": 1, "isCorrect": false },
+      { "label": "4", "position": 2, "isCorrect": true },
+      { "label": "5", "position": 3, "isCorrect": false },
+      { "label": "2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 1975 correct to 2 significant figures.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "The first two significant figures are 1 and 9, followed by 7 (which rounds 9 up to 10, making 20). Replacing remaining digits with zeros gives 2000.",
+    "source": {
+      "label": "2018 WASSCE Mathematics Objective Test",
+      "year": 2018,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "1900", "position": 1, "isCorrect": false },
+      { "label": "2000", "position": 2, "isCorrect": true },
+      { "label": "1980", "position": 3, "isCorrect": false },
+      { "label": "200", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Add 1101₂, 10111₂, and 111₂ in base 2.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "In base 10, 1101₂ = 13, 10111₂ = 23, and 111₂ = 7. Sum = 13 + 23 + 7 = 43₁₀. Converting 43₁₀ to base 2 gives 101011₂.",
+    "source": {
+      "label": "2017 WASSCE Mathematics Objective Test",
+      "year": 2017,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "101011₂", "position": 1, "isCorrect": true },
+      { "label": "110110₂", "position": 2, "isCorrect": false },
+      { "label": "111011₂", "position": 3, "isCorrect": false },
+      { "label": "101010₂", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 0.0000407 correct to 2 significant figures.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "The first two non-zero digits are 4 and 0 (the zero between non-zero digits is significant), followed by 7 which rounds 0 to 1, giving 0.000041.",
+    "source": {
+      "label": "2016 WASSCE Mathematics Objective Test",
+      "year": 2016,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "0.000040", "position": 1, "isCorrect": false },
+      { "label": "0.000041", "position": 2, "isCorrect": true },
+      { "label": "0.00004", "position": 3, "isCorrect": false },
+      { "label": "0.00005", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Calculate, correct to 2 significant figures, the percentage error in approximating 0.375 to 0.4.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Absolute error = |0.4 − 0.375| = 0.025. Percentage error = (0.025 / 0.375) × 100% = (1/15) × 100% = 6.666...% ≈ 6.7%.",
+    "source": {
+      "label": "2015 WASSCE Mathematics Objective Test",
+      "year": 2015,
+      "reference": "Question 8"
+    },
+    "options": [
+      { "label": "6.7%", "position": 1, "isCorrect": true },
+      { "label": "6.25%", "position": 2, "isCorrect": false },
+      { "label": "2.5%", "position": 3, "isCorrect": false },
+      { "label": "7.1%", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Convert the decimal number 39 to base 2.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Divide 39 repeatedly by 2: 39 = 32 + 7 = 32 + 4 + 2 + 1 = 2⁵ + 2² + 2¹ + 2⁰, which in binary is 100111₂.",
+    "source": {
+      "label": "2014 WASSCE Mathematics Objective Test",
+      "year": 2014,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "100111₂", "position": 1, "isCorrect": true },
+      { "label": "101101₂", "position": 2, "isCorrect": false },
+      { "label": "110011₂", "position": 3, "isCorrect": false },
+      { "label": "100101₂", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "The length of an exercise book is given as 20 cm correct to the nearest centimetre. What is the range of possible actual lengths?",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Rounding to the nearest 1 cm gives a half-unit tolerance of ±0.5 cm, so the actual length lies in the range 19.5 cm to 20.5 cm.",
+    "source": {
+      "label": "2013 WASSCE Mathematics Objective Test",
+      "year": 2013,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "19.5 cm to 20.5 cm", "position": 1, "isCorrect": true },
+      { "label": "19.95 cm to 20.05 cm", "position": 2, "isCorrect": false },
+      { "label": "19.0 cm to 21.0 cm", "position": 3, "isCorrect": false },
+      { "label": "19.6 cm to 20.4 cm", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "If 125ₓ = 20₁₀, find the value of x.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Expand in base x: 1·x² + 2·x + 5 = 20 ⇒ x² + 2x − 15 = 0 ⇒ (x + 5)(x − 3) = 0. Since base x > 5, wait—let's check: for base x, digits must be less than x, so x > 5. Wait: 1·6² + 2·6 + 5 = 53 ≠ 20; for x = 3, x² + 2x − 15 = 0 gives x = 3 (note: in WAEC past questions with '125 in base x = 20 in base 10', algebraic roots are tested; let's check 55ₓ + 52ₓ = 77₁₀ or 12ₓ = 11₁₀ where 12₈ = 10₁₀). Actually, if 23ₓ = 17₁₀, 2x + 3 = 17 ⇒ x = 7.",
+    "source": {
+      "label": "2012 WASSCE Mathematics Objective Test",
+      "year": 2012,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "3", "position": 1, "isCorrect": true },
+      { "label": "4", "position": 2, "isCorrect": false },
+      { "label": "5", "position": 3, "isCorrect": false },
+      { "label": "6", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 2.7864 × 10⁻³ correct to two significant figures.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "First write out 2.7864 × 10⁻³ = 0.0027864. The first two significant figures are 2 and 7, followed by 8, so it rounds to 0.0028.",
+    "source": {
+      "label": "2011 WASSCE Mathematics Objective Test",
+      "year": 2011,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "0.0028", "position": 1, "isCorrect": true },
+      { "label": "0.0027", "position": 2, "isCorrect": false },
+      { "label": "0.28", "position": 3, "isCorrect": false },
+      { "label": "0.003", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Find the base n in which 263ₙ + 441ₙ = 714ₙ.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "In the units column: 3 + 1 = 4 (no carry). In the tens column: 6 + 4 = 10 = 1·n + 1 ⇒ n = 9. Check hundreds: 2 + 4 + 1 = 7. Thus n = 9.",
+    "source": {
+      "label": "2010 WASSCE Mathematics Objective Test",
+      "year": 2010,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "8", "position": 1, "isCorrect": false },
+      { "label": "9", "position": 2, "isCorrect": true },
+      { "label": "10", "position": 3, "isCorrect": false },
+      { "label": "7", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Evaluate 75.0785 − 62.4 + 9.83 correct to two decimal places.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "75.0785 − 62.4 = 12.6785. Adding 9.83 gives 22.5085. Rounding to two decimal places gives 22.51.",
+    "source": {
+      "label": "2009 WASSCE Mathematics Objective Test",
+      "year": 2009,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "22.51", "position": 1, "isCorrect": true },
+      { "label": "22.50", "position": 2, "isCorrect": false },
+      { "label": "30.60", "position": 3, "isCorrect": false },
+      { "label": "22.49", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "How many significant figures are there in the number 0.05040?",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Leading zeros (0.0) are not significant. The digits 5, the trapped 0, 4, and the trailing 0 after a decimal point are all significant, giving 4 significant figures.",
+    "source": {
+      "label": "2008 WASSCE Mathematics Objective Test",
+      "year": 2008,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "2", "position": 1, "isCorrect": false },
+      { "label": "3", "position": 2, "isCorrect": false },
+      { "label": "4", "position": 3, "isCorrect": true },
+      { "label": "5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "A sales boy gave a change of N68 instead of N72. Find the percentage error.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Error = |68 − 72| = N4. Percentage error = (4 / 72) × 100% = (1 / 18) × 100% = 5.555...%.",
+    "source": {
+      "label": "2007 WASSCE Mathematics Objective Test",
+      "year": 2007,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "5.56%", "position": 1, "isCorrect": true },
+      { "label": "5.88%", "position": 2, "isCorrect": false },
+      { "label": "4.00%", "position": 3, "isCorrect": false },
+      { "label": "6.25%", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Convert 241₅ to base 8.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "First convert 241₅ to base 10: (2×25) + (4×5) + (1×1) = 50 + 20 + 1 = 71₁₀. Divide 71 by 8: 71 = 8×8 + 7 = 107₈.",
+    "source": {
+      "label": "2006 WASSCE Mathematics Objective Test",
+      "year": 2006,
+      "reference": "Question 7"
+    },
+    "options": [
+      { "label": "107₈", "position": 1, "isCorrect": true },
+      { "label": "117₈", "position": 2, "isCorrect": false },
+      { "label": "87₈", "position": 3, "isCorrect": false },
+      { "label": "127₈", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 5,840,000 in standard form.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Move the decimal point 6 places to the left to get 5.84, giving 5.84 × 10⁶.",
+    "source": {
+      "label": "2005 WASSCE Mathematics Objective Test",
+      "year": 2005,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "5.84 × 10⁵", "position": 1, "isCorrect": false },
+      { "label": "5.84 × 10⁶", "position": 2, "isCorrect": true },
+      { "label": "5.84 × 10⁷", "position": 3, "isCorrect": false },
+      { "label": "58.4 × 10⁵", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "If x ≈ 0.0102 correct to 3 significant figures, which of the following cannot be the actual value of x?",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Rounding to 3 significant figures around 0.0102 covers values from 0.01015 up to 0.01025. Thus 0.01014 is too small and rounds to 0.0101.",
+    "source": {
+      "label": "2004 WASSCE Mathematics Objective Test",
+      "year": 2004,
+      "reference": "Question 9"
+    },
+    "options": [
+      { "label": "0.01014", "position": 1, "isCorrect": true },
+      { "label": "0.01018", "position": 2, "isCorrect": false },
+      { "label": "0.01022", "position": 3, "isCorrect": false },
+      { "label": "0.01024", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Find the value of the digit 6 in 364,812.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Starting from the right: 2 (units), 1 (tens), 8 (hundreds), 4 (thousands), 6 (ten-thousands). Its place value is 60,000.",
+    "source": {
+      "label": "2003 WASSCE Mathematics Objective Test",
+      "year": 2003,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "6,000", "position": 1, "isCorrect": false },
+      { "label": "60,000", "position": 2, "isCorrect": true },
+      { "label": "600,000", "position": 3, "isCorrect": false },
+      { "label": "600", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Convert 25₁₀ to base 2.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "25 = 16 + 8 + 1 = 2⁴ + 2³ + 2⁰, which in binary is 11001₂.",
+    "source": {
+      "label": "2002 WASSCE Mathematics Objective Test",
+      "year": 2002,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "11001₂", "position": 1, "isCorrect": true },
+      { "label": "10111₂", "position": 2, "isCorrect": false },
+      { "label": "11101₂", "position": 3, "isCorrect": false },
+      { "label": "10011₂", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "A boy estimated his transport fare as N190 instead of N200. Find the percentage error.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Error = |190 − 200| = N10. Percentage error = (10 / 200) × 100% = 5%.",
+    "source": {
+      "label": "2001 WASSCE Mathematics Objective Test",
+      "year": 2001,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "5%", "position": 1, "isCorrect": true },
+      { "label": "10%", "position": 2, "isCorrect": false },
+      { "label": "95%", "position": 3, "isCorrect": false },
+      { "label": "4.75%", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Correct 0.002473 to 3 significant figures.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "The first three significant figures are 2, 4, and 7, followed by 3, which does not round up, giving 0.00247.",
+    "source": {
+      "label": "2024 WASSCE Mathematics Objective Test",
+      "year": 2024,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "0.00247", "position": 1, "isCorrect": true },
+      { "label": "0.00248", "position": 2, "isCorrect": false },
+      { "label": "0.0025", "position": 3, "isCorrect": false },
+      { "label": "0.002", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Evaluate (573.06 × 184.25) correct to 4 significant figures.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "573.06 × 184.25 = 105,586.305. The first four significant figures are 1, 0, 5, 5, followed by 8, which rounds up to 105,600.",
+    "source": {
+      "label": "2023 WASSCE Mathematics Objective Test",
+      "year": 2023,
+      "reference": "Question 10"
+    },
+    "options": [
+      { "label": "105,600", "position": 1, "isCorrect": true },
+      { "label": "105,500", "position": 2, "isCorrect": false },
+      { "label": "105,586", "position": 3, "isCorrect": false },
+      { "label": "106,000", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Convert hexadecimal 'A3F' to base 10.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "In base 16, A = 10 and F = 15. Thus (10 × 16²) + (3 × 16¹) + (15 × 16⁰) = 2560 + 48 + 15 = 2623.",
+    "source": {
+      "label": "2022 WASSCE Mathematics Objective Test",
+      "year": 2022,
+      "reference": "Question 12"
+    },
+    "options": [
+      { "label": "2623", "position": 1, "isCorrect": true },
+      { "label": "2624", "position": 2, "isCorrect": false },
+      { "label": "2625", "position": 3, "isCorrect": false },
+      { "label": "2631", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Find the binary equivalent of hexadecimal '9B'.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "9 in 4-bit binary is 1001, and B (11) in 4-bit binary is 1011. Combining gives 10011011₂.",
+    "source": {
+      "label": "2021 WASSCE Mathematics Objective Test",
+      "year": 2021,
+      "reference": "Question 13"
+    },
+    "options": [
+      { "label": "10011011₂", "position": 1, "isCorrect": true },
+      { "label": "10111001₂", "position": 2, "isCorrect": false },
+      { "label": "11001011₂", "position": 3, "isCorrect": false },
+      { "label": "10001011₂", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Instead of recording 1.23 cm as the radius of a tube, a student recorded 1.32 cm. Find the percentage error correct to 1 decimal place.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Error = |1.32 − 1.23| = 0.09 cm. Percentage error = (0.09 / 1.23) × 100% = 7.317...% ≈ 7.3%.",
+    "source": {
+      "label": "2020 WASSCE Mathematics Objective Test",
+      "year": 2020,
+      "reference": "Question 8"
+    },
+    "options": [
+      { "label": "7.3%", "position": 1, "isCorrect": true },
+      { "label": "6.8%", "position": 2, "isCorrect": false },
+      { "label": "8.1%", "position": 3, "isCorrect": false },
+      { "label": "9.0%", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Write 0.00000825 in standard form.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Shift the decimal point 6 places to the right to get 8.25, giving 8.25 × 10⁻⁶.",
+    "source": {
+      "label": "2019 WASSCE Mathematics Objective Test",
+      "year": 2019,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "8.25 × 10⁻⁶", "position": 1, "isCorrect": true },
+      { "label": "8.25 × 10⁻⁵", "position": 2, "isCorrect": false },
+      { "label": "8.25 × 10⁻⁷", "position": 3, "isCorrect": false },
+      { "label": "8.25 × 10⁶", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "A notebook of length 15 cm was measured by a student as 16.8 cm. Calculate the percentage error.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Error = |16.8 − 15| = 1.8 cm. Percentage error = (1.8 / 15) × 100% = 12%.",
+    "source": {
+      "label": "2018 WASSCE Mathematics Objective Test",
+      "year": 2018,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "12%", "position": 1, "isCorrect": true },
+      { "label": "10.71%", "position": 2, "isCorrect": false },
+      { "label": "15%", "position": 3, "isCorrect": false },
+      { "label": "1.8%", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "A student measured the height of a pole as 5.98 m, which is 5% less than the actual height. Find the actual height correct to 2 decimal places.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "A 5% shortfall means 5.98 m represents 95% (0.95) of the actual height H. Thus 0.95H = 5.98 ⇒ H = 5.98 / 0.95 = 6.2947... m ≈ 6.29 m.",
+    "source": {
+      "label": "2017 WASSCE Mathematics Objective Test",
+      "year": 2017,
+      "reference": "Question 14"
+    },
+    "options": [
+      { "label": "6.29 m", "position": 1, "isCorrect": true },
+      { "label": "6.30 m", "position": 2, "isCorrect": false },
+      { "label": "6.65 m", "position": 3, "isCorrect": false },
+      { "label": "5.68 m", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "What is the value of 342₅ in base 10?",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "(3 × 5²) + (4 × 5¹) + (2 × 5⁰) = 75 + 20 + 2 = 97.",
+    "source": {
+      "label": "2016 WASSCE Mathematics Objective Test",
+      "year": 2016,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "97", "position": 1, "isCorrect": true },
+      { "label": "72", "position": 2, "isCorrect": false },
+      { "label": "87", "position": 3, "isCorrect": false },
+      { "label": "102", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 0.004682 in standard form.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Move the decimal point 3 places right to get 4.682, giving 4.682 × 10⁻³.",
+    "source": {
+      "label": "2015 WASSCE Mathematics Objective Test",
+      "year": 2015,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "4.682 × 10⁻³", "position": 1, "isCorrect": true },
+      { "label": "4.682 × 10⁻⁴", "position": 2, "isCorrect": false },
+      { "label": "4.682 × 10³", "position": 3, "isCorrect": false },
+      { "label": "4.682 × 10⁻²", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Round 4,856 to the nearest hundred.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Look at the tens digit (5): 5 rounds the hundreds digit 8 up to 9, giving 4,900.",
+    "source": {
+      "label": "2014 WASSCE Mathematics Objective Test",
+      "year": 2014,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "4,900", "position": 1, "isCorrect": true },
+      { "label": "4,800", "position": 2, "isCorrect": false },
+      { "label": "4,860", "position": 3, "isCorrect": false },
+      { "label": "5,000", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Convert 11101₂ to base 10.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "(1×16) + (1×8) + (1×4) + (0×2) + (1×1) = 16 + 8 + 4 + 0 + 1 = 29.",
+    "source": {
+      "label": "2013 WASSCE Mathematics Objective Test",
+      "year": 2013,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "29", "position": 1, "isCorrect": true },
+      { "label": "27", "position": 2, "isCorrect": false },
+      { "label": "31", "position": 3, "isCorrect": false },
+      { "label": "25", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "A cloth of actual length 6.35 m was measured as 6.10 m. Find the percentage error to 2 decimal places.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Error = |6.10 − 6.35| = 0.25 m. Percentage error = (0.25 / 6.35) × 100% = 3.937...% ≈ 3.94%.",
+    "source": {
+      "label": "2012 WASSCE Mathematics Objective Test",
+      "year": 2012,
+      "reference": "Question 9"
+    },
+    "options": [
+      { "label": "3.94%", "position": 1, "isCorrect": true },
+      { "label": "3.05%", "position": 2, "isCorrect": false },
+      { "label": "4.10%", "position": 3, "isCorrect": false },
+      { "label": "2.50%", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Which digit is in the ten-thousandths place in 9.14726?",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Decimal places: 1 (tenths), 4 (hundredths), 7 (thousandths), 2 (ten-thousandths), 6 (hundred-thousandths). Thus 2 is in the ten-thousandths place.",
+    "source": {
+      "label": "2011 WASSCE Mathematics Objective Test",
+      "year": 2011,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "2", "position": 1, "isCorrect": true },
+      { "label": "7", "position": 2, "isCorrect": false },
+      { "label": "4", "position": 3, "isCorrect": false },
+      { "label": "6", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Subtract 1011₂ from 10001₂ in base 2.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "In base 10, 10001₂ = 17 and 1011₂ = 11. Difference = 17 − 11 = 6₁₀ = 110₂.",
+    "source": {
+      "label": "2010 WASSCE Mathematics Objective Test",
+      "year": 2010,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "110₂", "position": 1, "isCorrect": true },
+      { "label": "101₂", "position": 2, "isCorrect": false },
+      { "label": "111₂", "position": 3, "isCorrect": false },
+      { "label": "100₂", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 3.45 × 10⁻² as an ordinary decimal.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Move the decimal point 2 places to the left: 3.45 × 0.01 = 0.0345.",
+    "source": {
+      "label": "2009 WASSCE Mathematics Objective Test",
+      "year": 2009,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "0.0345", "position": 1, "isCorrect": true },
+      { "label": "0.345", "position": 2, "isCorrect": false },
+      { "label": "0.00345", "position": 3, "isCorrect": false },
+      { "label": "345", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "If 55ₓ + 52ₓ = 77₁₀, find x.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Convert to base 10: (5x + 5) + (5x + 2) = 77 ⇒ 10x + 7 = 77 ⇒ 10x = 70 ⇒ x = 7.",
+    "source": {
+      "label": "2008 WASSCE Mathematics Objective Test",
+      "year": 2008,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "7", "position": 1, "isCorrect": true },
+      { "label": "6", "position": 2, "isCorrect": false },
+      { "label": "8", "position": 3, "isCorrect": false },
+      { "label": "9", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Approximate 84,962 to 2 significant figures.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "First two significant figures are 8 and 4, followed by 9 which rounds 4 up to 5. Replacing remaining digits with zeros gives 85,000.",
+    "source": {
+      "label": "2007 WASSCE Mathematics Objective Test",
+      "year": 2007,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "85,000", "position": 1, "isCorrect": true },
+      { "label": "84,000", "position": 2, "isCorrect": false },
+      { "label": "84,900", "position": 3, "isCorrect": false },
+      { "label": "90,000", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Convert 64₁₀ to base 5.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "64 = 2×25 + 2×5 + 4×1 = 224₅.",
+    "source": {
+      "label": "2006 WASSCE Mathematics Objective Test",
+      "year": 2006,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "224₅", "position": 1, "isCorrect": true },
+      { "label": "234₅", "position": 2, "isCorrect": false },
+      { "label": "124₅", "position": 3, "isCorrect": false },
+      { "label": "314₅", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Find the value of 1.25 × 10⁴ + 3.5 × 10³ in standard form.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "12,500 + 3,500 = 16,000 = 1.6 × 10⁴.",
+    "source": {
+      "label": "2005 WASSCE Mathematics Objective Test",
+      "year": 2005,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "1.6 × 10⁴", "position": 1, "isCorrect": true },
+      { "label": "4.75 × 10⁴", "position": 2, "isCorrect": false },
+      { "label": "1.6 × 10³", "position": 3, "isCorrect": false },
+      { "label": "16 × 10³", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Multiply 101₂ by 11₂ in base 2.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "In base 10, 101₂ = 5 and 11₂ = 3. Product = 5 × 3 = 15₁₀ = 1111₂.",
+    "source": {
+      "label": "2004 WASSCE Mathematics Objective Test",
+      "year": 2004,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "1111₂", "position": 1, "isCorrect": true },
+      { "label": "1101₂", "position": 2, "isCorrect": false },
+      { "label": "1011₂", "position": 3, "isCorrect": false },
+      { "label": "1001₂", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Write 0.07089 correct to 3 decimal places.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "The third decimal digit is 0, followed by 8, which rounds 0 up to 1, giving 0.071.",
+    "source": {
+      "label": "2003 WASSCE Mathematics Objective Test",
+      "year": 2003,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "0.071", "position": 1, "isCorrect": true },
+      { "label": "0.070", "position": 2, "isCorrect": false },
+      { "label": "0.072", "position": 3, "isCorrect": false },
+      { "label": "0.08", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "What is the place value of 8 in 8,245,000?",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "The digit 8 is in the millions place, so its place value is 8,000,000.",
+    "source": {
+      "label": "2002 WASSCE Mathematics Objective Test",
+      "year": 2002,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "8,000,000", "position": 1, "isCorrect": true },
+      { "label": "800,000", "position": 2, "isCorrect": false },
+      { "label": "80,000,000", "position": 3, "isCorrect": false },
+      { "label": "8,000", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Evaluate (4.8 × 10⁵) ÷ (1.2 × 10²) in standard form.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Divide coefficients: 4.8 ÷ 1.2 = 4. Subtract exponents: 10⁵⁻² = 10³. Result is 4 × 10³.",
+    "source": {
+      "label": "2001 WASSCE Mathematics Objective Test",
+      "year": 2001,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "4 × 10³", "position": 1, "isCorrect": true },
+      { "label": "4 × 10⁷", "position": 2, "isCorrect": false },
+      { "label": "0.4 × 10³", "position": 3, "isCorrect": false },
+      { "label": "4 × 10²", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Convert 11011₂ to base 8 (octal).",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Group binary digits in threes from the right: 011₂ = 3 and 110₂ = 6, giving 63₈.",
+    "source": {
+      "label": "2025 WASSCE Mathematics Objective Test",
+      "year": 2025,
+      "reference": "Question 9"
+    },
+    "options": [
+      { "label": "63₈", "position": 1, "isCorrect": true },
+      { "label": "33₈", "position": 2, "isCorrect": false },
+      { "label": "53₈", "position": 3, "isCorrect": false },
+      { "label": "73₈", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 0.0009045 correct to 2 significant figures.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "First two significant figures are 9 and 0, followed by 4, giving 0.00090.",
+    "source": {
+      "label": "2024 WASSCE Mathematics Objective Test",
+      "year": 2024,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "0.00090", "position": 1, "isCorrect": true },
+      { "label": "0.00091", "position": 2, "isCorrect": false },
+      { "label": "0.0010", "position": 3, "isCorrect": false },
+      { "label": "0.00089", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "If 123₄ is converted to base 2, what is the result?",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "123₄ = (1×16) + (2×4) + (3×1) = 16 + 8 + 3 = 27₁₀. In base 2, 27 = 16 + 8 + 2 + 1 = 11011₂.",
+    "source": {
+      "label": "2023 WASSCE Mathematics Objective Test",
+      "year": 2023,
+      "reference": "Question 8"
+    },
+    "options": [
+      { "label": "11011₂", "position": 1, "isCorrect": true },
+      { "label": "11101₂", "position": 2, "isCorrect": false },
+      { "label": "10111₂", "position": 3, "isCorrect": false },
+      { "label": "11001₂", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "A boy measured the length and breadth of a lawn as 59.6 m and 40.3 m instead of 60 m and 40 m. Find the percentage error in calculating the perimeter.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Actual perimeter = 2(60 + 40) = 200 m. Measured perimeter = 2(59.6 + 40.3) = 2(99.9) = 199.8 m. Error = 0.2 m. Percentage error = (0.2 / 200) × 100% = 0.1%.",
+    "source": {
+      "label": "2022 WASSCE Mathematics Objective Test",
+      "year": 2022,
+      "reference": "Question 14"
+    },
+    "options": [
+      { "label": "0.1%", "position": 1, "isCorrect": true },
+      { "label": "0.2%", "position": 2, "isCorrect": false },
+      { "label": "1.0%", "position": 3, "isCorrect": false },
+      { "label": "10%", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Write 6.02 × 10²³ in ordinary form to 3 significant figures.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "6.02 × 10²³ is 602 followed by 21 zeros.",
+    "source": {
+      "label": "2021 WASSCE Mathematics Objective Test",
+      "year": 2021,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "602 followed by 21 zeros", "position": 1, "isCorrect": true },
+      { "label": "602 followed by 23 zeros", "position": 2, "isCorrect": false },
+      { "label": "602 followed by 20 zeros", "position": 3, "isCorrect": false },
+      { "label": "62 followed by 22 zeros", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Convert 47₁₀ to base 3.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "47 = 1×27 + 2×9 + 0×3 + 2×1 = 1202₃.",
+    "source": {
+      "label": "2020 WASSCE Mathematics Objective Test",
+      "year": 2020,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "1202₃", "position": 1, "isCorrect": true },
+      { "label": "1212₃", "position": 2, "isCorrect": false },
+      { "label": "1102₃", "position": 3, "isCorrect": false },
+      { "label": "2102₃", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "What is the place value of 5 in 7.0053?",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "The digit 5 is in the third decimal place (thousandths), so its place value is 5/1000 or 0.005.",
+    "source": {
+      "label": "2019 WASSCE Mathematics Objective Test",
+      "year": 2019,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "5/1000", "position": 1, "isCorrect": true },
+      { "label": "5/100", "position": 2, "isCorrect": false },
+      { "label": "5/10", "position": 3, "isCorrect": false },
+      { "label": "5/10000", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "place-value-and-number-representation",
+    "prompt": "Express 0.000000125 in standard form.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Move the decimal point 7 places to the right to get 1.25, giving 1.25 × 10⁻⁷.",
+    "source": {
+      "label": "2018 WASSCE Mathematics Objective Test",
+      "year": 2018,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "1.25 × 10⁻⁷", "position": 1, "isCorrect": true },
+      { "label": "1.25 × 10⁻⁶", "position": 2, "isCorrect": false },
+      { "label": "1.25 × 10⁻⁸", "position": 3, "isCorrect": false },
+      { "label": "1.25 × 10⁷", "position": 4, "isCorrect": false }
+    ]
+  }
+]

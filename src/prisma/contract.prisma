@@ -1,0 +1,586 @@
+// use prisma-8
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum UserRole {
+  @@type("pg/text@1")
+  ADMIN   = "admin"
+  LEARNER = "learner"
+}
+
+
+enum QuestionDifficulty {
+  @@type("pg/text@1")
+  BEGINNER     = "beginner"
+  INTERMEDIATE = "intermediate"
+  ADVANCED     = "advanced"
+}
+
+enum QuestionStatus {
+  @@type("pg/text@1")
+  DRAFT     = "draft"
+  REVIEW    = "review"
+  PUBLISHED = "published"
+  ARCHIVED  = "archived"
+}
+
+enum AssessmentMode {
+  @@type("pg/text@1")
+  TOPIC_PRACTICE = "topic_practice"
+  TIMED_PRACTICE = "timed_practice"
+  FULL_EXAM      = "full_exam"
+}
+
+enum AssessmentSelectionMode {
+  @@type("pg/text@1")
+  FIXED  = "fixed"
+  RANDOM = "random"
+}
+
+enum AssessmentStatus {
+  @@type("pg/text@1")
+  DRAFT     = "draft"
+  PUBLISHED = "published"
+  ARCHIVED  = "archived"
+}
+
+enum AttemptStatus {
+  @@type("pg/text@1")
+  IN_PROGRESS     = "in_progress"
+  SUBMITTED       = "submitted"
+  EXPIRED         = "expired"
+  ABANDONED       = "abandoned"
+}
+
+// ============================================================
+// ACADEMIC STRUCTURE
+// ============================================================
+
+model ClassLevel {
+  id        Uuid   @id @onCreate(uuid(7))
+  name      String
+  code      String @unique
+  sortOrder Int    @default(0)
+
+  programmeLevels ProgrammeClassLevel[]
+  curriculumTopics CurriculumTopic[]
+  assessments Assessment[]
+  learnerProfiles LearnerProfile[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+model ExamBody {
+  id          Uuid   @id @onCreate(uuid(7))
+  name        String
+  code        String @unique
+  description String?
+
+  programmeExams ProgrammeExamBody[]
+  curriculumTopics CurriculumTopic[]
+  assessments Assessment[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+model Subject {
+  id   Uuid   @id @onCreate(uuid(7))
+  name String
+  code String @unique
+
+  programmes Programme[]
+  topics     Topic[]
+  assessments Assessment[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+model Programme {
+  id          Uuid   @id @onCreate(uuid(7))
+  name        String
+  slug        String @unique
+  description String?
+  isActive    Boolean @default(true)
+  checkoutUrl String? // External Selar checkout/payment URL for this programme.
+
+  subjectId Uuid
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  classLevels ProgrammeClassLevel[]
+  examBodies  ProgrammeExamBody[]
+  enrolments  Enrollment[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+model ProgrammeClassLevel {
+  programmeId Uuid
+  classLevelId Uuid
+
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  classLevel ClassLevel @relation(fields: [classLevelId], references: [id], onDelete: Restrict)
+
+  @@id([programmeId, classLevelId])
+}
+
+model ProgrammeExamBody {
+  programmeId Uuid
+  examBodyId  Uuid
+
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  examBody  ExamBody @relation(fields: [examBodyId], references: [id], onDelete: Restrict)
+
+  @@id([programmeId, examBodyId])
+}
+
+// ============================================================
+// TOPICS AND CURRICULUM
+// ============================================================
+
+model Topic {
+  id          Uuid   @id @onCreate(uuid(7))
+  name        String
+  slug        String
+  description String?
+  sortOrder   Int    @default(0)
+
+  subjectId Uuid
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  parentTopicId Uuid?
+  parentTopic   Topic?  @relation("TopicHierarchy", fields: [parentTopicId], references: [id], onDelete: SetNull)
+  subtopics     Topic[] @relation("TopicHierarchy")
+
+  curriculumTopics CurriculumTopic[]
+  questions        Question[]
+  assessmentTopics AssessmentTopic[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([subjectId, slug])
+}
+
+model CurriculumTopic {
+  id        Uuid @id @onCreate(uuid(7))
+  sequence  Int  @default(0)
+  isCore    Boolean @default(true)
+
+  classLevelId Uuid
+  examBodyId   Uuid
+  topicId      Uuid
+
+  classLevel ClassLevel @relation(fields: [classLevelId], references: [id], onDelete: Restrict)
+  examBody   ExamBody   @relation(fields: [examBodyId], references: [id], onDelete: Restrict)
+  topic      Topic      @relation(fields: [topicId], references: [id], onDelete: Restrict)
+
+  questionLinks QuestionCurriculum[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([classLevelId, examBodyId, topicId])
+}
+
+// ============================================================
+// QUESTION BANK
+// ============================================================
+
+model Question {
+  id          Uuid @id @onCreate(uuid(7))
+  prompt      String // Store Markdown/LaTeX source; render it safely in the interface.
+  explanation String? // Shown after the learner submits the quiz.
+
+  difficulty QuestionDifficulty @default(INTERMEDIATE)
+  status     QuestionStatus @default(DRAFT)
+
+  marks Decimal(precision: 8, scale: 2) @default(1)
+
+  sourceLabel    String?
+  sourceYear     Int?
+  sourceReference String?
+
+  topicId Uuid
+  topic   Topic @relation(fields: [topicId], references: [id], onDelete: Restrict)
+
+  createdById Uuid?
+  createdBy   User? @relation("QuestionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  options QuestionOption[]
+  media QuestionMedia[]
+  curriculumLinks QuestionCurriculum[]
+  assessmentLinks AssessmentQuestion[]
+  attemptQuestions AttemptQuestion[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([topicId, status])
+  @@index([difficulty, status])
+}
+
+model QuestionOption {
+  id        Uuid @id @onCreate(uuid(7))
+  label     String // Supports mathematical notation through the same renderer as the question.
+  position  Int
+  isCorrect Boolean @default(false) // Exactly one option must be correct; validate when saving a question.
+
+  questionId Uuid
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  media QuestionOptionMedia[]
+  attemptSnapshots AttemptQuestionOption[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([questionId, position])
+}
+
+// ============================================================
+// QUESTION AND OPTION MEDIA
+// ============================================================
+
+// Stores metadata and a provider-neutral object-storage reference.
+// The actual image bytes live in object storage, never in PostgreSQL.
+model MediaAsset {
+  id Uuid @id @onCreate(uuid(7))
+
+  storageProvider String
+  storageBucket   String
+  storageKey      String
+
+  originalFileName String?
+  mimeType         String
+  fileSizeBytes    Int
+  width            Int?
+  height           Int?
+  checksumSha256   String?
+
+  questionLinks QuestionMedia[]
+  optionLinks   QuestionOptionMedia[]
+  attemptQuestionLinks AttemptQuestionMedia[]
+  attemptOptionLinks   AttemptQuestionOptionMedia[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([storageProvider, storageBucket, storageKey])
+  @@index([mimeType])
+}
+
+// A question may have multiple diagrams/images in a defined display order.
+model QuestionMedia {
+  id Uuid @id @onCreate(uuid(7))
+
+  questionId  Uuid
+  mediaAssetId Uuid
+  position    Int
+  altText     String?
+  caption     String?
+
+  question  Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([questionId, position])
+  @@index([mediaAssetId])
+}
+
+// Each answer option may independently contain multiple images/diagrams.
+model QuestionOptionMedia {
+  id Uuid @id @onCreate(uuid(7))
+
+  questionOptionId Uuid
+  mediaAssetId     Uuid
+  position         Int
+  altText          String?
+  caption          String?
+
+  questionOption QuestionOption @relation(fields: [questionOptionId], references: [id], onDelete: Cascade)
+  mediaAsset     MediaAsset     @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([questionOptionId, position])
+  @@index([mediaAssetId])
+}
+
+model QuestionCurriculum {
+  questionId        Uuid
+  curriculumTopicId Uuid
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  curriculumTopic CurriculumTopic @relation(fields: [curriculumTopicId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, curriculumTopicId])
+}
+
+// ============================================================
+// LEARNER ACCOUNTS AND ENROLMENTS
+// ============================================================
+
+// Canonical MathBridge identity. This model is owned by the application and is not
+// linked to Neon Auth or any external authentication provider.
+model User {
+  id           Uuid @id @onCreate(uuid(7))
+  email        String @unique
+  passwordHash String
+  fullName     String
+  role         UserRole @default(LEARNER)
+  isActive     Boolean @default(true)
+  emailVerifiedAt DateTime?
+
+  learnerProfile LearnerProfile?
+  enrolments Enrollment[]
+  attempts Attempt[]
+
+  createdQuestions Question[] @relation("QuestionAuthor")
+  createdAssessments Assessment[] @relation("AssessmentCreator")
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+model LearnerProfile {
+  id Uuid @id @onCreate(uuid(7))
+
+  userId Uuid @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  currentClassLevelId Uuid?
+  currentClassLevel ClassLevel? @relation(fields: [currentClassLevelId], references: [id], onDelete: SetNull)
+
+  guardianName  String?
+  guardianEmail String?
+  guardianPhone String?
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+
+model Enrollment {
+  id Uuid @id @onCreate(uuid(7))
+
+  userId      Uuid
+  programmeId Uuid
+
+  status String @default("active")
+  enrolledAt DateTime @default(now())
+  completedAt DateTime?
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([userId, programmeId])
+  @@index([programmeId, status])
+  @@index([userId, status])
+}
+
+// ============================================================
+// QUIZZES AND ASSESSMENTS
+// ============================================================
+
+model Assessment {
+  id          Uuid @id @onCreate(uuid(7))
+  title       String
+  slug        String @unique
+  description String?
+  isPublic    Boolean @default(false) // Public quizzes can be attempted without an account.
+
+  mode          AssessmentMode
+  selectionMode AssessmentSelectionMode @default(FIXED)
+  status        AssessmentStatus @default(DRAFT)
+
+  durationSeconds Int?
+  questionCount   Int?
+  maxAttempts     Int?
+
+  showSolutionsAfterSubmission Boolean @default(true)
+  allowRetake Boolean @default(true)
+
+  classLevelId Uuid
+  subjectId    Uuid
+  examBodyId   Uuid?
+
+  classLevel ClassLevel @relation(fields: [classLevelId], references: [id], onDelete: Restrict)
+  subject    Subject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  examBody   ExamBody? @relation(fields: [examBodyId], references: [id], onDelete: SetNull)
+
+  createdById Uuid?
+  createdBy   User? @relation("AssessmentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  topics    AssessmentTopic[]
+  questions AssessmentQuestion[]
+  attempts  Attempt[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([classLevelId, subjectId, status])
+  @@index([mode, status])
+  @@index([isPublic, status])
+}
+
+model AssessmentTopic {
+  assessmentId Uuid
+  topicId      Uuid
+  questionCount Int?
+  weightPercent Decimal(precision: 5, scale: 2)?
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  topic      Topic @relation(fields: [topicId], references: [id], onDelete: Restrict)
+
+  @@id([assessmentId, topicId])
+}
+
+model AssessmentQuestion {
+  assessmentId Uuid
+  questionId   Uuid
+  position     Int
+  marks        Decimal(precision: 8, scale: 2)?
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@id([assessmentId, questionId])
+  @@unique([assessmentId, position])
+}
+
+// ============================================================
+// LEARNER ATTEMPTS AND ANSWERS
+// ============================================================
+
+model Attempt {
+  id Uuid @id @onCreate(uuid(7))
+
+  learnerId    Uuid
+  assessmentId Uuid
+
+  status AttemptStatus @default(IN_PROGRESS)
+
+  startedAt   DateTime @default(now())
+  expiresAt   DateTime?
+  submittedAt DateTime?
+
+  totalMarks Decimal(precision: 8, scale: 2)?
+  score      Decimal(precision: 8, scale: 2)?
+  percentage Decimal(precision: 5, scale: 2)?
+
+  timeSpentSeconds Int?
+
+  learner    User       @relation(fields: [learnerId], references: [id], onDelete: Restrict)
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Restrict)
+
+  questions AttemptQuestion[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([learnerId, status])
+  @@index([assessmentId, status])
+}
+
+model AttemptQuestion {
+  id Uuid @id @onCreate(uuid(7))
+
+  attemptId  Uuid
+  questionId Uuid
+  position   Int
+
+  // Preserve the exact question shown during this attempt.
+  promptSnapshot     String
+  explanationSnapshot String?
+  marksSnapshot     Decimal(precision: 8, scale: 2)
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  options AttemptQuestionOption[]
+  media   AttemptQuestionMedia[]
+  answer  AttemptAnswer?
+
+  @@unique([attemptId, position])
+}
+
+model AttemptQuestionOption {
+  id Uuid @id @onCreate(uuid(7))
+
+  attemptQuestionId Uuid
+  originalOptionId Uuid?
+
+  labelSnapshot     String
+  position          Int
+  isCorrectSnapshot Boolean
+
+  attemptQuestion AttemptQuestion @relation(fields: [attemptQuestionId], references: [id], onDelete: Cascade)
+  originalOption  QuestionOption? @relation(fields: [originalOptionId], references: [id], onDelete: SetNull)
+
+  selectedBy AttemptAnswer? @relation("SelectedOption")
+  media AttemptQuestionOptionMedia[]
+
+  @@unique([attemptQuestionId, position])
+}
+
+// Media snapshots preserve which images were shown during an attempt.
+// The application/storage layer should keep referenced object keys immutable.
+model AttemptQuestionMedia {
+  id Uuid @id @onCreate(uuid(7))
+
+  attemptQuestionId Uuid
+  mediaAssetId      Uuid
+  position          Int
+  altTextSnapshot   String?
+  captionSnapshot   String?
+
+  attemptQuestion AttemptQuestion @relation(fields: [attemptQuestionId], references: [id], onDelete: Cascade)
+  mediaAsset      MediaAsset      @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([attemptQuestionId, position])
+  @@index([mediaAssetId])
+}
+
+model AttemptQuestionOptionMedia {
+  id Uuid @id @onCreate(uuid(7))
+
+  attemptQuestionOptionId Uuid
+  mediaAssetId            Uuid
+  position                Int
+  altTextSnapshot         String?
+  captionSnapshot         String?
+
+  attemptQuestionOption AttemptQuestionOption @relation(fields: [attemptQuestionOptionId], references: [id], onDelete: Cascade)
+  mediaAsset            MediaAsset            @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([attemptQuestionOptionId, position])
+  @@index([mediaAssetId])
+}
+
+model AttemptAnswer {
+  id Uuid @id @onCreate(uuid(7))
+
+  attemptQuestionId Uuid @unique
+
+  isCorrect    Boolean?
+  awardedMarks Decimal(precision: 8, scale: 2)?
+  answeredAt   DateTime?
+
+  attemptQuestion AttemptQuestion @relation(fields: [attemptQuestionId], references: [id], onDelete: Cascade)
+  selectedOptionId Uuid? @unique
+  selectedOption AttemptQuestionOption? @relation("SelectedOption", fields: [selectedOptionId], references: [id], onDelete: SetNull)
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}

@@ -1,0 +1,229 @@
+
+import Link from "next/link";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ClipboardCheck,
+  GraduationCap,
+  Timer,
+} from "lucide-react";
+import { programmes } from "@/lib/programmes";
+import SectionHeading from "@/components/ui/SectionHeading";
+
+const practiceModes = [
+  {
+    title: "Topic Practice",
+    description:
+      "Focus on a particular mathematics topic, strengthen understanding and learn from detailed corrections.",
+    icon: BookOpen,
+    features: [
+      "Choose a topic",
+      "Practise at your own pace",
+      "Review answers and explanations",
+    ],
+  },
+  {
+    title: "Timed Practice",
+    description:
+      "Build confidence, speed and accuracy by answering questions against the clock.",
+    icon: Timer,
+    features: [
+      "Set question targets",
+      "Countdown timer",
+      "Performance summary",
+    ],
+  },
+  {
+    title: "Full Practice Examination",
+    description:
+      "Experience structured examination-style practice designed to prepare you for your actual examinations.",
+    icon: ClipboardCheck,
+    features: [
+      "Exam-style questions",
+      "Fixed examination duration",
+      "Automatic marking and results",
+    ],
+  },
+];
+
+export const metadata = {
+  title: "Mathematics Practice Centre | MathBridge Academy",
+  description:
+    "Practise mathematics with topic exercises, timed tests and examination-style practice at MathBridge Academy.",
+};
+
+export default function PracticePage() {
+  return (
+    <main className="bg-white">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-navy py-20 text-white sm:py-24">
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gold/10 blur-3xl" />
+        <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-blue-400/10 blur-3xl" />
+
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <div className="max-w-3xl">
+            <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#edc875]">
+              MathBridge Practice Centre
+            </p>
+
+            <h1 className="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
+              Practise More.
+              <span className="block text-[#edc875]">
+                Understand Better.
+              </span>
+              Achieve More.
+            </h1>
+
+            <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+              Improve your mathematics skills through structured exercises,
+              timed challenges and examination-style practice designed for
+              your academic level.
+            </p>
+
+            <div className="mt-9 flex flex-wrap gap-3">
+              <a
+                href="#choose-programme"
+                className="inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3.5 text-sm font-bold text-navy-dark transition hover:bg-[#e9bd62]"
+              >
+                Start Practising <ArrowRight size={17} />
+              </a>
+              <Link
+                href="/programmes"
+                className="inline-flex items-center rounded-lg border border-white/25 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
+              >
+                Explore Our Programmes
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Practice modes */}
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <SectionHeading
+            eyebrow="How You Can Practise"
+            title="Choose your practice style"
+            description="Whether you are learning a new topic or preparing for an examination, there is a practice approach to support your progress."
+            align="center"
+          />
+
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            {practiceModes.map((mode, index) => {
+              const Icon = mode.icon;
+
+              return (
+                <article
+                  key={mode.title}
+                  className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-[#d9bd85] hover:shadow-lg"
+                >
+                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#f8f1e4] text-navy">
+                    <Icon size={27} />
+                  </div>
+
+                  <p className="mt-7 text-xs font-extrabold uppercase tracking-wider text-[#b78127]">
+                    Practice Mode 0{index + 1}
+                  </p>
+
+                  <h2 className="mt-2 text-xl font-extrabold text-navy">
+                    {mode.title}
+                  </h2>
+
+                  <p className="mt-4 min-h-20 text-sm leading-7 text-slate-600">
+                    {mode.description}
+                  </p>
+
+                  <ul className="mt-6 space-y-3">
+                    {mode.features.map((feature) => (
+                      <li
+                        key={feature}
+                        className="flex items-start gap-2.5 text-sm text-slate-600"
+                      >
+                        <CheckCircle2
+                          size={17}
+                          className="mt-0.5 shrink-0 text-[#b78127]"
+                        />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Programme selection */}
+      <section
+        id="choose-programme"
+        className="scroll-mt-24 bg-slate-50 py-20 sm:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <SectionHeading
+            eyebrow="Select Your Class"
+            title="Where would you like to begin?"
+            description="Choose the examination category that matches your current class and learning goals."
+            align="center"
+          />
+
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            {programmes.map((programme) => (
+              <article
+                key={programme.slug}
+                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:border-[#d9bd85] hover:shadow-lg"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f8f1e4] text-navy">
+                  <GraduationCap size={25} />
+                </div>
+
+                <p className="mt-6 text-xs font-extrabold uppercase tracking-wider text-[#b78127]">
+                  {programme.category}
+                </p>
+
+                <h2 className="mt-2 text-2xl font-extrabold text-navy">
+                  {programme.shortName}
+                </h2>
+
+                <p className="mt-1 text-sm font-semibold text-slate-500">
+                  {programme.classLevel}
+                </p>
+
+                <p className="mt-5 flex-1 text-sm leading-7 text-slate-600">
+                  {programme.description}
+                </p>
+
+                <Link
+                  href={`/programmes/${programme.slug}`}
+                  className="mt-7 inline-flex items-center justify-between rounded-lg bg-navy px-5 py-3.5 text-sm font-bold text-white transition hover:bg-navy-dark"
+                >
+                  View Programme <ArrowRight size={17} />
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Closing CTA */}
+      <section className="bg-navy py-16 text-center text-white">
+        <div className="mx-auto max-w-3xl px-5">
+          <h2 className="text-3xl font-extrabold sm:text-4xl">
+            Every great result begins with practice.
+          </h2>
+          <p className="mt-5 leading-7 text-slate-300">
+            Build your understanding, work on your weak areas and approach
+            your examinations with greater confidence.
+          </p>
+          <Link
+            href="/programmes"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3.5 text-sm font-bold text-navy-dark transition hover:bg-[#e9bd62]"
+          >
+            Explore Learning Programmes <ArrowRight size={17} />
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}

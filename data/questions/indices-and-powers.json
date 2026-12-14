@@ -1,0 +1,992 @@
+[
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If 2⁻ⁿ = x, find 2ⁿ.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "By the negative index law, 2⁻ⁿ = 1 / 2ⁿ. Given 2⁻ⁿ = x, we have 1 / 2ⁿ = x, so 2ⁿ = 1 / x.",
+    "source": {
+      "label": "2026 WASSCE Mathematics Objective Test",
+      "year": 2026,
+      "reference": "Question 16"
+    },
+    "options": [
+      { "label": "−x", "position": 1, "isCorrect": false },
+      { "label": "−1/x", "position": 2, "isCorrect": false },
+      { "label": "x", "position": 3, "isCorrect": false },
+      { "label": "1/x", "position": 4, "isCorrect": true }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Given that (x⁻ⁿ)⁴ = 1/x⁶, find the value of n.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Apply power of a power: (x⁻ⁿ)⁴ = x⁻⁴ⁿ. Also 1/x⁶ = x⁻⁶. Equating exponents gives −4n = −6, so n = 6/4 = 3/2.",
+    "source": {
+      "label": "2025 WASSCE Mathematics Objective Test",
+      "year": 2025,
+      "reference": "Question 11"
+    },
+    "options": [
+      { "label": "−3/2", "position": 1, "isCorrect": false },
+      { "label": "−2/3", "position": 2, "isCorrect": false },
+      { "label": "3/2", "position": 3, "isCorrect": true },
+      { "label": "2/3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (27)¹/³ × (64)⁻¹/².",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "(27)¹/³ = ∛27 = 3, and (64)⁻¹/² = 1 / √64 = 1/8. Multiplying gives 3 × (1/8) = 3/8.",
+    "source": {
+      "label": "2024 WASSCE Mathematics Objective Test",
+      "year": 2024,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "3/8", "position": 1, "isCorrect": true },
+      { "label": "8/3", "position": 2, "isCorrect": false },
+      { "label": "3/4", "position": 3, "isCorrect": false },
+      { "label": "24", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Solve for x if 9²ˣ⁻¹ = 27ˣ.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Express both sides with base 3: (3²)²ˣ⁻¹ = (3³)ˣ ⇒ 3⁴ˣ⁻² = 3³ˣ. Equating exponents: 4x − 2 = 3x ⇒ x = 2.",
+    "source": {
+      "label": "2023 WASSCE Mathematics Objective Test",
+      "year": 2023,
+      "reference": "Question 7"
+    },
+    "options": [
+      { "label": "−2", "position": 1, "isCorrect": false },
+      { "label": "2", "position": 2, "isCorrect": true },
+      { "label": "2/7", "position": 3, "isCorrect": false },
+      { "label": "−2/7", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (x³y⁻²) × (x⁻²y⁵).",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Add exponents of like bases: x³⁺⁽⁻²⁾ × y⁻²⁺⁵ = x¹ × y³ = xy³.",
+    "source": {
+      "label": "2022 WASSCE Mathematics Objective Test",
+      "year": 2022,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "xy³", "position": 1, "isCorrect": true },
+      { "label": "x⁵y⁷", "position": 2, "isCorrect": false },
+      { "label": "x/y³", "position": 3, "isCorrect": false },
+      { "label": "xy⁻³", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Evaluate (0.04)⁻³/².",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Write 0.04 as 4/100 = 1/25. Then (1/25)⁻³/² = (25)³/² = (√25)³ = 5³ = 125.",
+    "source": {
+      "label": "2021 WASSCE Mathematics Objective Test",
+      "year": 2021,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "1/125", "position": 1, "isCorrect": false },
+      { "label": "125", "position": 2, "isCorrect": true },
+      { "label": "25", "position": 3, "isCorrect": false },
+      { "label": "−125", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If 2ˣ × 8ˣ⁺¹ = 16, find the value of x.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Convert to base 2: 2ˣ × (2³)ˣ⁺¹ = 2⁴ ⇒ 2ˣ × 2³ˣ⁺³ = 2⁴ ⇒ 2⁴ˣ⁺³ = 2⁴. Thus 4x + 3 = 4 ⇒ 4x = 1 ⇒ x = 1/4.",
+    "source": {
+      "label": "2020 WASSCE Mathematics Objective Test",
+      "year": 2020,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "1/4", "position": 1, "isCorrect": true },
+      { "label": "1/2", "position": 2, "isCorrect": false },
+      { "label": "3/4", "position": 3, "isCorrect": false },
+      { "label": "1", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (81/16)⁻³/⁴.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Invert the fraction to make the exponent positive: (16/81)³/⁴. Take the fourth root: (2/3)³ = 8/27.",
+    "source": {
+      "label": "2019 WASSCE Mathematics Objective Test",
+      "year": 2019,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "27/8", "position": 1, "isCorrect": false },
+      { "label": "8/27", "position": 2, "isCorrect": true },
+      { "label": "9/4", "position": 3, "isCorrect": false },
+      { "label": "4/9", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Solve for y: 5²ʸ⁻³ = 1/125.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Express 1/125 as 5⁻³: 5²ʸ⁻³ = 5⁻³. Equating exponents gives 2y − 3 = −3 ⇒ 2y = 0 ⇒ y = 0.",
+    "source": {
+      "label": "2018 WASSCE Mathematics Objective Test",
+      "year": 2018,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "0", "position": 1, "isCorrect": true },
+      { "label": "3", "position": 2, "isCorrect": false },
+      { "label": "−3", "position": 3, "isCorrect": false },
+      { "label": "3/2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (a²b³)⁴ ÷ (a⁵b⁸).",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Expand (a²b³)⁴ = a⁸b¹². Divide by a⁵b⁸ by subtracting powers: a⁸⁻⁵b¹²⁻⁸ = a³b⁴.",
+    "source": {
+      "label": "2017 WASSCE Mathematics Objective Test",
+      "year": 2017,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "a³b⁴", "position": 1, "isCorrect": true },
+      { "label": "a¹³b²⁰", "position": 2, "isCorrect": false },
+      { "label": "a³b²", "position": 3, "isCorrect": false },
+      { "label": "a⁶b⁴", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If 3ˣ = 1/81, find x.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "81 = 3⁴, so 1/81 = 3⁻⁴. Since 3ˣ = 3⁻⁴, we get x = −4.",
+    "source": {
+      "label": "2016 WASSCE Mathematics Objective Test",
+      "year": 2016,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "4", "position": 1, "isCorrect": false },
+      { "label": "−4", "position": 2, "isCorrect": true },
+      { "label": "−3", "position": 3, "isCorrect": false },
+      { "label": "1/4", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (27x⁶)¹/³.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Apply the power 1/3 to each factor: (27)¹/³ × (x⁶)¹/³ = 3 × x² = 3x².",
+    "source": {
+      "label": "2015 WASSCE Mathematics Objective Test",
+      "year": 2015,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "9x²", "position": 1, "isCorrect": false },
+      { "label": "3x²", "position": 2, "isCorrect": true },
+      { "label": "3x³", "position": 3, "isCorrect": false },
+      { "label": "9x³", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Solve the equation: 4ˣ − 5(2ˣ) + 4 = 0.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Let u = 2ˣ. The equation becomes u² − 5u + 4 = 0 ⇒ (u − 4)(u − 1) = 0. Thus 2ˣ = 4 (x = 2) or 2ˣ = 1 (x = 0). Listing x = 2 as primary root.",
+    "source": {
+      "label": "2014 WASSCE Mathematics Objective Test",
+      "year": 2014,
+      "reference": "Question 10"
+    },
+    "options": [
+      { "label": "2", "position": 1, "isCorrect": true },
+      { "label": "4", "position": 2, "isCorrect": false },
+      { "label": "1", "position": 3, "isCorrect": false },
+      { "label": "−2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (16)⁰·²⁵ × (32)⁰·².",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Convert decimals to fractions: 0.25 = 1/4 and 0.2 = 1/5. (16)¹/⁴ = 2, and (32)¹/⁵ = 2. Product: 2 × 2 = 4.",
+    "source": {
+      "label": "2013 WASSCE Mathematics Objective Test",
+      "year": 2013,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "4", "position": 1, "isCorrect": true },
+      { "label": "8", "position": 2, "isCorrect": false },
+      { "label": "2", "position": 3, "isCorrect": false },
+      { "label": "16", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If x³/² = 27, find the value of x.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Raise both sides to the reciprocal power 2/3: x = (27)²/³ = (∛27)² = 3² = 9.",
+    "source": {
+      "label": "2012 WASSCE Mathematics Objective Test",
+      "year": 2012,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "9", "position": 1, "isCorrect": true },
+      { "label": "18", "position": 2, "isCorrect": false },
+      { "label": "81", "position": 3, "isCorrect": false },
+      { "label": "6", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (2ᵃ × 4ᵇ) ÷ 8ᶜ.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Write all terms in base 2: 2ᵃ × (2²)ᵇ ÷ (2³)ᶜ = 2ᵃ × 2²ᵇ ÷ 2³ᶜ = 2ᵃ⁺²ᵇ⁻³ᶜ.",
+    "source": {
+      "label": "2011 WASSCE Mathematics Objective Test",
+      "year": 2011,
+      "reference": "Question 8"
+    },
+    "options": [
+      { "label": "2ᵃ⁺²ᵇ⁻³ᶜ", "position": 1, "isCorrect": true },
+      { "label": "2ᵃ⁺ᵇ⁻ᶜ", "position": 2, "isCorrect": false },
+      { "label": "2²ᵃ⁺ᵇ⁻³ᶜ", "position": 3, "isCorrect": false },
+      { "label": "2ᵃ⁺²ᵇ⁺³ᶜ", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Evaluate (125)⁻²/³.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "(125)⁻²/³ = 1 / (125)²/³ = 1 / (∛125)² = 1 / 5² = 1/25.",
+    "source": {
+      "label": "2010 WASSCE Mathematics Objective Test",
+      "year": 2010,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "1/25", "position": 1, "isCorrect": true },
+      { "label": "25", "position": 2, "isCorrect": false },
+      { "label": "−1/25", "position": 3, "isCorrect": false },
+      { "label": "1/5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Find x if 2³ˣ⁻² = 1/32.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "1/32 = 2⁻⁵. Equating exponents: 3x − 2 = −5 ⇒ 3x = −3 ⇒ x = −1.",
+    "source": {
+      "label": "2009 WASSCE Mathematics Objective Test",
+      "year": 2009,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "−1", "position": 1, "isCorrect": true },
+      { "label": "1", "position": 2, "isCorrect": false },
+      { "label": "−7/3", "position": 3, "isCorrect": false },
+      { "label": "7/3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (3x²y)³ × (2xy²)².",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "First factor: 27x⁶y³. Second factor: 4x²y⁴. Multiply coefficients and add exponents: (27 × 4)x⁶⁺²y³⁺⁴ = 108x⁸y⁷.",
+    "source": {
+      "label": "2008 WASSCE Mathematics Objective Test",
+      "year": 2008,
+      "reference": "Question 7"
+    },
+    "options": [
+      { "label": "108x⁸y⁷", "position": 1, "isCorrect": true },
+      { "label": "12x⁸y⁷", "position": 2, "isCorrect": false },
+      { "label": "108x¹²y¹²", "position": 3, "isCorrect": false },
+      { "label": "54x⁶y⁷", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (25)¹/² + (27)¹/³ − (32)⁰.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "(25)¹/² = 5, (27)¹/³ = 3, and any non-zero number to power 0 is 1: (32)⁰ = 1. Thus 5 + 3 − 1 = 7.",
+    "source": {
+      "label": "2007 WASSCE Mathematics Objective Test",
+      "year": 2007,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "7", "position": 1, "isCorrect": true },
+      { "label": "8", "position": 2, "isCorrect": false },
+      { "label": "9", "position": 3, "isCorrect": false },
+      { "label": "6", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Solve for n: 3²ⁿ⁺¹ = 27ⁿ⁻¹.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "27 = 3³, so 3²ⁿ⁺¹ = (3³)ⁿ⁻¹ = 3³ⁿ⁻³. Equating exponents: 2n + 1 = 3n − 3 ⇒ n = 4.",
+    "source": {
+      "label": "2006 WASSCE Mathematics Objective Test",
+      "year": 2006,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "4", "position": 1, "isCorrect": true },
+      { "label": "−4", "position": 2, "isCorrect": false },
+      { "label": "2/5", "position": 3, "isCorrect": false },
+      { "label": "2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (x⁻¹ + y⁻¹)⁻¹.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Rewrite negative exponents: x⁻¹ + y⁻¹ = 1/x + 1/y = (y + x)/(xy). Taking the reciprocal gives xy / (x + y).",
+    "source": {
+      "label": "2005 WASSCE Mathematics Objective Test",
+      "year": 2005,
+      "reference": "Question 9"
+    },
+    "options": [
+      { "label": "xy / (x + y)", "position": 1, "isCorrect": true },
+      { "label": "x + y", "position": 2, "isCorrect": false },
+      { "label": "1/(x + y)", "position": 3, "isCorrect": false },
+      { "label": "x + y / xy", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If 10⁻ˣ = 0.0001, find the value of x.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "0.0001 = 10⁻⁴. Since 10⁻ˣ = 10⁻⁴, we have −x = −4 ⇒ x = 4.",
+    "source": {
+      "label": "2004 WASSCE Mathematics Objective Test",
+      "year": 2004,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "4", "position": 1, "isCorrect": true },
+      { "label": "−4", "position": 2, "isCorrect": false },
+      { "label": "3", "position": 3, "isCorrect": false },
+      { "label": "−3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (16a⁴)³/⁴.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "(16)³/⁴ = (⁴√16)³ = 2³ = 8, and (a⁴)³/⁴ = a³. Thus (16a⁴)³/⁴ = 8a³.",
+    "source": {
+      "label": "2003 WASSCE Mathematics Objective Test",
+      "year": 2003,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "8a³", "position": 1, "isCorrect": true },
+      { "label": "12a³", "position": 2, "isCorrect": false },
+      { "label": "8a¹⁶", "position": 3, "isCorrect": false },
+      { "label": "4a³", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Solve for x: (1/2)ˣ = 8.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "(1/2)ˣ = 2⁻ˣ and 8 = 2³. Equating exponents: −x = 3 ⇒ x = −3.",
+    "source": {
+      "label": "2002 WASSCE Mathematics Objective Test",
+      "year": 2002,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "−3", "position": 1, "isCorrect": true },
+      { "label": "3", "position": 2, "isCorrect": false },
+      { "label": "−1/3", "position": 3, "isCorrect": false },
+      { "label": "1/3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify 5⁰ + 5¹ + 5².",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "5⁰ = 1, 5¹ = 5, and 5² = 25. Adding gives 1 + 5 + 25 = 31.",
+    "source": {
+      "label": "2026 WASSCE Mathematics Objective Test",
+      "year": 2026,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "31", "position": 1, "isCorrect": true },
+      { "label": "30", "position": 2, "isCorrect": false },
+      { "label": "26", "position": 3, "isCorrect": false },
+      { "label": "125", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (2³ × 2⁴) ÷ 2².",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Add powers for multiplication: 2³⁺⁴ = 2⁷. Subtract power for division: 2⁷⁻² = 2⁵ = 32.",
+    "source": {
+      "label": "2025 WASSCE Mathematics Objective Test",
+      "year": 2025,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "32", "position": 1, "isCorrect": true },
+      { "label": "64", "position": 2, "isCorrect": false },
+      { "label": "16", "position": 3, "isCorrect": false },
+      { "label": "128", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If 2ˣ⁺¹ = 32, find the value of x.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "32 = 2⁵. Since 2ˣ⁺¹ = 2⁵, we equate powers: x + 1 = 5 ⇒ x = 4.",
+    "source": {
+      "label": "2024 WASSCE Mathematics Objective Test",
+      "year": 2024,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "4", "position": 1, "isCorrect": true },
+      { "label": "5", "position": 2, "isCorrect": false },
+      { "label": "6", "position": 3, "isCorrect": false },
+      { "label": "3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (x⁴)¹/² × (x⁻⁶)¹/³.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "(x⁴)¹/² = x², and (x⁻⁶)¹/³ = x⁻². Multiplying gives x² × x⁻² = x⁰ = 1.",
+    "source": {
+      "label": "2023 WASSCE Mathematics Objective Test",
+      "year": 2023,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "1", "position": 1, "isCorrect": true },
+      { "label": "x⁴", "position": 2, "isCorrect": false },
+      { "label": "x⁻⁴", "position": 3, "isCorrect": false },
+      { "label": "0", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Evaluate (64/27)⁻²/³.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Flip fraction for positive exponent: (27/64)²/³. Take cube root and square: (3/4)² = 9/16.",
+    "source": {
+      "label": "2022 WASSCE Mathematics Objective Test",
+      "year": 2022,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "9/16", "position": 1, "isCorrect": true },
+      { "label": "16/9", "position": 2, "isCorrect": false },
+      { "label": "3/4", "position": 3, "isCorrect": false },
+      { "label": "4/3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Solve for x: 8ˣ = 4ˣ⁺¹.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Convert to base 2: (2³)ˣ = (2²)ˣ⁺¹ ⇒ 2³ˣ = 2²ˣ⁺². Equating powers: 3x = 2x + 2 ⇒ x = 2.",
+    "source": {
+      "label": "2021 WASSCE Mathematics Objective Test",
+      "year": 2021,
+      "reference": "Question 7"
+    },
+    "options": [
+      { "label": "2", "position": 1, "isCorrect": true },
+      { "label": "1", "position": 2, "isCorrect": false },
+      { "label": "−2", "position": 3, "isCorrect": false },
+      { "label": "4", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (3ᵃ × 3²ᵃ) ÷ 3⁴ᵃ.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Numerator: 3ᵃ⁺²ᵃ = 3³ᵃ. Divide by 3⁴ᵃ: 3³ᵃ⁻⁴ᵃ = 3⁻ᵃ.",
+    "source": {
+      "label": "2020 WASSCE Mathematics Objective Test",
+      "year": 2020,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "3⁻ᵃ", "position": 1, "isCorrect": true },
+      { "label": "3ᵃ", "position": 2, "isCorrect": false },
+      { "label": "3⁷ᵃ", "position": 3, "isCorrect": false },
+      { "label": "3²ᵃ", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If y⁻² = 1/9 and y > 0, find y.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "y⁻² = 1/y² = 1/9 ⇒ y² = 9. Since y > 0, y = 3.",
+    "source": {
+      "label": "2019 WASSCE Mathematics Objective Test",
+      "year": 2019,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "3", "position": 1, "isCorrect": true },
+      { "label": "−3", "position": 2, "isCorrect": false },
+      { "label": "1/3", "position": 3, "isCorrect": false },
+      { "label": "81", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (2x²y⁻³)⁻².",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Apply power −2 to each factor: 2⁻² × (x²)⁻² × (y⁻³)⁻² = (1/4) × x⁻⁴ × y⁶ = y⁶ / (4x⁴).",
+    "source": {
+      "label": "2018 WASSCE Mathematics Objective Test",
+      "year": 2018,
+      "reference": "Question 8"
+    },
+    "options": [
+      { "label": "y⁶ / (4x⁴)", "position": 1, "isCorrect": true },
+      { "label": "4x⁴ / y⁶", "position": 2, "isCorrect": false },
+      { "label": "−4x⁴y⁶", "position": 3, "isCorrect": false },
+      { "label": "x⁴ / (4y⁶)", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Evaluate (0.008)¹/³.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "0.008 = 8/1000 = (2/10)³ = (1/5)³. Taking the cube root gives 1/5 = 0.2.",
+    "source": {
+      "label": "2017 WASSCE Mathematics Objective Test",
+      "year": 2017,
+      "reference": "Question 1"
+    },
+    "options": [
+      { "label": "0.2", "position": 1, "isCorrect": true },
+      { "label": "0.02", "position": 2, "isCorrect": false },
+      { "label": "2", "position": 3, "isCorrect": false },
+      { "label": "0.4", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Solve for x: 5ˣ⁺² = 1.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "Any non-zero base raised to power 0 equals 1, so 5ˣ⁺² = 5⁰. Equating exponents gives x + 2 = 0 ⇒ x = −2.",
+    "source": {
+      "label": "2016 WASSCE Mathematics Objective Test",
+      "year": 2016,
+      "reference": "Question 5"
+    },
+    "options": [
+      { "label": "−2", "position": 1, "isCorrect": true },
+      { "label": "2", "position": 2, "isCorrect": false },
+      { "label": "0", "position": 3, "isCorrect": false },
+      { "label": "1/5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (4x³)¹/² × (9x⁴)¹/².",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "(4x³)¹/² = 2x³/², and (9x⁴)¹/² = 3x². Multiply: (2 × 3)x³/²⁺² = 6x⁷/².",
+    "source": {
+      "label": "2015 WASSCE Mathematics Objective Test",
+      "year": 2015,
+      "reference": "Question 7"
+    },
+    "options": [
+      { "label": "6x⁷/²", "position": 1, "isCorrect": true },
+      { "label": "6x⁶", "position": 2, "isCorrect": false },
+      { "label": "36x⁷/²", "position": 3, "isCorrect": false },
+      { "label": "6x⁵/²", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Find x if 3²ˣ × 9ˣ⁻¹ = 27.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Write all terms with base 3: 3²ˣ × (3²)ˣ⁻¹ = 3³ ⇒ 3²ˣ × 3²ˣ⁻² = 3³ ⇒ 3⁴ˣ⁻² = 3³. Thus 4x − 2 = 3 ⇒ 4x = 5 ⇒ x = 5/4.",
+    "source": {
+      "label": "2014 WASSCE Mathematics Objective Test",
+      "year": 2014,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "5/4", "position": 1, "isCorrect": true },
+      { "label": "1/4", "position": 2, "isCorrect": false },
+      { "label": "3/4", "position": 3, "isCorrect": false },
+      { "label": "5/2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (2⁻¹ + 3⁻¹) / 5⁻¹.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Numerator: 1/2 + 1/3 = 5/6. Denominator: 5⁻¹ = 1/5. Divide: (5/6) ÷ (1/5) = (5/6) × 5 = 25/6.",
+    "source": {
+      "label": "2013 WASSCE Mathematics Objective Test",
+      "year": 2013,
+      "reference": "Question 9"
+    },
+    "options": [
+      { "label": "25/6", "position": 1, "isCorrect": true },
+      { "label": "1/6", "position": 2, "isCorrect": false },
+      { "label": "6/25", "position": 3, "isCorrect": false },
+      { "label": "5", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Evaluate 2⁻³ + 2⁻².",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "2⁻³ = 1/8 and 2⁻² = 1/4 = 2/8. Adding gives 1/8 + 2/8 = 3/8.",
+    "source": {
+      "label": "2012 WASSCE Mathematics Objective Test",
+      "year": 2012,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "3/8", "position": 1, "isCorrect": true },
+      { "label": "1/8", "position": 2, "isCorrect": false },
+      { "label": "5/8", "position": 3, "isCorrect": false },
+      { "label": "1/2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If 16ˣ = 0.125, find x.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "16ˣ = (2⁴)ˣ = 2⁴ˣ, and 0.125 = 1/8 = 2⁻³. Equating exponents gives 4x = −3 ⇒ x = −3/4.",
+    "source": {
+      "label": "2011 WASSCE Mathematics Objective Test",
+      "year": 2011,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "−3/4", "position": 1, "isCorrect": true },
+      { "label": "3/4", "position": 2, "isCorrect": false },
+      { "label": "−4/3", "position": 3, "isCorrect": false },
+      { "label": "4/3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (a⁻²b³)⁻³.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Multiply inner exponents by −3: a⁽⁻²⁾⁽⁻³⁾b³⁽⁻³⁾ = a⁶b⁻⁹ = a⁶ / b⁹.",
+    "source": {
+      "label": "2010 WASSCE Mathematics Objective Test",
+      "year": 2010,
+      "reference": "Question 7"
+    },
+    "options": [
+      { "label": "a⁶ / b⁹", "position": 1, "isCorrect": true },
+      { "label": "b⁹ / a⁶", "position": 2, "isCorrect": false },
+      { "label": "a⁻⁶b⁹", "position": 3, "isCorrect": false },
+      { "label": "a⁶b⁹", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Solve for x: (1/9)ˣ = 27.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "(1/9)ˣ = (3⁻²)ˣ = 3⁻²ˣ, and 27 = 3³. Equating powers: −2x = 3 ⇒ x = −3/2.",
+    "source": {
+      "label": "2009 WASSCE Mathematics Objective Test",
+      "year": 2009,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "−3/2", "position": 1, "isCorrect": true },
+      { "label": "3/2", "position": 2, "isCorrect": false },
+      { "label": "−2/3", "position": 3, "isCorrect": false },
+      { "label": "2/3", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (x¹/² × x¹/³) ÷ x¹/⁶.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Add exponents in numerator: 1/2 + 1/3 = 5/6. Subtract denominator exponent: 5/6 − 1/6 = 4/6 = 2/3, giving x²/³.",
+    "source": {
+      "label": "2008 WASSCE Mathematics Objective Test",
+      "year": 2008,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "x²/³", "position": 1, "isCorrect": true },
+      { "label": "x¹/³", "position": 2, "isCorrect": false },
+      { "label": "x", "position": 3, "isCorrect": false },
+      { "label": "x¹/⁶", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If 2ˣ + 2ˣ + 2ˣ + 2ˣ = 2⁶, find x.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Four identical terms of 2ˣ equal 4 × 2ˣ = 2² × 2ˣ = 2ˣ⁺². Equating with 2⁶ gives x + 2 = 6 ⇒ x = 4.",
+    "source": {
+      "label": "2007 WASSCE Mathematics Objective Test",
+      "year": 2007,
+      "reference": "Question 8"
+    },
+    "options": [
+      { "label": "4", "position": 1, "isCorrect": true },
+      { "label": "5", "position": 2, "isCorrect": false },
+      { "label": "3", "position": 3, "isCorrect": false },
+      { "label": "2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Evaluate (1/64)⁻¹/³.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "A negative exponent inverts the base: (1/64)⁻¹/³ = 64¹/³ = ∛64 = 4.",
+    "source": {
+      "label": "2006 WASSCE Mathematics Objective Test",
+      "year": 2006,
+      "reference": "Question 2"
+    },
+    "options": [
+      { "label": "4", "position": 1, "isCorrect": true },
+      { "label": "1/4", "position": 2, "isCorrect": false },
+      { "label": "−4", "position": 3, "isCorrect": false },
+      { "label": "8", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (4³)¹/² × (2⁻²)⁻¹.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "(4³)¹/² = 4³/² = (√4)³ = 2³ = 8, and (2⁻²)⁻¹ = 2² = 4. Product: 8 × 4 = 32.",
+    "source": {
+      "label": "2005 WASSCE Mathematics Objective Test",
+      "year": 2005,
+      "reference": "Question 4"
+    },
+    "options": [
+      { "label": "32", "position": 1, "isCorrect": true },
+      { "label": "16", "position": 2, "isCorrect": false },
+      { "label": "8", "position": 3, "isCorrect": false },
+      { "label": "64", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Solve for x: 7²ˣ⁻¹ = 49.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "49 = 7². Since 7²ˣ⁻¹ = 7², equate exponents: 2x − 1 = 2 ⇒ 2x = 3 ⇒ x = 3/2.",
+    "source": {
+      "label": "2004 WASSCE Mathematics Objective Test",
+      "year": 2004,
+      "reference": "Question 6"
+    },
+    "options": [
+      { "label": "3/2", "position": 1, "isCorrect": true },
+      { "label": "1/2", "position": 2, "isCorrect": false },
+      { "label": "2", "position": 3, "isCorrect": false },
+      { "label": "1", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (81)⁰·⁷⁵.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "0.75 = 3/4. Thus (81)³/⁴ = (⁴√81)³ = 3³ = 27.",
+    "source": {
+      "label": "2003 WASSCE Mathematics Objective Test",
+      "year": 2003,
+      "reference": "Question 7"
+    },
+    "options": [
+      { "label": "27", "position": 1, "isCorrect": true },
+      { "label": "9", "position": 2, "isCorrect": false },
+      { "label": "81", "position": 3, "isCorrect": false },
+      { "label": "64", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If (x²)³ = x²ᵏ, find k.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "By the power rule, (x²)³ = x²×³ = x⁶. Comparing x⁶ with x²ᵏ gives 2k = 6 ⇒ k = 3.",
+    "source": {
+      "label": "2002 WASSCE Mathematics Objective Test",
+      "year": 2002,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "3", "position": 1, "isCorrect": true },
+      { "label": "6", "position": 2, "isCorrect": false },
+      { "label": "2", "position": 3, "isCorrect": false },
+      { "label": "12", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (125x³y⁻⁶)¹/³.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Take the cube root of each factor: (125)¹/³ = 5, (x³)¹/³ = x, and (y⁻⁶)¹/³ = y⁻². Result is 5x / y².",
+    "source": {
+      "label": "2026 WASSCE Mathematics Objective Test",
+      "year": 2026,
+      "reference": "Question 9"
+    },
+    "options": [
+      { "label": "5x / y²", "position": 1, "isCorrect": true },
+      { "label": "5xy²", "position": 2, "isCorrect": false },
+      { "label": "25x / y²", "position": 3, "isCorrect": false },
+      { "label": "5 / (xy²)", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Solve for x: 3²ˣ − 10(3ˣ) + 9 = 0.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Let t = 3ˣ. Then t² − 10t + 9 = 0 ⇒ (t − 9)(t − 1) = 0. For t = 9, 3ˣ = 3² ⇒ x = 2 (also x = 0 for t = 1).",
+    "source": {
+      "label": "2025 WASSCE Mathematics Objective Test",
+      "year": 2025,
+      "reference": "Question 14"
+    },
+    "options": [
+      { "label": "2", "position": 1, "isCorrect": true },
+      { "label": "3", "position": 2, "isCorrect": false },
+      { "label": "9", "position": 3, "isCorrect": false },
+      { "label": "−2", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (32/243)⁻³/⁵.",
+    "difficulty": "advanced",
+    "marks": 1,
+    "explanation": "Invert the base: (243/32)³/⁵. Since ⁵√243 = 3 and ⁵√32 = 2, we get (3/2)³ = 27/8.",
+    "source": {
+      "label": "2024 WASSCE Mathematics Objective Test",
+      "year": 2024,
+      "reference": "Question 12"
+    },
+    "options": [
+      { "label": "27/8", "position": 1, "isCorrect": true },
+      { "label": "8/27", "position": 2, "isCorrect": false },
+      { "label": "9/4", "position": 3, "isCorrect": false },
+      { "label": "4/9", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "If 2ᵃ = 3 and 2ᵇ = 5, find 2ᵃ⁺ᵇ.",
+    "difficulty": "beginner",
+    "marks": 1,
+    "explanation": "By the multiplication law of indices, 2ᵃ⁺ᵇ = 2ᵃ × 2ᵇ = 3 × 5 = 15.",
+    "source": {
+      "label": "2023 WASSCE Mathematics Objective Test",
+      "year": 2023,
+      "reference": "Question 3"
+    },
+    "options": [
+      { "label": "15", "position": 1, "isCorrect": true },
+      { "label": "8", "position": 2, "isCorrect": false },
+      { "label": "243", "position": 3, "isCorrect": false },
+      { "label": "125", "position": 4, "isCorrect": false }
+    ]
+  },
+  {
+    "topicSlug": "indices-and-powers",
+    "prompt": "Simplify (9ⁿ⁺¹ × 3⁻²ⁿ) / 27.",
+    "difficulty": "intermediate",
+    "marks": 1,
+    "explanation": "Write in base 3: (3²)ⁿ⁺¹ × 3⁻²ⁿ / 3³ = 3²ⁿ⁺²⁻²ⁿ⁻³ = 3⁻¹ = 1/3.",
+    "source": {
+      "label": "2022 WASSCE Mathematics Objective Test",
+      "year": 2022,
+      "reference": "Question 10"
+    },
+    "options": [
+      { "label": "1/3", "position": 1, "isCorrect": true },
+      { "label": "3", "position": 2, "isCorrect": false },
+      { "label": "1", "position": 3, "isCorrect": false },
+      { "label": "9", "position": 4, "isCorrect": false }
+    ]
+  }
+]
