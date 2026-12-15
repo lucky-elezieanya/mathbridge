@@ -1,0 +1,410 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getCurrentAdmin } from "@/lib/auth";
+import { db } from "@/prisma/db";
+
+export async function GET(request: NextRequest) {
+  try {
+    const admin = await getCurrentAdmin();
+
+    if (!admin) {
+      return NextResponse.json(
+        { message: "Unauthorized." },
+        { status: 401 },
+      );
+    }
+
+    const searchParams = request.nextUrl.searchParams;
+
+    const status = searchParams.get("status");
+    const difficulty = searchParams.get("difficulty");
+    const topicId = searchParams.get("topicId");
+    const search = searchParams.get("search")?.trim().toLowerCase() ?? "";
+
+    const [allQuestions, topics] = await Promise.all([
+      db.orm.public.Question
+        .include("options")
+        .include("topic")
+        .all(),
+
+      db.orm.public.Topic.all(),
+    ]);
+
+    const stats = {
+      total: allQuestions.length,
+      draft: allQuestions.filter((q) => q.status === "draft").length,
+      review: allQuestions.filter((q) => q.status === "review").length,
+      published: allQuestions.filter((q) => q.status === "published").length,
+      archived: allQuestions.filter((q) => q.status === "archived").length,
+    };
+
+    let questions = allQuestions;
+
+    if (
+      status &&
+      ["draft", "review", "published", "archived"].includes(status)
+    ) {
+      questions = questions.filter((q) => q.status === status);
+    }
+
+    if (
+      difficulty &&
+      ["beginner", "intermediate", "advanced"].includes(difficulty)
+    ) {
+      questions = questions.filter((q) => q.difficulty === difficulty);
+    }
+
+    if (topicId) {
+      questions = questions.filter((q) => q.topicId === topicId);
+    }
+
+    if (search) {
+      questions = questions.filter((q) => {
+        const promptMatches = q.prompt.toLowerCase().includes(search);
+        const topicMatches = q.topic.name.toLowerCase().includes(search);
+
+        return promptMatches || topicMatches;
+      });
+    }
+
+    questions.sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() -
+        new Date(a.createdAt).getTime(),
+    );
+
+    return NextResponse.json({
+      stats,
+      topics: topics
+        .map((topic) => ({
+          id: topic.id,
+          name: topic.name,
+          sortOrder: topic.sortOrder,
+        }))
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+      questions: questions.map((question) => ({
+        id: question.id,
+        prompt: question.prompt,
+        explanation: question.explanation,
+        difficulty: question.difficulty,
+        status: question.status,
+        marks: Number(question.marks),
+        topicId: question.topicId,
+        topicName: question.topic.name,
+        optionCount: question.options.length,
+        correctOptionCount: question.options.filter(
+          (option) => option.isCorrect,
+        ).length,
+        createdAt: question.createdAt,
+      })),
+    });
+  } catch (error) {
+    console.error("Admin question listing error:", error);
+
+    return NextResponse.json(
+      { message: "Unable to load questions." },
+      { status: 500 },
+    );
+  }
+}
+
+
+type QuestionDifficulty = "beginner" | "intermediate" | "advanced";
+
+type CreateQuestionBody = {
+  prompt?: unknown;
+  explanation?: unknown;
+  topicId?: unknown;
+  difficulty?: unknown;
+  marks?: unknown;
+  sourceLabel?: unknown;
+  sourceYear?: unknown;
+  sourceReference?: unknown;
+  options?: unknown;
+  curriculumTopicIds?: unknown;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const admin = await getCurrentAdmin();
+
+    if (!admin) {
+      return NextResponse.json(
+        { message: "Unauthorized." },
+        { status: 401 },
+      );
+    }
+
+    const origin = request.headers.get("origin");
+
+    if (origin && origin !== new URL(request.url).origin) {
+      return NextResponse.json(
+        { message: "Invalid request origin." },
+        { status: 403 },
+      );
+    }
+
+    const body: unknown = await request.json();
+
+    if (!isRecord(body)) {
+      return NextResponse.json(
+        { message: "Invalid question data." },
+        { status: 400 },
+      );
+    }
+
+    const data = body as CreateQuestionBody;
+
+    if (
+      typeof data.prompt !== "string" ||
+      !data.prompt.trim()
+    ) {
+      return NextResponse.json(
+        { message: "Question prompt is required." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      typeof data.topicId !== "string" ||
+      !data.topicId.trim()
+    ) {
+      return NextResponse.json(
+        { message: "Select a question topic." },
+        { status: 400 },
+      );
+    }
+
+    const difficulties: QuestionDifficulty[] = [
+      "beginner",
+      "intermediate",
+      "advanced",
+    ];
+
+    if (
+      typeof data.difficulty !== "string" ||
+      !difficulties.includes(data.difficulty as QuestionDifficulty)
+    ) {
+      return NextResponse.json(
+        { message: "Select a valid difficulty." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      typeof data.marks !== "number" ||
+      !Number.isFinite(data.marks) ||
+      data.marks <= 0 ||
+      data.marks > 999999.99
+    ) {
+      return NextResponse.json(
+        { message: "Marks must be a positive number." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      data.explanation !== undefined &&
+      data.explanation !== null &&
+      typeof data.explanation !== "string"
+    ) {
+      return NextResponse.json(
+        { message: "Explanation must be text." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      data.sourceLabel !== undefined &&
+      data.sourceLabel !== null &&
+      typeof data.sourceLabel !== "string"
+    ) {
+      return NextResponse.json(
+        { message: "Source label must be text." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      data.sourceReference !== undefined &&
+      data.sourceReference !== null &&
+      typeof data.sourceReference !== "string"
+    ) {
+      return NextResponse.json(
+        { message: "Source reference must be text." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      data.sourceYear !== undefined &&
+      data.sourceYear !== null &&
+      (
+        typeof data.sourceYear !== "number" ||
+        !Number.isInteger(data.sourceYear) ||
+        data.sourceYear < 1900 ||
+        data.sourceYear > 2100
+      )
+    ) {
+      return NextResponse.json(
+        { message: "Enter a valid source year." },
+        { status: 400 },
+      );
+    }
+
+    if (!Array.isArray(data.options) || data.options.length !== 4) {
+      return NextResponse.json(
+        { message: "Exactly four answer options are required." },
+        { status: 400 },
+      );
+    }
+
+    const options = data.options.map((option: unknown, index: number) => {
+      if (!isRecord(option)) {
+        throw new Error("Invalid answer option.");
+      }
+
+      if (
+        typeof option.label !== "string" ||
+        !option.label.trim()
+      ) {
+        throw new Error(`Option ${index + 1} cannot be empty.`);
+      }
+
+      if (typeof option.isCorrect !== "boolean") {
+        throw new Error("Each option must specify whether it is correct.");
+      }
+
+      return {
+        label: option.label.trim(),
+        position: index + 1,
+        isCorrect: option.isCorrect,
+      };
+    });
+
+    if (options.filter((option) => option.isCorrect).length !== 1) {
+      return NextResponse.json(
+        { message: "Exactly one answer must be marked correct." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      !Array.isArray(data.curriculumTopicIds) ||
+      !data.curriculumTopicIds.every(
+        (id) => typeof id === "string" && id.trim().length > 0,
+      )
+    ) {
+      return NextResponse.json(
+        { message: "Invalid curriculum selections." },
+        { status: 400 },
+      );
+    }
+
+    const curriculumTopicIds = [
+      ...new Set(data.curriculumTopicIds as string[]),
+    ];
+
+    const result = await db.transaction(async (tx) => {
+      const topic = await tx.orm.public.Topic
+        .where({ id: data.topicId as string })
+        .first();
+
+      if (!topic) {
+        throw new Error("The selected topic does not exist.");
+      }
+
+      const mappings = await tx.orm.public.CurriculumTopic
+        .where({ topicId: topic.id })
+        .all();
+
+      const validMappingIds = new Set(mappings.map((item) => item.id));
+
+      if (
+        curriculumTopicIds.some((id) => !validMappingIds.has(id))
+      ) {
+        throw new Error(
+          "One or more curriculum mappings do not belong to the selected topic.",
+        );
+      }
+
+      const question = await tx.orm.public.Question.create({
+        prompt: data.prompt as string,
+        explanation:
+          typeof data.explanation === "string"
+            ? data.explanation.trim() || null
+            : null,
+        difficulty: data.difficulty as QuestionDifficulty,
+        marks: String(data.marks),
+        sourceLabel:
+          typeof data.sourceLabel === "string"
+            ? data.sourceLabel.trim() || null
+            : null,
+        sourceYear:
+          typeof data.sourceYear === "number"
+            ? data.sourceYear
+            : null,
+        sourceReference:
+          typeof data.sourceReference === "string"
+            ? data.sourceReference.trim() || null
+            : null,
+        topicId: topic.id,
+        createdById: admin.id,
+        status: "draft",
+      });
+
+      await tx.orm.public.QuestionOption.createAll(
+        options.map((option) => ({
+          questionId: question.id,
+          ...option,
+        })),
+      );
+
+      for (const curriculumTopicId of curriculumTopicIds) {
+        await tx.orm.public.QuestionCurriculum.create({
+          questionId: question.id,
+          curriculumTopicId,
+        });
+      }
+
+      return question;
+    });
+
+    return NextResponse.json(
+      {
+        message: "Question created successfully as a draft.",
+        question: {
+          id: result.id,
+          prompt: result.prompt,
+          status: result.status,
+        },
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Unable to create question.";
+
+    if (
+      message === "The selected topic does not exist." ||
+      message.includes("curriculum mappings do not belong")
+    ) {
+      return NextResponse.json(
+        { message },
+        { status: 400 },
+      );
+    }
+
+    console.error("Admin question creation error:", error);
+
+    return NextResponse.json(
+      { message: "Unable to create question." },
+      { status: 500 },
+    );
+  }
+}

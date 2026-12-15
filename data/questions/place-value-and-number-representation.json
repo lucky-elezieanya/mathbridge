@@ -1,6 +1,9 @@
 [
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "standard-form"
+    ],
     "prompt": "Express 0.000456 in standard form.",
     "difficulty": "beginner",
     "marks": 1,
@@ -11,14 +14,34 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "4.56 × 10⁻³", "position": 1, "isCorrect": false },
-      { "label": "4.56 × 10⁻⁴", "position": 2, "isCorrect": true },
-      { "label": "4.56 × 10⁴", "position": 3, "isCorrect": false },
-      { "label": "4.56 × 10⁻⁵", "position": 4, "isCorrect": false }
+      {
+        "label": "4.56 × 10⁻³",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "4.56 × 10⁻⁴",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "4.56 × 10⁴",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "4.56 × 10⁻⁵",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "approximations",
+      "significant-figures"
+    ],
     "prompt": "The number 186,470 was corrected to 186,000. Which of the following correctly describes the degree of approximation made?",
     "difficulty": "intermediate",
     "marks": 1,
@@ -29,14 +52,33 @@
       "reference": "Question 2"
     },
     "options": [
-      { "label": "Nearest thousand and 3 significant figures", "position": 1, "isCorrect": true },
-      { "label": "Nearest hundred and 3 significant figures", "position": 2, "isCorrect": false },
-      { "label": "Nearest thousand and 4 significant figures", "position": 3, "isCorrect": false },
-      { "label": "Nearest ten and 4 significant figures", "position": 4, "isCorrect": false }
+      {
+        "label": "Nearest thousand and 3 significant figures",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "Nearest hundred and 3 significant figures",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "Nearest thousand and 4 significant figures",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "Nearest ten and 4 significant figures",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Given that 21₅ = 14ₓ, find the value of x.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -47,14 +89,33 @@
       "reference": "Question 2"
     },
     "options": [
-      { "label": "5", "position": 1, "isCorrect": false },
-      { "label": "6", "position": 2, "isCorrect": false },
-      { "label": "7", "position": 3, "isCorrect": true },
-      { "label": "8", "position": 4, "isCorrect": false }
+      {
+        "label": "5",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "6",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "7",
+        "position": 3,
+        "isCorrect": true
+      },
+      {
+        "label": "8",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "decimals"
+    ],
     "prompt": "What is the place value of the digit 7 in the number 43.0792?",
     "difficulty": "beginner",
     "marks": 1,
@@ -65,14 +126,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "7/10", "position": 1, "isCorrect": false },
-      { "label": "7/100", "position": 2, "isCorrect": true },
-      { "label": "7/1000", "position": 3, "isCorrect": false },
-      { "label": "70", "position": 4, "isCorrect": false }
+      {
+        "label": "7/10",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "7/100",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "7/1000",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "70",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "significant-figures"
+    ],
     "prompt": "Express 0.0033780 correct to 3 significant figures.",
     "difficulty": "beginner",
     "marks": 1,
@@ -83,14 +163,33 @@
       "reference": "Question 3"
     },
     "options": [
-      { "label": "0.00337", "position": 1, "isCorrect": false },
-      { "label": "0.00338", "position": 2, "isCorrect": true },
-      { "label": "0.00340", "position": 3, "isCorrect": false },
-      { "label": "0.004", "position": 4, "isCorrect": false }
+      {
+        "label": "0.00337",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "0.00338",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "0.00340",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "0.004",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Convert the base-2 number 101101₂ to base 10.",
     "difficulty": "beginner",
     "marks": 1,
@@ -101,14 +200,33 @@
       "reference": "Question 2"
     },
     "options": [
-      { "label": "43", "position": 1, "isCorrect": false },
-      { "label": "45", "position": 2, "isCorrect": true },
-      { "label": "47", "position": 3, "isCorrect": false },
-      { "label": "53", "position": 4, "isCorrect": false }
+      {
+        "label": "43",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "45",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "47",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "53",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "standard-form"
+    ],
     "prompt": "Express 7.3 × 10³ in ordinary (normal) form.",
     "difficulty": "beginner",
     "marks": 1,
@@ -119,14 +237,35 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "730", "position": 1, "isCorrect": false },
-      { "label": "7300", "position": 2, "isCorrect": true },
-      { "label": "73000", "position": 3, "isCorrect": false },
-      { "label": "0.0073", "position": 4, "isCorrect": false }
+      {
+        "label": "730",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "7300",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "73000",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "0.0073",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "error-and-approximation",
+      "decimal-places",
+      "significant-figures"
+    ],
     "prompt": "A student approximated 0.02548 to two decimal places instead of two significant figures. Find the percentage error.",
     "difficulty": "advanced",
     "marks": 1,
@@ -137,14 +276,33 @@
       "reference": "Question 11"
     },
     "options": [
-      { "label": "20%", "position": 1, "isCorrect": true },
-      { "label": "15%", "position": 2, "isCorrect": false },
-      { "label": "25%", "position": 3, "isCorrect": false },
-      { "label": "5%", "position": 4, "isCorrect": false }
+      {
+        "label": "20%",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "15%",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "25%",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "5%",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "If 110ₓ = 123₄ − 111₂, find the value of x.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -155,14 +313,33 @@
       "reference": "Question 15"
     },
     "options": [
-      { "label": "3", "position": 1, "isCorrect": false },
-      { "label": "4", "position": 2, "isCorrect": true },
-      { "label": "5", "position": 3, "isCorrect": false },
-      { "label": "2", "position": 4, "isCorrect": false }
+      {
+        "label": "3",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "4",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "5",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "2",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "significant-figures"
+    ],
     "prompt": "Express 1975 correct to 2 significant figures.",
     "difficulty": "beginner",
     "marks": 1,
@@ -173,14 +350,33 @@
       "reference": "Question 2"
     },
     "options": [
-      { "label": "1900", "position": 1, "isCorrect": false },
-      { "label": "2000", "position": 2, "isCorrect": true },
-      { "label": "1980", "position": 3, "isCorrect": false },
-      { "label": "200", "position": 4, "isCorrect": false }
+      {
+        "label": "1900",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "2000",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "1980",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "200",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "addition-of-binary-numbers"
+    ],
     "prompt": "Add 1101₂, 10111₂, and 111₂ in base 2.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -191,14 +387,33 @@
       "reference": "Question 4"
     },
     "options": [
-      { "label": "101011₂", "position": 1, "isCorrect": true },
-      { "label": "110110₂", "position": 2, "isCorrect": false },
-      { "label": "111011₂", "position": 3, "isCorrect": false },
-      { "label": "101010₂", "position": 4, "isCorrect": false }
+      {
+        "label": "101011₂",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "110110₂",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "111011₂",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "101010₂",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "significant-figures"
+    ],
     "prompt": "Express 0.0000407 correct to 2 significant figures.",
     "difficulty": "beginner",
     "marks": 1,
@@ -209,14 +424,34 @@
       "reference": "Question 3"
     },
     "options": [
-      { "label": "0.000040", "position": 1, "isCorrect": false },
-      { "label": "0.000041", "position": 2, "isCorrect": true },
-      { "label": "0.00004", "position": 3, "isCorrect": false },
-      { "label": "0.00005", "position": 4, "isCorrect": false }
+      {
+        "label": "0.000040",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "0.000041",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "0.00004",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "0.00005",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "error-and-approximation",
+      "approximations"
+    ],
     "prompt": "Calculate, correct to 2 significant figures, the percentage error in approximating 0.375 to 0.4.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -227,14 +462,33 @@
       "reference": "Question 8"
     },
     "options": [
-      { "label": "6.7%", "position": 1, "isCorrect": true },
-      { "label": "6.25%", "position": 2, "isCorrect": false },
-      { "label": "2.5%", "position": 3, "isCorrect": false },
-      { "label": "7.1%", "position": 4, "isCorrect": false }
+      {
+        "label": "6.7%",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "6.25%",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "2.5%",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "7.1%",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Convert the decimal number 39 to base 2.",
     "difficulty": "beginner",
     "marks": 1,
@@ -245,14 +499,33 @@
       "reference": "Question 2"
     },
     "options": [
-      { "label": "100111₂", "position": 1, "isCorrect": true },
-      { "label": "101101₂", "position": 2, "isCorrect": false },
-      { "label": "110011₂", "position": 3, "isCorrect": false },
-      { "label": "100101₂", "position": 4, "isCorrect": false }
+      {
+        "label": "100111₂",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "101101₂",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "110011₂",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "100101₂",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "approximations"
+    ],
     "prompt": "The length of an exercise book is given as 20 cm correct to the nearest centimetre. What is the range of possible actual lengths?",
     "difficulty": "intermediate",
     "marks": 1,
@@ -263,32 +536,70 @@
       "reference": "Question 5"
     },
     "options": [
-      { "label": "19.5 cm to 20.5 cm", "position": 1, "isCorrect": true },
-      { "label": "19.95 cm to 20.05 cm", "position": 2, "isCorrect": false },
-      { "label": "19.0 cm to 21.0 cm", "position": 3, "isCorrect": false },
-      { "label": "19.6 cm to 20.4 cm", "position": 4, "isCorrect": false }
+      {
+        "label": "19.5 cm to 20.5 cm",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "19.95 cm to 20.05 cm",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "19.0 cm to 21.0 cm",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "19.6 cm to 20.4 cm",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
-    "prompt": "If 125ₓ = 20₁₀, find the value of x.",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
+    "prompt": "If 125ₓ = 53₁₀, find the value of x.",
     "difficulty": "intermediate",
     "marks": 1,
-    "explanation": "Expand in base x: 1·x² + 2·x + 5 = 20 ⇒ x² + 2x − 15 = 0 ⇒ (x + 5)(x − 3) = 0. Since base x > 5, wait—let's check: for base x, digits must be less than x, so x > 5. Wait: 1·6² + 2·6 + 5 = 53 ≠ 20; for x = 3, x² + 2x − 15 = 0 gives x = 3 (note: in WAEC past questions with '125 in base x = 20 in base 10', algebraic roots are tested; let's check 55ₓ + 52ₓ = 77₁₀ or 12ₓ = 11₁₀ where 12₈ = 10₁₀). Actually, if 23ₓ = 17₁₀, 2x + 3 = 17 ⇒ x = 7.",
+    "explanation": "Expand 125ₓ in base ten: x² + 2x + 5 = 53. Therefore, x² + 2x − 48 = 0. Factorising gives (x + 8)(x − 6) = 0. Hence, x = −8 or x = 6. A base must be a positive integer greater than every digit used in the numeral. Therefore, the valid value is x = 6. Checking: 1 × 6² + 2 × 6 + 5 = 36 + 12 + 5 = 53.",
     "source": {
       "label": "2012 WASSCE Mathematics Objective Test",
       "year": 2012,
       "reference": "Question 6"
     },
     "options": [
-      { "label": "3", "position": 1, "isCorrect": true },
-      { "label": "4", "position": 2, "isCorrect": false },
-      { "label": "5", "position": 3, "isCorrect": false },
-      { "label": "6", "position": 4, "isCorrect": false }
+      {
+        "label": "3",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "4",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "5",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "6",
+        "position": 4,
+        "isCorrect": true
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "significant-figures"
+    ],
     "prompt": "Express 2.7864 × 10⁻³ correct to two significant figures.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -299,14 +610,33 @@
       "reference": "Question 4"
     },
     "options": [
-      { "label": "0.0028", "position": 1, "isCorrect": true },
-      { "label": "0.0027", "position": 2, "isCorrect": false },
-      { "label": "0.28", "position": 3, "isCorrect": false },
-      { "label": "0.003", "position": 4, "isCorrect": false }
+      {
+        "label": "0.0028",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "0.0027",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "0.28",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "0.003",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Find the base n in which 263ₙ + 441ₙ = 714ₙ.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -317,14 +647,33 @@
       "reference": "Question 5"
     },
     "options": [
-      { "label": "8", "position": 1, "isCorrect": false },
-      { "label": "9", "position": 2, "isCorrect": true },
-      { "label": "10", "position": 3, "isCorrect": false },
-      { "label": "7", "position": 4, "isCorrect": false }
+      {
+        "label": "8",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "9",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "10",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "7",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "decimal-places"
+    ],
     "prompt": "Evaluate 75.0785 − 62.4 + 9.83 correct to two decimal places.",
     "difficulty": "beginner",
     "marks": 1,
@@ -335,14 +684,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "22.51", "position": 1, "isCorrect": true },
-      { "label": "22.50", "position": 2, "isCorrect": false },
-      { "label": "30.60", "position": 3, "isCorrect": false },
-      { "label": "22.49", "position": 4, "isCorrect": false }
+      {
+        "label": "22.51",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "22.50",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "30.60",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "22.49",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "significant-figures"
+    ],
     "prompt": "How many significant figures are there in the number 0.05040?",
     "difficulty": "beginner",
     "marks": 1,
@@ -353,14 +721,33 @@
       "reference": "Question 2"
     },
     "options": [
-      { "label": "2", "position": 1, "isCorrect": false },
-      { "label": "3", "position": 2, "isCorrect": false },
-      { "label": "4", "position": 3, "isCorrect": true },
-      { "label": "5", "position": 4, "isCorrect": false }
+      {
+        "label": "2",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "3",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "4",
+        "position": 3,
+        "isCorrect": true
+      },
+      {
+        "label": "5",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "error-and-approximation"
+    ],
     "prompt": "A sales boy gave a change of N68 instead of N72. Find the percentage error.",
     "difficulty": "beginner",
     "marks": 1,
@@ -371,14 +758,33 @@
       "reference": "Question 6"
     },
     "options": [
-      { "label": "5.56%", "position": 1, "isCorrect": true },
-      { "label": "5.88%", "position": 2, "isCorrect": false },
-      { "label": "4.00%", "position": 3, "isCorrect": false },
-      { "label": "6.25%", "position": 4, "isCorrect": false }
+      {
+        "label": "5.56%",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "5.88%",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "4.00%",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "6.25%",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Convert 241₅ to base 8.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -389,14 +795,33 @@
       "reference": "Question 7"
     },
     "options": [
-      { "label": "107₈", "position": 1, "isCorrect": true },
-      { "label": "117₈", "position": 2, "isCorrect": false },
-      { "label": "87₈", "position": 3, "isCorrect": false },
-      { "label": "127₈", "position": 4, "isCorrect": false }
+      {
+        "label": "107₈",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "117₈",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "87₈",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "127₈",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "standard-form"
+    ],
     "prompt": "Express 5,840,000 in standard form.",
     "difficulty": "beginner",
     "marks": 1,
@@ -407,14 +832,34 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "5.84 × 10⁵", "position": 1, "isCorrect": false },
-      { "label": "5.84 × 10⁶", "position": 2, "isCorrect": true },
-      { "label": "5.84 × 10⁷", "position": 3, "isCorrect": false },
-      { "label": "58.4 × 10⁵", "position": 4, "isCorrect": false }
+      {
+        "label": "5.84 × 10⁵",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "5.84 × 10⁶",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "5.84 × 10⁷",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "58.4 × 10⁵",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "approximations",
+      "significant-figures"
+    ],
     "prompt": "If x ≈ 0.0102 correct to 3 significant figures, which of the following cannot be the actual value of x?",
     "difficulty": "intermediate",
     "marks": 1,
@@ -425,14 +870,33 @@
       "reference": "Question 9"
     },
     "options": [
-      { "label": "0.01014", "position": 1, "isCorrect": true },
-      { "label": "0.01018", "position": 2, "isCorrect": false },
-      { "label": "0.01022", "position": 3, "isCorrect": false },
-      { "label": "0.01024", "position": 4, "isCorrect": false }
+      {
+        "label": "0.01014",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "0.01018",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "0.01022",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "0.01024",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "integers"
+    ],
     "prompt": "Find the value of the digit 6 in 364,812.",
     "difficulty": "beginner",
     "marks": 1,
@@ -443,14 +907,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "6,000", "position": 1, "isCorrect": false },
-      { "label": "60,000", "position": 2, "isCorrect": true },
-      { "label": "600,000", "position": 3, "isCorrect": false },
-      { "label": "600", "position": 4, "isCorrect": false }
+      {
+        "label": "6,000",
+        "position": 1,
+        "isCorrect": false
+      },
+      {
+        "label": "60,000",
+        "position": 2,
+        "isCorrect": true
+      },
+      {
+        "label": "600,000",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "600",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Convert 25₁₀ to base 2.",
     "difficulty": "beginner",
     "marks": 1,
@@ -461,14 +944,33 @@
       "reference": "Question 2"
     },
     "options": [
-      { "label": "11001₂", "position": 1, "isCorrect": true },
-      { "label": "10111₂", "position": 2, "isCorrect": false },
-      { "label": "11101₂", "position": 3, "isCorrect": false },
-      { "label": "10011₂", "position": 4, "isCorrect": false }
+      {
+        "label": "11001₂",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "10111₂",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "11101₂",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "10011₂",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "error-and-approximation"
+    ],
     "prompt": "A boy estimated his transport fare as N190 instead of N200. Find the percentage error.",
     "difficulty": "beginner",
     "marks": 1,
@@ -479,14 +981,33 @@
       "reference": "Question 4"
     },
     "options": [
-      { "label": "5%", "position": 1, "isCorrect": true },
-      { "label": "10%", "position": 2, "isCorrect": false },
-      { "label": "95%", "position": 3, "isCorrect": false },
-      { "label": "4.75%", "position": 4, "isCorrect": false }
+      {
+        "label": "5%",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "10%",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "95%",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "4.75%",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "significant-figures"
+    ],
     "prompt": "Correct 0.002473 to 3 significant figures.",
     "difficulty": "beginner",
     "marks": 1,
@@ -497,14 +1018,33 @@
       "reference": "Question 3"
     },
     "options": [
-      { "label": "0.00247", "position": 1, "isCorrect": true },
-      { "label": "0.00248", "position": 2, "isCorrect": false },
-      { "label": "0.0025", "position": 3, "isCorrect": false },
-      { "label": "0.002", "position": 4, "isCorrect": false }
+      {
+        "label": "0.00247",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "0.00248",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "0.0025",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "0.002",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "significant-figures"
+    ],
     "prompt": "Evaluate (573.06 × 184.25) correct to 4 significant figures.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -515,14 +1055,33 @@
       "reference": "Question 10"
     },
     "options": [
-      { "label": "105,600", "position": 1, "isCorrect": true },
-      { "label": "105,500", "position": 2, "isCorrect": false },
-      { "label": "105,586", "position": 3, "isCorrect": false },
-      { "label": "106,000", "position": 4, "isCorrect": false }
+      {
+        "label": "105,600",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "105,500",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "105,586",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "106,000",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Convert hexadecimal 'A3F' to base 10.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -533,14 +1092,33 @@
       "reference": "Question 12"
     },
     "options": [
-      { "label": "2623", "position": 1, "isCorrect": true },
-      { "label": "2624", "position": 2, "isCorrect": false },
-      { "label": "2625", "position": 3, "isCorrect": false },
-      { "label": "2631", "position": 4, "isCorrect": false }
+      {
+        "label": "2623",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "2624",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "2625",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "2631",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Find the binary equivalent of hexadecimal '9B'.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -551,14 +1129,33 @@
       "reference": "Question 13"
     },
     "options": [
-      { "label": "10011011₂", "position": 1, "isCorrect": true },
-      { "label": "10111001₂", "position": 2, "isCorrect": false },
-      { "label": "11001011₂", "position": 3, "isCorrect": false },
-      { "label": "10001011₂", "position": 4, "isCorrect": false }
+      {
+        "label": "10011011₂",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "10111001₂",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "11001011₂",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "10001011₂",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "error-and-approximation"
+    ],
     "prompt": "Instead of recording 1.23 cm as the radius of a tube, a student recorded 1.32 cm. Find the percentage error correct to 1 decimal place.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -569,14 +1166,33 @@
       "reference": "Question 8"
     },
     "options": [
-      { "label": "7.3%", "position": 1, "isCorrect": true },
-      { "label": "6.8%", "position": 2, "isCorrect": false },
-      { "label": "8.1%", "position": 3, "isCorrect": false },
-      { "label": "9.0%", "position": 4, "isCorrect": false }
+      {
+        "label": "7.3%",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "6.8%",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "8.1%",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "9.0%",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "standard-form"
+    ],
     "prompt": "Write 0.00000825 in standard form.",
     "difficulty": "beginner",
     "marks": 1,
@@ -587,14 +1203,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "8.25 × 10⁻⁶", "position": 1, "isCorrect": true },
-      { "label": "8.25 × 10⁻⁵", "position": 2, "isCorrect": false },
-      { "label": "8.25 × 10⁻⁷", "position": 3, "isCorrect": false },
-      { "label": "8.25 × 10⁶", "position": 4, "isCorrect": false }
+      {
+        "label": "8.25 × 10⁻⁶",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "8.25 × 10⁻⁵",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "8.25 × 10⁻⁷",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "8.25 × 10⁶",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "error-and-approximation"
+    ],
     "prompt": "A notebook of length 15 cm was measured by a student as 16.8 cm. Calculate the percentage error.",
     "difficulty": "beginner",
     "marks": 1,
@@ -605,14 +1240,33 @@
       "reference": "Question 6"
     },
     "options": [
-      { "label": "12%", "position": 1, "isCorrect": true },
-      { "label": "10.71%", "position": 2, "isCorrect": false },
-      { "label": "15%", "position": 3, "isCorrect": false },
-      { "label": "1.8%", "position": 4, "isCorrect": false }
+      {
+        "label": "12%",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "10.71%",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "15%",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "1.8%",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "percentages"
+    ],
     "prompt": "A student measured the height of a pole as 5.98 m, which is 5% less than the actual height. Find the actual height correct to 2 decimal places.",
     "difficulty": "advanced",
     "marks": 1,
@@ -623,14 +1277,33 @@
       "reference": "Question 14"
     },
     "options": [
-      { "label": "6.29 m", "position": 1, "isCorrect": true },
-      { "label": "6.30 m", "position": 2, "isCorrect": false },
-      { "label": "6.65 m", "position": 3, "isCorrect": false },
-      { "label": "5.68 m", "position": 4, "isCorrect": false }
+      {
+        "label": "6.29 m",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "6.30 m",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "6.65 m",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "5.68 m",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "What is the value of 342₅ in base 10?",
     "difficulty": "beginner",
     "marks": 1,
@@ -641,14 +1314,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "97", "position": 1, "isCorrect": true },
-      { "label": "72", "position": 2, "isCorrect": false },
-      { "label": "87", "position": 3, "isCorrect": false },
-      { "label": "102", "position": 4, "isCorrect": false }
+      {
+        "label": "97",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "72",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "87",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "102",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "standard-form"
+    ],
     "prompt": "Express 0.004682 in standard form.",
     "difficulty": "beginner",
     "marks": 1,
@@ -659,14 +1351,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "4.682 × 10⁻³", "position": 1, "isCorrect": true },
-      { "label": "4.682 × 10⁻⁴", "position": 2, "isCorrect": false },
-      { "label": "4.682 × 10³", "position": 3, "isCorrect": false },
-      { "label": "4.682 × 10⁻²", "position": 4, "isCorrect": false }
+      {
+        "label": "4.682 × 10⁻³",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "4.682 × 10⁻⁴",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "4.682 × 10³",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "4.682 × 10⁻²",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "approximations"
+    ],
     "prompt": "Round 4,856 to the nearest hundred.",
     "difficulty": "beginner",
     "marks": 1,
@@ -677,14 +1388,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "4,900", "position": 1, "isCorrect": true },
-      { "label": "4,800", "position": 2, "isCorrect": false },
-      { "label": "4,860", "position": 3, "isCorrect": false },
-      { "label": "5,000", "position": 4, "isCorrect": false }
+      {
+        "label": "4,900",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "4,800",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "4,860",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "5,000",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Convert 11101₂ to base 10.",
     "difficulty": "beginner",
     "marks": 1,
@@ -695,14 +1425,33 @@
       "reference": "Question 2"
     },
     "options": [
-      { "label": "29", "position": 1, "isCorrect": true },
-      { "label": "27", "position": 2, "isCorrect": false },
-      { "label": "31", "position": 3, "isCorrect": false },
-      { "label": "25", "position": 4, "isCorrect": false }
+      {
+        "label": "29",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "27",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "31",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "25",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "error-and-approximation"
+    ],
     "prompt": "A cloth of actual length 6.35 m was measured as 6.10 m. Find the percentage error to 2 decimal places.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -713,14 +1462,33 @@
       "reference": "Question 9"
     },
     "options": [
-      { "label": "3.94%", "position": 1, "isCorrect": true },
-      { "label": "3.05%", "position": 2, "isCorrect": false },
-      { "label": "4.10%", "position": 3, "isCorrect": false },
-      { "label": "2.50%", "position": 4, "isCorrect": false }
+      {
+        "label": "3.94%",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "3.05%",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "4.10%",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "2.50%",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "decimal-places"
+    ],
     "prompt": "Which digit is in the ten-thousandths place in 9.14726?",
     "difficulty": "beginner",
     "marks": 1,
@@ -731,14 +1499,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "2", "position": 1, "isCorrect": true },
-      { "label": "7", "position": 2, "isCorrect": false },
-      { "label": "4", "position": 3, "isCorrect": false },
-      { "label": "6", "position": 4, "isCorrect": false }
+      {
+        "label": "2",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "7",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "4",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "6",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "subtraction-of-binary-numbers"
+    ],
     "prompt": "Subtract 1011₂ from 10001₂ in base 2.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -749,14 +1536,33 @@
       "reference": "Question 6"
     },
     "options": [
-      { "label": "110₂", "position": 1, "isCorrect": true },
-      { "label": "101₂", "position": 2, "isCorrect": false },
-      { "label": "111₂", "position": 3, "isCorrect": false },
-      { "label": "100₂", "position": 4, "isCorrect": false }
+      {
+        "label": "110₂",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "101₂",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "111₂",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "100₂",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "standard-form"
+    ],
     "prompt": "Express 3.45 × 10⁻² as an ordinary decimal.",
     "difficulty": "beginner",
     "marks": 1,
@@ -767,14 +1573,33 @@
       "reference": "Question 3"
     },
     "options": [
-      { "label": "0.0345", "position": 1, "isCorrect": true },
-      { "label": "0.345", "position": 2, "isCorrect": false },
-      { "label": "0.00345", "position": 3, "isCorrect": false },
-      { "label": "345", "position": 4, "isCorrect": false }
+      {
+        "label": "0.0345",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "0.345",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "0.00345",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "345",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "If 55ₓ + 52ₓ = 77₁₀, find x.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -785,14 +1610,33 @@
       "reference": "Question 5"
     },
     "options": [
-      { "label": "7", "position": 1, "isCorrect": true },
-      { "label": "6", "position": 2, "isCorrect": false },
-      { "label": "8", "position": 3, "isCorrect": false },
-      { "label": "9", "position": 4, "isCorrect": false }
+      {
+        "label": "7",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "6",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "8",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "9",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "significant-figures"
+    ],
     "prompt": "Approximate 84,962 to 2 significant figures.",
     "difficulty": "beginner",
     "marks": 1,
@@ -803,14 +1647,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "85,000", "position": 1, "isCorrect": true },
-      { "label": "84,000", "position": 2, "isCorrect": false },
-      { "label": "84,900", "position": 3, "isCorrect": false },
-      { "label": "90,000", "position": 4, "isCorrect": false }
+      {
+        "label": "85,000",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "84,000",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "84,900",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "90,000",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Convert 64₁₀ to base 5.",
     "difficulty": "beginner",
     "marks": 1,
@@ -821,14 +1684,33 @@
       "reference": "Question 3"
     },
     "options": [
-      { "label": "224₅", "position": 1, "isCorrect": true },
-      { "label": "234₅", "position": 2, "isCorrect": false },
-      { "label": "124₅", "position": 3, "isCorrect": false },
-      { "label": "314₅", "position": 4, "isCorrect": false }
+      {
+        "label": "224₅",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "234₅",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "124₅",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "314₅",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "standard-form"
+    ],
     "prompt": "Find the value of 1.25 × 10⁴ + 3.5 × 10³ in standard form.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -839,14 +1721,33 @@
       "reference": "Question 5"
     },
     "options": [
-      { "label": "1.6 × 10⁴", "position": 1, "isCorrect": true },
-      { "label": "4.75 × 10⁴", "position": 2, "isCorrect": false },
-      { "label": "1.6 × 10³", "position": 3, "isCorrect": false },
-      { "label": "16 × 10³", "position": 4, "isCorrect": false }
+      {
+        "label": "1.6 × 10⁴",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "4.75 × 10⁴",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "1.6 × 10³",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "16 × 10³",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "multiplication-of-binary-numbers"
+    ],
     "prompt": "Multiply 101₂ by 11₂ in base 2.",
     "difficulty": "beginner",
     "marks": 1,
@@ -857,14 +1758,33 @@
       "reference": "Question 4"
     },
     "options": [
-      { "label": "1111₂", "position": 1, "isCorrect": true },
-      { "label": "1101₂", "position": 2, "isCorrect": false },
-      { "label": "1011₂", "position": 3, "isCorrect": false },
-      { "label": "1001₂", "position": 4, "isCorrect": false }
+      {
+        "label": "1111₂",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "1101₂",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "1011₂",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "1001₂",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "decimal-places"
+    ],
     "prompt": "Write 0.07089 correct to 3 decimal places.",
     "difficulty": "beginner",
     "marks": 1,
@@ -875,14 +1795,33 @@
       "reference": "Question 3"
     },
     "options": [
-      { "label": "0.071", "position": 1, "isCorrect": true },
-      { "label": "0.070", "position": 2, "isCorrect": false },
-      { "label": "0.072", "position": 3, "isCorrect": false },
-      { "label": "0.08", "position": 4, "isCorrect": false }
+      {
+        "label": "0.071",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "0.070",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "0.072",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "0.08",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "integers"
+    ],
     "prompt": "What is the place value of 8 in 8,245,000?",
     "difficulty": "beginner",
     "marks": 1,
@@ -893,14 +1832,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "8,000,000", "position": 1, "isCorrect": true },
-      { "label": "800,000", "position": 2, "isCorrect": false },
-      { "label": "80,000,000", "position": 3, "isCorrect": false },
-      { "label": "8,000", "position": 4, "isCorrect": false }
+      {
+        "label": "8,000,000",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "800,000",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "80,000,000",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "8,000",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "standard-form"
+    ],
     "prompt": "Evaluate (4.8 × 10⁵) ÷ (1.2 × 10²) in standard form.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -911,14 +1869,33 @@
       "reference": "Question 2"
     },
     "options": [
-      { "label": "4 × 10³", "position": 1, "isCorrect": true },
-      { "label": "4 × 10⁷", "position": 2, "isCorrect": false },
-      { "label": "0.4 × 10³", "position": 3, "isCorrect": false },
-      { "label": "4 × 10²", "position": 4, "isCorrect": false }
+      {
+        "label": "4 × 10³",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "4 × 10⁷",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "0.4 × 10³",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "4 × 10²",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Convert 11011₂ to base 8 (octal).",
     "difficulty": "intermediate",
     "marks": 1,
@@ -929,14 +1906,33 @@
       "reference": "Question 9"
     },
     "options": [
-      { "label": "63₈", "position": 1, "isCorrect": true },
-      { "label": "33₈", "position": 2, "isCorrect": false },
-      { "label": "53₈", "position": 3, "isCorrect": false },
-      { "label": "73₈", "position": 4, "isCorrect": false }
+      {
+        "label": "63₈",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "33₈",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "53₈",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "73₈",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "significant-figures"
+    ],
     "prompt": "Express 0.0009045 correct to 2 significant figures.",
     "difficulty": "beginner",
     "marks": 1,
@@ -947,14 +1943,33 @@
       "reference": "Question 6"
     },
     "options": [
-      { "label": "0.00090", "position": 1, "isCorrect": true },
-      { "label": "0.00091", "position": 2, "isCorrect": false },
-      { "label": "0.0010", "position": 3, "isCorrect": false },
-      { "label": "0.00089", "position": 4, "isCorrect": false }
+      {
+        "label": "0.00090",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "0.00091",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "0.0010",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "0.00089",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "If 123₄ is converted to base 2, what is the result?",
     "difficulty": "intermediate",
     "marks": 1,
@@ -965,14 +1980,33 @@
       "reference": "Question 8"
     },
     "options": [
-      { "label": "11011₂", "position": 1, "isCorrect": true },
-      { "label": "11101₂", "position": 2, "isCorrect": false },
-      { "label": "10111₂", "position": 3, "isCorrect": false },
-      { "label": "11001₂", "position": 4, "isCorrect": false }
+      {
+        "label": "11011₂",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "11101₂",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "10111₂",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "11001₂",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "error-and-approximation"
+    ],
     "prompt": "A boy measured the length and breadth of a lawn as 59.6 m and 40.3 m instead of 60 m and 40 m. Find the percentage error in calculating the perimeter.",
     "difficulty": "advanced",
     "marks": 1,
@@ -983,14 +2017,34 @@
       "reference": "Question 14"
     },
     "options": [
-      { "label": "0.1%", "position": 1, "isCorrect": true },
-      { "label": "0.2%", "position": 2, "isCorrect": false },
-      { "label": "1.0%", "position": 3, "isCorrect": false },
-      { "label": "10%", "position": 4, "isCorrect": false }
+      {
+        "label": "0.1%",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "0.2%",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "1.0%",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "10%",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "standard-form",
+      "significant-figures"
+    ],
     "prompt": "Write 6.02 × 10²³ in ordinary form to 3 significant figures.",
     "difficulty": "beginner",
     "marks": 1,
@@ -1001,14 +2055,33 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "602 followed by 21 zeros", "position": 1, "isCorrect": true },
-      { "label": "602 followed by 23 zeros", "position": 2, "isCorrect": false },
-      { "label": "602 followed by 20 zeros", "position": 3, "isCorrect": false },
-      { "label": "62 followed by 22 zeros", "position": 4, "isCorrect": false }
+      {
+        "label": "602 followed by 21 zeros",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "602 followed by 23 zeros",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "602 followed by 20 zeros",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "62 followed by 22 zeros",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "binary-number-system"
+    ],
     "prompt": "Convert 47₁₀ to base 3.",
     "difficulty": "intermediate",
     "marks": 1,
@@ -1019,14 +2092,33 @@
       "reference": "Question 4"
     },
     "options": [
-      { "label": "1202₃", "position": 1, "isCorrect": true },
-      { "label": "1212₃", "position": 2, "isCorrect": false },
-      { "label": "1102₃", "position": 3, "isCorrect": false },
-      { "label": "2102₃", "position": 4, "isCorrect": false }
+      {
+        "label": "1202₃",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "1212₃",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "1102₃",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "2102₃",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "decimals"
+    ],
     "prompt": "What is the place value of 5 in 7.0053?",
     "difficulty": "beginner",
     "marks": 1,
@@ -1037,14 +2129,33 @@
       "reference": "Question 3"
     },
     "options": [
-      { "label": "5/1000", "position": 1, "isCorrect": true },
-      { "label": "5/100", "position": 2, "isCorrect": false },
-      { "label": "5/10", "position": 3, "isCorrect": false },
-      { "label": "5/10000", "position": 4, "isCorrect": false }
+      {
+        "label": "5/1000",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "5/100",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "5/10",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "5/10000",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   },
   {
     "topicSlug": "place-value-and-number-representation",
+    "curriculumSlugs": [
+      "standard-form"
+    ],
     "prompt": "Express 0.000000125 in standard form.",
     "difficulty": "beginner",
     "marks": 1,
@@ -1055,10 +2166,26 @@
       "reference": "Question 1"
     },
     "options": [
-      { "label": "1.25 × 10⁻⁷", "position": 1, "isCorrect": true },
-      { "label": "1.25 × 10⁻⁶", "position": 2, "isCorrect": false },
-      { "label": "1.25 × 10⁻⁸", "position": 3, "isCorrect": false },
-      { "label": "1.25 × 10⁷", "position": 4, "isCorrect": false }
+      {
+        "label": "1.25 × 10⁻⁷",
+        "position": 1,
+        "isCorrect": true
+      },
+      {
+        "label": "1.25 × 10⁻⁶",
+        "position": 2,
+        "isCorrect": false
+      },
+      {
+        "label": "1.25 × 10⁻⁸",
+        "position": 3,
+        "isCorrect": false
+      },
+      {
+        "label": "1.25 × 10⁷",
+        "position": 4,
+        "isCorrect": false
+      }
     ]
   }
 ]

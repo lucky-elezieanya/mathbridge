@@ -1,62 +1,116 @@
 
 import { db } from "../src/prisma/db.ts";
 
-const letters = ["A", "B", "C", "D"];
-
 async function auditQuestionBank() {
   await db.connect();
 
   try {
-    const questions = await db.orm.public.Question
+    const questions = await db.orm.public.Question.all();
+
+    const classLevel = await db.orm.public.ClassLevel
+      .where({ code: "SS3" })
+      .first();
+
+    const examBody = await db.orm.public.ExamBody
+      .where({ code: "WAEC" })
+      .first();
+
+    if (!classLevel || !examBody) {
+      throw new Error("SS3 or WAEC record not found.");
+    }
+
+    const curriculumTopics = await db.orm.public.CurriculumTopic
       .where({
-        prompt: "Evaluate 3/4 + 1/2.",
+        classLevelId: classLevel.id,
+        examBodyId: examBody.id,
       })
       .all();
 
-    if (questions.length === 0) {
-      console.log("Test question not found.");
-      return;
-    }
+    const curriculumTopicIds = new Set(
+      curriculumTopics.map((item) => item.id),
+    );
+
+    const counts = {
+      draft: 0,
+      review: 0,
+      published: 0,
+      archived: 0,
+    };
+
+    const issues: string[] = [];
+
+    let validOptions = 0;
+    let validCurriculumLinks = 0;
 
     for (const question of questions) {
-      const topic = await db.orm.public.Topic
-        .where({ id: question.topicId })
-        .first();
+      counts[question.status]++;
 
       const options = await db.orm.public.QuestionOption
         .where({ questionId: question.id })
         .all();
 
-      const orderedOptions = [...options].sort(
-        (a, b) => a.position - b.position,
-      );
-
-      console.log("\n========== QUESTION AUDIT ==========");
-      console.log("Question:", question.prompt);
-      console.log("Topic:", topic?.name ?? "Unknown");
-      console.log("Difficulty:", question.difficulty);
-      console.log("Marks:", question.marks);
-      console.log("Status:", question.status);
-      console.log("Explanation:", question.explanation);
-
-      console.log("\nOptions:");
-
-      orderedOptions.forEach((option) => {
-        const letter = letters[option.position - 1] ?? "?";
-        console.log(
-          `${letter}. ${option.label}${option.isCorrect ? " [CORRECT]" : ""}`,
-        );
-      });
+      const links = await db.orm.public.QuestionCurriculum
+        .where({ questionId: question.id })
+        .all();
 
       const correctCount = options.filter(
         (option) => option.isCorrect,
       ).length;
 
-      console.log("\nValidation:");
-      console.log("Exactly four options:", options.length === 4);
-      console.log("Exactly one correct answer:", correctCount === 1);
-      console.log("====================================\n");
+      const optionsValid =
+        options.length === 4 && correctCount === 1;
+
+      if (optionsValid) {
+        validOptions++;
+      } else {
+        issues.push(
+          `Invalid options: ${question.prompt}`,
+        );
+      }
+
+      const ss3WaecLinks = links.filter((link) =>
+        curriculumTopicIds.has(link.curriculumTopicId),
+      );
+
+      if (ss3WaecLinks.length > 0) {
+        validCurriculumLinks++;
+      } else {
+        issues.push(
+          `Missing SS3 WAEC link: ${question.prompt}`,
+        );
+      }
     }
+
+    console.log("\n========== QUESTION BANK AUDIT ==========");
+
+    console.log("\nTotal questions:", questions.length);
+
+    console.log("\nStatus breakdown:");
+    console.log("Draft:", counts.draft);
+    console.log("Review:", counts.review);
+    console.log("Published:", counts.published);
+    console.log("Archived:", counts.archived);
+
+    console.log("\nOption validation:");
+    console.log("Questions with exactly four options and one correct answer:",
+      `${validOptions}/${questions.length}`,
+    );
+
+    console.log("\nCurriculum validation:");
+    console.log("Questions linked to SS3 WAEC:",
+      `${validCurriculumLinks}/${questions.length}`,
+    );
+
+    console.log("\nIssues found:", issues.length);
+
+    if (issues.length > 0) {
+      console.log("\nIssue details:");
+      issues.forEach((issue, index) => {
+        console.log(`${index + 1}. ${issue}`);
+      });
+    }
+
+    console.log("\n=========================================\n");
   } finally {
     await db.close();
   }
