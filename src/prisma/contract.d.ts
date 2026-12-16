@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ef149aae6f1afb8abc2147674c38ab0b33fc0310138e8df5cf33f81fa94ccf71'>;
+  StorageHashBase<'5d37def5f673115f5758ba06f2c857d34125e480a1dd43ade8485bf1ebc246cd'>;
 export type ExecutionHash =
-  ExecutionHashBase<'7d85f1eab5fc78128b288544c6f8e0ee3f162659d87d52af3d89e18005cd31b5'>;
+  ExecutionHashBase<'72c8f4bfb72674eeac493a420cbbac20fe10514c363c9942b96de417a9ef71c3'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -598,6 +598,30 @@ export namespace Models {
     readonly [RelationKeys]?:
       'attemptOptionLinks' | 'attemptQuestionLinks' | 'optionLinks' | 'questionLinks';
   };
+  export type public_PlatformSettings = {
+    allowLearnerQuestionCountChoice: FieldOutputTypes['public']['PlatformSettings']['allowLearnerQuestionCountChoice'];
+    allowPracticeRetakes: FieldOutputTypes['public']['PlatformSettings']['allowPracticeRetakes'];
+    createdAt: FieldOutputTypes['public']['PlatformSettings']['createdAt'];
+    fullExamQuestionCount: FieldOutputTypes['public']['PlatformSettings']['fullExamQuestionCount'];
+    id: FieldOutputTypes['public']['PlatformSettings']['id'];
+    maxLearnerQuestionCount: FieldOutputTypes['public']['PlatformSettings']['maxLearnerQuestionCount'];
+    minLearnerQuestionCount: FieldOutputTypes['public']['PlatformSettings']['minLearnerQuestionCount'];
+    mixedPracticeQuestionCount: FieldOutputTypes['public']['PlatformSettings']['mixedPracticeQuestionCount'];
+    publicPracticeAllowRetakes: FieldOutputTypes['public']['PlatformSettings']['publicPracticeAllowRetakes'];
+    publicPracticeEnabled: FieldOutputTypes['public']['PlatformSettings']['publicPracticeEnabled'];
+    publicPracticeIntroMessage: FieldOutputTypes['public']['PlatformSettings']['publicPracticeIntroMessage'];
+    publicPracticeQuestionCount: FieldOutputTypes['public']['PlatformSettings']['publicPracticeQuestionCount'];
+    publicPracticeShowSolutions: FieldOutputTypes['public']['PlatformSettings']['publicPracticeShowSolutions'];
+    publicPracticeShuffleAnswerOptions: FieldOutputTypes['public']['PlatformSettings']['publicPracticeShuffleAnswerOptions'];
+    publicPracticeShuffleQuestions: FieldOutputTypes['public']['PlatformSettings']['publicPracticeShuffleQuestions'];
+    showSolutionsAfterPractice: FieldOutputTypes['public']['PlatformSettings']['showSolutionsAfterPractice'];
+    shuffleAnswerOptions: FieldOutputTypes['public']['PlatformSettings']['shuffleAnswerOptions'];
+    shuffleQuestions: FieldOutputTypes['public']['PlatformSettings']['shuffleQuestions'];
+    timedPracticeQuestionCount: FieldOutputTypes['public']['PlatformSettings']['timedPracticeQuestionCount'];
+    topicPracticeQuestionCount: FieldOutputTypes['public']['PlatformSettings']['topicPracticeQuestionCount'];
+    updatedAt: FieldOutputTypes['public']['PlatformSettings']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Programme = {
     checkoutUrl: FieldOutputTypes['public']['Programme']['checkoutUrl'];
     createdAt: FieldOutputTypes['public']['Programme']['createdAt'];
@@ -776,6 +800,7 @@ export declare const models: {
     ExamBody: Models.public_ExamBody;
     LearnerProfile: Models.public_LearnerProfile;
     MediaAsset: Models.public_MediaAsset;
+    PlatformSettings: Models.public_PlatformSettings;
     Programme: Models.public_Programme;
     ProgrammeClassLevel: Models.public_ProgrammeClassLevel;
     ProgrammeExamBody: Models.public_ProgrammeExamBody;
@@ -2276,6 +2301,217 @@ type ContractBase = Omit<
               ];
               foreignKeys: readonly [];
             };
+            readonly PlatformSettings: {
+              columns: {
+                readonly allowLearnerQuestionCountChoice: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly allowPracticeRetakes: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fullExamQuestionCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 40>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly maxLearnerQuestionCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 100>;
+                  };
+                  readonly many: false;
+                };
+                readonly minLearnerQuestionCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 5>;
+                  };
+                  readonly many: false;
+                };
+                readonly mixedPracticeQuestionCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 20>;
+                  };
+                  readonly many: false;
+                };
+                readonly publicPracticeAllowRetakes: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly publicPracticeEnabled: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly publicPracticeIntroMessage: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<
+                      'pg/text@1',
+                      'Test your mathematics skills with a free practice quiz.'
+                    >;
+                  };
+                  readonly many: false;
+                };
+                readonly publicPracticeQuestionCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 10>;
+                  };
+                  readonly many: false;
+                };
+                readonly publicPracticeShowSolutions: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly publicPracticeShuffleAnswerOptions: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly publicPracticeShuffleQuestions: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly showSolutionsAfterPractice: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly shuffleAnswerOptions: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly shuffleQuestions: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly timedPracticeQuestionCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 30>;
+                  };
+                  readonly many: false;
+                };
+                readonly topicPracticeQuestionCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 10>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Programme: {
               columns: {
                 readonly checkoutUrl: {
@@ -3270,6 +3506,10 @@ type ContractBase = Omit<
     readonly MediaAsset: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MediaAsset';
+    };
+    readonly PlatformSettings: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PlatformSettings';
     };
     readonly Programme: { readonly namespace: 'public' & NamespaceId; readonly model: 'Programme' };
     readonly ProgrammeClassLevel: {
@@ -4758,6 +4998,152 @@ type ContractBase = Omit<
                 readonly storageProvider: { readonly column: 'storageProvider' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly width: { readonly column: 'width' };
+              };
+            };
+          };
+          readonly PlatformSettings: {
+            readonly fields: {
+              readonly allowLearnerQuestionCountChoice: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly allowPracticeRetakes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fullExamQuestionCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly maxLearnerQuestionCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly minLearnerQuestionCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly mixedPracticeQuestionCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly publicPracticeAllowRetakes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly publicPracticeEnabled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly publicPracticeIntroMessage: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly publicPracticeQuestionCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly publicPracticeShowSolutions: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly publicPracticeShuffleAnswerOptions: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly publicPracticeShuffleQuestions: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly showSolutionsAfterPractice: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly shuffleAnswerOptions: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly shuffleQuestions: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly timedPracticeQuestionCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly topicPracticeQuestionCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'PlatformSettings';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly allowLearnerQuestionCountChoice: {
+                  readonly column: 'allowLearnerQuestionCountChoice';
+                };
+                readonly allowPracticeRetakes: { readonly column: 'allowPracticeRetakes' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fullExamQuestionCount: { readonly column: 'fullExamQuestionCount' };
+                readonly id: { readonly column: 'id' };
+                readonly maxLearnerQuestionCount: { readonly column: 'maxLearnerQuestionCount' };
+                readonly minLearnerQuestionCount: { readonly column: 'minLearnerQuestionCount' };
+                readonly mixedPracticeQuestionCount: {
+                  readonly column: 'mixedPracticeQuestionCount';
+                };
+                readonly publicPracticeAllowRetakes: {
+                  readonly column: 'publicPracticeAllowRetakes';
+                };
+                readonly publicPracticeEnabled: { readonly column: 'publicPracticeEnabled' };
+                readonly publicPracticeIntroMessage: {
+                  readonly column: 'publicPracticeIntroMessage';
+                };
+                readonly publicPracticeQuestionCount: {
+                  readonly column: 'publicPracticeQuestionCount';
+                };
+                readonly publicPracticeShowSolutions: {
+                  readonly column: 'publicPracticeShowSolutions';
+                };
+                readonly publicPracticeShuffleAnswerOptions: {
+                  readonly column: 'publicPracticeShuffleAnswerOptions';
+                };
+                readonly publicPracticeShuffleQuestions: {
+                  readonly column: 'publicPracticeShuffleQuestions';
+                };
+                readonly showSolutionsAfterPractice: {
+                  readonly column: 'showSolutionsAfterPractice';
+                };
+                readonly shuffleAnswerOptions: { readonly column: 'shuffleAnswerOptions' };
+                readonly shuffleQuestions: { readonly column: 'shuffleQuestions' };
+                readonly timedPracticeQuestionCount: {
+                  readonly column: 'timedPracticeQuestionCount';
+                };
+                readonly topicPracticeQuestionCount: {
+                  readonly column: 'topicPracticeQuestionCount';
+                };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -6254,6 +6640,43 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'MediaAsset';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'PlatformSettings';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PlatformSettings';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'PlatformSettings';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

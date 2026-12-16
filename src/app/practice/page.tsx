@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,8 +7,10 @@ import {
   GraduationCap,
   Timer,
 } from "lucide-react";
-import { programmes } from "@/lib/programmes";
+import { db } from "@/prisma/db";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { io } from "next/cache";
+import { Suspense } from "react";
 
 const practiceModes = [
   {
@@ -53,7 +54,32 @@ export const metadata = {
     "Practise mathematics with topic exercises, timed tests and examination-style practice at MathBridge Academy.",
 };
 
-export default function PracticePage() {
+export default async function PracticePage() {
+
+ return (
+    <Suspense fallback={ <p className="mt-4 mx-auto w-full h-screen transition text-gray-600">
+            Loading...
+          </p>}>
+      <PracticePageContent/>
+    </Suspense>
+ )
+}
+
+async function PracticePageContent(){
+    await io();
+
+  const [classLevels, settings] = await Promise.all([
+    db.orm.public.ClassLevel.all(),
+    db.orm.public.PlatformSettings.first(),
+  ]);
+
+  const sortedClassLevels = [...classLevels].sort(
+    (a, b) => a.sortOrder - b.sortOrder,
+  );
+
+  const publicPracticeEnabled =
+    settings?.publicPracticeEnabled ?? false;
+
   return (
     <main className="bg-white">
       {/* Hero */}
@@ -83,11 +109,12 @@ export default function PracticePage() {
 
             <div className="mt-9 flex flex-wrap gap-3">
               <a
-                href="#choose-programme"
+                href="#choose-class"
                 className="inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3.5 text-sm font-bold text-navy-dark transition hover:bg-[#e9bd62]"
               >
                 Start Practising <ArrowRight size={17} />
               </a>
+
               <Link
                 href="/programmes"
                 className="inline-flex items-center rounded-lg border border-white/25 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
@@ -155,54 +182,65 @@ export default function PracticePage() {
         </div>
       </section>
 
-      {/* Programme selection */}
+      {/* Class selection */}
       <section
-        id="choose-programme"
+        id="choose-class"
         className="scroll-mt-24 bg-slate-50 py-20 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <SectionHeading
-            eyebrow="Select Your Class"
-            title="Where would you like to begin?"
-            description="Choose the examination category that matches your current class and learning goals."
+            eyebrow="Free Mathematics Practice"
+            title="Select your class to begin"
+            description="Choose your current class to access mathematics practice questions suitable for your academic level."
             align="center"
           />
 
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {programmes.map((programme) => (
-              <article
-                key={programme.slug}
-                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:border-[#d9bd85] hover:shadow-lg"
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f8f1e4] text-navy">
-                  <GraduationCap size={25} />
-                </div>
-
-                <p className="mt-6 text-xs font-extrabold uppercase tracking-wider text-[#b78127]">
-                  {programme.category}
-                </p>
-
-                <h2 className="mt-2 text-2xl font-extrabold text-navy">
-                  {programme.shortName}
-                </h2>
-
-                <p className="mt-1 text-sm font-semibold text-slate-500">
-                  {programme.classLevel}
-                </p>
-
-                <p className="mt-5 flex-1 text-sm leading-7 text-slate-600">
-                  {programme.description}
-                </p>
-
-                <Link
-                  href={`/programmes/${programme.slug}`}
-                  className="mt-7 inline-flex items-center justify-between rounded-lg bg-navy px-5 py-3.5 text-sm font-bold text-white transition hover:bg-navy-dark"
+          {!publicPracticeEnabled ? (
+            <div className="mx-auto mt-12 max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 text-center">
+              <h2 className="text-xl font-bold text-navy">
+                Public practice is temporarily unavailable
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                Please check back soon. We are working to make practice
+                available again.
+              </p>
+            </div>
+          ) : sortedClassLevels.length === 0 ? (
+            <div className="mx-auto mt-12 max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 text-center">
+              <p className="text-sm text-slate-600">
+                No class levels are currently available.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {sortedClassLevels.map((classLevel) => (
+                <article
+                  key={classLevel.id}
+                  className="flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-[#d9bd85] hover:shadow-lg"
                 >
-                  View Programme <ArrowRight size={17} />
-                </Link>
-              </article>
-            ))}
-          </div>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f8f1e4] text-navy">
+                    <GraduationCap size={25} />
+                  </div>
+
+                  <h2 className="mt-6 text-2xl font-extrabold text-navy">
+                    {classLevel.name}
+                  </h2>
+
+                  <p className="mt-3 flex-1 text-sm leading-7 text-slate-600">
+                    Practise mathematics questions selected for your class
+                    level.
+                  </p>
+
+                  <Link
+                    href={`/practice/quiz?classLevel=${encodeURIComponent(classLevel.id)}`}
+                    className="mt-7 inline-flex items-center justify-between rounded-lg bg-navy px-5 py-3.5 text-sm font-bold text-white transition hover:bg-navy-dark"
+                  >
+                    Start Practice <ArrowRight size={17} />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -212,10 +250,12 @@ export default function PracticePage() {
           <h2 className="text-3xl font-extrabold sm:text-4xl">
             Every great result begins with practice.
           </h2>
+
           <p className="mt-5 leading-7 text-slate-300">
             Build your understanding, work on your weak areas and approach
             your examinations with greater confidence.
           </p>
+
           <Link
             href="/programmes"
             className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3.5 text-sm font-bold text-navy-dark transition hover:bg-[#e9bd62]"

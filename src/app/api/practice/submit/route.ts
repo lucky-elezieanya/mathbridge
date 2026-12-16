@@ -1,9 +1,10 @@
 
 import { NextResponse } from "next/server";
+import { getCurrentLearner } from "@/lib/auth";
 import { db } from "@/prisma/db";
 
 export async function POST(request: Request) {
-  let body;
+  let body: unknown;
 
   try {
     body = await request.json();
@@ -14,15 +15,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const { questionIds, answers } = body ?? {};
+  const { questionIds, answers, classLevelId } =
+    (body ?? {}) as {
+      questionIds?: unknown;
+      answers?: unknown;
+      classLevelId?: unknown;
+    };
 
   if (
     !Array.isArray(questionIds) ||
     questionIds.length === 0 ||
     questionIds.length > 100 ||
-    !questionIds.every(
-      (id: unknown) => typeof id === "string"
-    ) ||
+    !questionIds.every((id) => typeof id === "string" && id.length > 0) ||
     new Set(questionIds).size !== questionIds.length
   ) {
     return NextResponse.json(
@@ -42,12 +46,73 @@ export async function POST(request: Request) {
     );
   }
 
+  const ids = questionIds as string[];
+  const submittedAnswers = answers as Record<string, unknown>;
+
+  if (
+    Object.keys(submittedAnswers).some(
+      (id) => !ids.includes(id)
+    )
+  ) {
+    return NextResponse.json(
+      { error: "Answers contain unknown questions." },
+      { status: 400 }
+    );
+  }
+
   try {
+    // Signed-in learners must use their assigned class.
+    const learner = await getCurrentLearner();
+
+    let effectiveClassLevelId: string;
+
+    if (learner) {
+      if (!learner.currentClassLevelId) {
+        return NextResponse.json(
+          { error: "Your account has no assigned class." },
+          { status: 403 }
+        );
+      }
+
+      effectiveClassLevelId = learner.currentClassLevelId;
+    } else {
+      // Public visitors must identify the class selected
+      // when starting their public practice quiz.
+      if (
+        typeof classLevelId !== "string" ||
+        !classLevelId.trim()
+      ) {
+        return NextResponse.json(
+          { error: "A valid class level is required." },
+          { status: 400 }
+        );
+      }
+
+      effectiveClassLevelId = classLevelId;
+    }
+
+    // Fetch only the submitted questions that are published
+    // and mapped to the effective class.
     const publishedQuestions = await db.orm.public.Question
+      .where((question) => question.id.in(ids))
       .where({ status: "published" })
+      .where((question) =>
+        question.curriculumLinks.some((link) =>
+          link.curriculumTopic.some({
+            classLevelId: effectiveClassLevelId,
+          })
+        )
+      )
       .include("options")
       .include("topic")
       .all();
+
+    if (publishedQuestions.length !== ids.length) {
+      return NextResponse.json(
+        { error: "Some quiz questions are unavailable." },
+        { status: 400 }
+      );
+    }
 
     const questionMap = new Map(
       publishedQuestions.map((question) => [
@@ -56,23 +121,11 @@ export async function POST(request: Request) {
       ])
     );
 
-    const questions = questionIds.map(
-      (id: string) => questionMap.get(id)
-    );
+    // Preserve the question order supplied by the quiz.
+    const questions = ids.map((id) => questionMap.get(id)!);
 
-    if (questions.some((question) => !question)) {
-      return NextResponse.json(
-        { error: "Some quiz questions are unavailable." },
-        { status: 400 }
-      );
-    }
-
-    const validQuestions = questions.filter(
-      (question) => question !== undefined
-    );
-
-    for (const question of validQuestions) {
-      const selectedOptionId = answers[question.id];
+    for (const question of questions) {
+      const selectedOptionId = submittedAnswers[question.id];
 
       if (
         selectedOptionId !== undefined &&
@@ -94,14 +147,14 @@ export async function POST(request: Request) {
     let score = 0;
     let totalMarks = 0;
 
-    const results = validQuestions.map((question) => {
+    const results = questions.map((question) => {
       const correctOption = question.options.find(
         (option) => option.isCorrect
       );
 
       const selectedOptionId =
-        typeof answers[question.id] === "string"
-          ? answers[question.id]
+        typeof submittedAnswers[question.id] === "string"
+          ? submittedAnswers[question.id] as string
           : null;
 
       const isCorrect =
@@ -138,7 +191,7 @@ export async function POST(request: Request) {
       score,
       totalMarks,
       percentage,
-      totalQuestions: validQuestions.length,
+      totalQuestions: questions.length,
       correctAnswers: results.filter(
         (result) => result.isCorrect
       ).length,

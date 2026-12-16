@@ -389,6 +389,47 @@ model Enrollment {
   @@index([userId, status])
 }
 
+
+// ============================================================
+// PLATFORM SETTINGS
+// ============================================================
+
+model PlatformSettings {
+  id Uuid @id @onCreate(uuid(7))
+
+  // Default question quantities
+  topicPracticeQuestionCount   Int @default(10)
+  mixedPracticeQuestionCount  Int @default(20)
+  timedPracticeQuestionCount  Int @default(30)
+  fullExamQuestionCount       Int @default(40)
+
+  // Learner question-count controls
+  minLearnerQuestionCount Int @default(5)
+  maxLearnerQuestionCount Int @default(100)
+  allowLearnerQuestionCountChoice Boolean @default(false)
+
+  // Question presentation
+  shuffleQuestions Boolean @default(true)
+  shuffleAnswerOptions Boolean @default(true)
+
+  // Practice behaviour
+  allowPracticeRetakes Boolean @default(true)
+  showSolutionsAfterPractice Boolean @default(true)
+
+    // Public homepage practice
+  publicPracticeEnabled Boolean @default(true)
+  publicPracticeQuestionCount Int @default(10)
+  publicPracticeShuffleQuestions Boolean @default(true)
+  publicPracticeShuffleAnswerOptions Boolean @default(true)
+  publicPracticeShowSolutions Boolean @default(true)
+  publicPracticeAllowRetakes Boolean @default(true)
+  publicPracticeIntroMessage String @default("Test your mathematics skills with a free practice quiz.")
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+
 // ============================================================
 // QUIZZES AND ASSESSMENTS
 // ============================================================

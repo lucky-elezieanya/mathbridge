@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -12,6 +13,10 @@ import {
   Plus,
   Loader2,
   ArrowLeft,
+  ArrowUp,
+  ArrowDown,
+  Send,
+  X,
 } from "lucide-react";
 
 type QuestionStatus = "draft" | "review" | "published" | "archived";
@@ -45,6 +50,14 @@ interface QuestionResponse {
     published: number;
     archived: number;
   };
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+  };
   topics: Topic[];
   questions: Question[];
   message?: string;
@@ -73,38 +86,161 @@ export default function QuestionsClient() {
   const [difficulty, setDifficulty] = useState("");
   const [topicId, setTopicId] = useState("");
 
-  const loadQuestions = useCallback(async () => {
-    setLoading(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [actionMessage, setActionMessage] = useState("");
+
+  const [selectedStatuses, setSelectedStatuses] = useState<
+  Record<string, QuestionStatus>
+>({});
+
+const loadQuestions = useCallback(async () => {
+  setLoading(true);
+  setError("");
+
+  try {
+    const params = new URLSearchParams();
+
+    if (search.trim()) params.set("search", search.trim());
+    if (status) params.set("status", status);
+    if (difficulty) params.set("difficulty", difficulty);
+    if (topicId) params.set("topicId", topicId);
+
+    params.set("page", String(page));
+    params.set("pageSize", String(pageSize));
+
+    const response = await fetch(
+      `/api/admin/questions?${params.toString()}`,
+      { cache: "no-store" },
+    );
+
+    const result: QuestionResponse = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message ?? "Unable to load questions.");
+    }
+
+    setData(result);
+  } catch (err) {
+    setError(
+      err instanceof Error ? err.message : "Something went wrong.",
+    );
+  } finally {
+    setLoading(false);
+  }
+}, [search, status, difficulty, topicId, page, pageSize]);
+
+
+const toggleQuestion = (id: string) => {
+  const question = data?.questions.find((item) => item.id === id);
+
+  setSelectedIds((current) =>
+    current.includes(id)
+      ? current.filter((item) => item !== id)
+      : [...current, id],
+  );
+
+  if (question) {
+    setSelectedStatuses((current) => ({
+      ...current,
+      [id]: question.status,
+    }));
+  }
+};
+
+  const toggleAllVisible = () => {
+    const visibleIds = data?.questions.map((question) => question.id) ?? [];
+
+    setSelectedIds((current) =>
+      visibleIds.length > 0 &&
+      visibleIds.every((id) => current.includes(id))
+        ? current.filter((id) => !visibleIds.includes(id))
+        : [...new Set([...current, ...visibleIds])],
+    );
+  };
+
+  const changePageSize = (value: number) => {
+  setPageSize(value);
+  setPage(1);
+};
+
+  const updateQuestionStatus = async (
+    targetStatus: QuestionStatus,
+    ids: string[],
+    allEligible = false,
+  ) => {
+    if (updatingStatus || loading) return;
+
+    const actionLabel =
+      targetStatus === "published"
+        ? "publish"
+        : targetStatus === "archived"
+          ? "archive"
+          : targetStatus === "review"
+            ? "send to review"
+            : "move to draft";
+
+const confirmation = allEligible
+  ? "Publish all eligible draft and review questions? Invalid questions will be skipped."
+  : targetStatus === "draft"
+    ? `Unpublish ${ids.length} published question(s) and move them back to draft?`
+    : `Are you sure you want to ${actionLabel} ${ids.length} question(s)?`;
+
+    if (!window.confirm(confirmation)) return;
+
+    setUpdatingStatus(true);
+    setActionMessage("");
     setError("");
 
     try {
-      const params = new URLSearchParams();
+      const response = await fetch("/api/admin/questions/status", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(
+          allEligible
+            ? { status: targetStatus, allEligible: true }
+            : { status: targetStatus, questionIds: ids },
+        ),
+      });
 
-      if (search.trim()) params.set("search", search.trim());
-      if (status) params.set("status", status);
-      if (difficulty) params.set("difficulty", difficulty);
-      if (topicId) params.set("topicId", topicId);
-
-      const response = await fetch(
-        `/api/admin/questions?${params.toString()}`,
-        { cache: "no-store" },
-      );
-
-      const result: QuestionResponse = await response.json();
+      const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message ?? "Unable to load questions.");
+        throw new Error(
+          result.message ?? "Unable to update question status.",
+        );
       }
 
-      setData(result);
+      setSelectedIds([]);
+      setSelectedStatuses({});
+
+      const failedCount = result.failedCount ?? 0;
+      const updatedCount = result.updatedCount ?? 0;
+
+      setActionMessage(
+        `${updatedCount} question(s) updated successfully.${
+          failedCount > 0
+            ? ` ${failedCount} question(s) failed validation.`
+            : ""
+        }`,
+      );
+
+      await loadQuestions();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Something went wrong.",
+        err instanceof Error
+          ? err.message
+          : "Unable to update question status.",
       );
     } finally {
-      setLoading(false);
+      setUpdatingStatus(false);
     }
-  }, [search, status, difficulty, topicId]);
+  };
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -113,6 +249,42 @@ export default function QuestionsClient() {
 
     return () => clearTimeout(timeout);
   }, [loadQuestions, search]);
+
+useEffect(() => {
+  if (!data) return;
+
+  setSelectedStatuses((current) => ({
+    ...current,
+    ...Object.fromEntries(
+      data.questions.map((question) => [
+        question.id,
+        question.status,
+      ]),
+    ),
+  }));
+}, [data]);
+
+useEffect(() => {
+  setSelectedIds([]); 
+  setActionMessage("");
+}, [search, status, difficulty, topicId]);
+
+  const allVisibleSelected =
+    (data?.questions.length ?? 0) > 0 &&
+    (data?.questions.every((question) =>
+      selectedIds.includes(question.id),
+    ) ?? false);
+// const selectedPublishedIds =
+//   data?.questions
+//     .filter(
+//       (question) =>
+//         question.status === "published" &&
+//         selectedIds.includes(question.id),
+//     )
+//     .map((question) => question.id) ?? [];
+const selectedPublishedIds = selectedIds.filter(
+  (id) => selectedStatuses[id] === "published",
+);
 
   const statCards = [
     {
@@ -172,7 +344,7 @@ export default function QuestionsClient() {
           <button
             type="button"
             onClick={() => void loadQuestions()}
-            disabled={loading}
+            disabled={loading || updatingStatus}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           >
             <RefreshCw
@@ -185,6 +357,7 @@ export default function QuestionsClient() {
       </header>
 
       <div className="mx-auto max-w-7xl px-5 py-8">
+        {/* Statistics */}
         <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {statCards.map((stat) => {
             const Icon = stat.icon;
@@ -210,6 +383,7 @@ export default function QuestionsClient() {
         </div>
 
         <section className="rounded-xl border border-slate-200 bg-white">
+          {/* Search and filters */}
           <div className="border-b border-slate-200 p-5">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div>
@@ -221,13 +395,13 @@ export default function QuestionsClient() {
                 </p>
               </div>
 
-             <Link
-              href="/admin/questions/new"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-            >
-              <Plus size={17} />
-              Add question
-            </Link>
+              <Link
+                href="/admin/questions/new"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+              >
+                <Plus size={17} />
+                Add question
+              </Link>
             </div>
 
             <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -240,7 +414,10 @@ export default function QuestionsClient() {
                 <input
                   type="search"
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
+                 onChange={(event) => {
+                    setSearch(event.target.value);
+                    setPage(1);
+                  }}
                   placeholder="Search questions or topics..."
                   className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-blue-500"
                 />
@@ -248,7 +425,10 @@ export default function QuestionsClient() {
 
               <select
                 value={status}
-                onChange={(event) => setStatus(event.target.value)}
+                onChange={(event) => {
+                  setStatus(event.target.value);
+                  setPage(1);
+                }}
                 className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
               >
                 <option value="">All statuses</option>
@@ -260,7 +440,10 @@ export default function QuestionsClient() {
 
               <select
                 value={difficulty}
-                onChange={(event) => setDifficulty(event.target.value)}
+                onChange={(event) => {
+                  setDifficulty(event.target.value);
+                  setPage(1);
+                }}
                 className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
               >
                 <option value="">All difficulties</option>
@@ -271,7 +454,10 @@ export default function QuestionsClient() {
 
               <select
                 value={topicId}
-                onChange={(event) => setTopicId(event.target.value)}
+                onChange={(event) => {
+                  setTopicId(event.target.value);
+                  setPage(1);
+                }}
                 className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
               >
                 <option value="">All topics</option>
@@ -285,6 +471,151 @@ export default function QuestionsClient() {
             </div>
           </div>
 
+          {/* Sticky bulk-action toolbar */}
+          {data && (
+            <div className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-5 py-4 shadow-md backdrop-blur-md">
+              <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">
+                      Question management
+                    </p>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                      {selectedIds.length.toLocaleString()} question(s)
+                      selected
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={toggleAllVisible}
+                      disabled={
+                        loading ||
+                        updatingStatus ||
+                        data.questions.length === 0
+                      }
+                      className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:opacity-40"
+                    >
+                      {allVisibleSelected
+                        ? "Deselect visible"
+                        : "Select visible"}
+                    </button>
+
+                    {selectedIds.length > 0 && (
+                      <button
+                        type="button"
+                       onClick={() => {
+                          setSelectedIds([]);
+                          setSelectedStatuses({});
+                        }}
+                        disabled={updatingStatus}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100 disabled:opacity-40"
+                      >
+                        <X size={14} />
+                        Clear selection
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={
+                      selectedIds.length === 0 || updatingStatus || loading
+                    }
+                    onClick={() =>
+                      void updateQuestionStatus("review", selectedIds)
+                    }
+                    className="rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-50 disabled:opacity-40"
+                  >
+                    Send to review
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={
+                      selectedIds.length === 0 || updatingStatus || loading
+                    }
+                    onClick={() =>
+                      void updateQuestionStatus("published", selectedIds)
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-40"
+                  >
+                    <Send size={14} />
+                    Publish selected ({selectedIds.length})
+                  </button>
+                  <button
+                      type="button"
+                      disabled={
+                        selectedPublishedIds.length === 0 ||
+                        updatingStatus ||
+                        loading
+                      }
+                      onClick={() =>
+                        void updateQuestionStatus(
+                          "draft",
+                          selectedPublishedIds,
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700 transition hover:bg-orange-100 disabled:opacity-40"
+                    >
+                      <Eye size={14} />
+                      Unpublish selected
+                      {selectedPublishedIds.length > 0 && (
+                        <span>
+                          ({selectedPublishedIds.length})
+                        </span>
+                      )}
+                    </button>
+
+                  <button
+                    type="button"
+                    disabled={
+                      selectedIds.length === 0 || updatingStatus || loading
+                    }
+                    onClick={() =>
+                      void updateQuestionStatus("archived", selectedIds)
+                    }
+                    className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-40"
+                  >
+                    Archive selected
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={updatingStatus || loading}
+                    onClick={() =>
+                      void updateQuestionStatus("published", [], true)
+                    }
+                    className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-40"
+                  >
+                    Publish all eligible
+                  </button>
+                </div>
+              </div>
+
+              {updatingStatus && (
+                <p className="mt-3 flex items-center gap-2 text-xs text-blue-600">
+                  <Loader2 size={14} className="animate-spin" />
+                  Updating question statuses. Please wait...
+                </p>
+              )}
+
+              {actionMessage && (
+                <div
+                  role="status"
+                  className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700"
+                >
+                  {actionMessage}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Question list */}
           <div className="p-5">
             {error && (
               <div
@@ -306,9 +637,11 @@ export default function QuestionsClient() {
                   size={35}
                   className="mx-auto mb-3 text-slate-300"
                 />
+
                 <h3 className="font-semibold text-slate-800">
                   No questions found
                 </h3>
+
                 <p className="mt-2 text-sm text-slate-500">
                   Try changing your search or filters.
                 </p>
@@ -321,45 +654,113 @@ export default function QuestionsClient() {
                     className="rounded-xl border border-slate-200 p-4 transition hover:border-blue-200"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1">
-                        <div className="mb-3 flex flex-wrap items-center gap-2">
-                          <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                            {question.topicName}
-                          </span>
+                      <div className="flex min-w-0 items-start gap-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(question.id)}
+                          onChange={() => toggleQuestion(question.id)}
+                          disabled={updatingStatus || loading}
+                          aria-label={`Select question ${question.id}`}
+                          className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:cursor-not-allowed"
+                        />
 
-                          <span
-                            className={`rounded-md px-2.5 py-1 text-xs font-medium ${difficultyStyles[question.difficulty]}`}
-                          >
-                            {question.difficulty}
-                          </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="mb-3 flex flex-wrap items-center gap-2">
+                            <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                              {question.topicName}
+                            </span>
 
-                          <span
-                            className={`rounded-md px-2.5 py-1 text-xs font-medium ${statusStyles[question.status]}`}
-                          >
-                            {question.status}
-                          </span>
-                        </div>
+                            <span
+                              className={`rounded-md px-2.5 py-1 text-xs font-medium ${difficultyStyles[question.difficulty]}`}
+                            >
+                              {question.difficulty}
+                            </span>
 
-                        <p className="line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-slate-800">
-                          {question.prompt}
-                        </p>
+                            <span
+                              className={`rounded-md px-2.5 py-1 text-xs font-medium ${statusStyles[question.status]}`}
+                            >
+                              {question.status}
+                            </span>
+                          </div>
 
-                        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
-                          <span>{question.marks} mark(s)</span>
-                          <span>{question.optionCount} options</span>
-                          <span>
-                            {question.correctOptionCount} correct answer(s)
-                          </span>
-                          <span>
-                            {new Date(question.createdAt).toLocaleDateString()}
-                          </span>
+                          <p className="line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-slate-800">
+                            {question.prompt}
+                          </p>
+
+                          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
+                            <span>{question.marks} mark(s)</span>
+                            <span>{question.optionCount} options</span>
+                            <span>
+                              {question.correctOptionCount} correct answer(s)
+                            </span>
+                            <span>
+                              {new Date(
+                                question.createdAt,
+                              ).toLocaleDateString()}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
-                      <div className="shrink-0">
+                      <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end">
                         <span className="text-xs text-slate-400">
                           ID: {question.id.slice(0, 8)}
                         </span>
+
+                        <Link
+                          href={`/admin/questions/${question.id}/edit`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-50"
+                        >
+                          <FileEdit className="h-3.5 w-3.5" />
+                          Edit question
+                        </Link>
+
+                        {question.status !== "published" &&
+                          question.status !== "archived" && (
+                            <button
+                              type="button"
+                              disabled={updatingStatus || loading}
+                              onClick={() =>
+                                void updateQuestionStatus("published", [
+                                  question.id,
+                                ])
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                            >
+                              <Send size={14} />
+                              Publish
+                            </button>
+                          )}
+
+                        {question.status === "archived" && (
+                          <button
+                            type="button"
+                            disabled={updatingStatus || loading}
+                            onClick={() =>
+                              void updateQuestionStatus("draft", [
+                                question.id,
+                              ])
+                            }
+                            className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-50 disabled:opacity-50"
+                          >
+                            Restore to draft
+                          </button>
+                        )}
+
+                        {question.status !== "archived" && (
+                          <button
+                            type="button"
+                            disabled={updatingStatus || loading}
+                            onClick={() =>
+                              void updateQuestionStatus("archived", [
+                                question.id,
+                              ])
+                            }
+                            className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                          >
+                            Archive
+                          </button>
+                        )}
                       </div>
                     </div>
                   </article>
@@ -373,13 +774,122 @@ export default function QuestionsClient() {
               </p>
             )}
 
-            {data && (
-              <p className="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-500">
-                Showing {data.questions.length} question(s)
-              </p>
-            )}
+      {data && (
+  <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="text-sm text-slate-600">
+      Showing{" "}
+      <span className="font-semibold text-slate-900">
+        {data.pagination.total === 0
+          ? 0
+          : (page - 1) * pageSize + 1}
+      </span>
+      {"–"}
+      <span className="font-semibold text-slate-900">
+        {Math.min(page * pageSize, data.pagination.total)}
+      </span>
+      {" of "}
+      <span className="font-semibold text-slate-900">
+        {data.pagination.total.toLocaleString()}
+      </span>
+      {" matching questions"}
+    </div>
+
+    <div className="flex flex-wrap items-center gap-3">
+      <div className="flex items-center gap-2">
+        <label
+          htmlFor="question-page-size"
+          className="text-xs font-medium text-slate-500"
+        >
+          Per page
+        </label>
+
+        <select
+          id="question-page-size"
+          value={pageSize}
+          onChange={(event) =>
+            changePageSize(Number(event.target.value))
+          }
+          disabled={loading || updatingStatus}
+          className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
+        >
+          {[10, 20, 50, 100].map((size) => (
+            <option key={size} value={size}>
+              {size}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setPage((current) => Math.max(1, current - 1))}
+          disabled={
+            loading ||
+            updatingStatus ||
+            !data.pagination.hasPreviousPage
+          }
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Previous
+        </button>
+
+        <span className="min-w-24 text-center text-sm font-medium text-slate-700">
+          Page {data.pagination.page} of{" "}
+          {Math.max(1, data.pagination.totalPages)}
+        </span>
+
+        <button
+          type="button"
+          onClick={() => setPage((current) => current + 1)}
+          disabled={
+            loading ||
+            updatingStatus ||
+            !data.pagination.hasNextPage
+          }
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+)}
           </div>
         </section>
+      </div>
+
+      {/* Floating page navigation */}
+      <div className="fixed bottom-6 right-5 z-50 flex flex-col gap-2 sm:right-7">
+        <button
+          type="button"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: "smooth",
+            })
+          }
+          title="Back to top"
+          aria-label="Scroll to top"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg transition hover:-translate-y-1 hover:bg-blue-50 hover:text-blue-700"
+        >
+          <ArrowUp size={19} />
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            window.scrollTo({
+              top: document.documentElement.scrollHeight,
+              behavior: "smooth",
+            })
+          }
+          title="Go to bottom"
+          aria-label="Scroll to bottom"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg transition hover:translate-y-1 hover:bg-blue-50 hover:text-blue-700"
+        >
+          <ArrowDown size={19} />
+        </button>
       </div>
     </main>
   );

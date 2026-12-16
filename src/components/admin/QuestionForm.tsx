@@ -59,8 +59,30 @@ interface FormOptionsResponse extends Partial<FormOptions> {
 }
 
 interface QuestionOption {
+  id?: string;
   label: string;
   isCorrect: boolean;
+}
+
+interface ExistingQuestion {
+  id: string;
+  prompt: string;
+  explanation: string | null;
+  difficulty: Difficulty;
+  status: string;
+  marks: number;
+  topicId: string;
+  topicName: string;
+  sourceLabel: string | null;
+  sourceYear: number | null;
+  sourceReference: string | null;
+  options: QuestionOption[];
+  curriculumTopicIds: string[];
+}
+
+interface ExistingQuestionResponse {
+  question?: ExistingQuestion;
+  message?: string;
 }
 
 const initialOptions: QuestionOption[] = [
@@ -75,10 +97,19 @@ const inputClass =
 
 const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
-export default function QuestionForm() {
+interface QuestionFormProps {
+  questionId?: string;
+}
+
+export default function QuestionForm({
+  questionId,
+}: QuestionFormProps) {
+  const isEditing = Boolean(questionId);
+
   const [formData, setFormData] = useState<FormOptions | null>(null);
-  const [loadingOptions, setLoadingOptions] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+ const [loadingOptions, setLoadingOptions] = useState(true);
+const [loadingQuestion, setLoadingQuestion] = useState(Boolean(questionId));
+const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -138,6 +169,72 @@ export default function QuestionForm() {
 
     void loadOptions();
   }, []);
+
+  useEffect(() => {
+    if (!questionId || !formData) return;
+
+    async function loadQuestion() {
+      try {
+        const response = await fetch(
+          `/api/admin/questions/${questionId}`,
+          { cache: "no-store" },
+        );
+
+        const result: ExistingQuestionResponse = await response.json();
+
+        if (!response.ok || !result.question) {
+          throw new Error(
+            result.message ?? "Unable to load question.",
+          );
+        }
+
+        const question = result.question;
+
+        const matchingTopic = formData?.topics.find(
+          (topic) => topic.id === question.topicId,
+        );
+
+        if (matchingTopic) {
+          setSubjectId(matchingTopic.subjectId);
+        }
+
+       setTopicId(question.topicId);
+
+        const firstMapping = formData && formData.curriculumTopics.find(
+            (mapping) => question.curriculumTopicIds.includes(mapping.id),
+          );
+
+          if (firstMapping) {
+            setClassLevelId(firstMapping.classLevelId);
+            setExamBodyId(firstMapping.examBodyId);
+          }
+
+          setPrompt(question.prompt);
+        setExplanation(question.explanation ?? "");
+        setDifficulty(question.difficulty);
+        setMarks(String(question.marks));
+        setSourceLabel(question.sourceLabel ?? "");
+        setSourceYear(
+          question.sourceYear === null
+            ? ""
+            : String(question.sourceYear),
+        );
+        setSourceReference(question.sourceReference ?? "");
+        setOptions(question.options);
+        setCurriculumTopicIds(question.curriculumTopicIds);
+     } catch (err) {
+  setError(
+    err instanceof Error
+      ? err.message
+      : "Unable to load question.",
+  );
+} finally {
+  setLoadingQuestion(false);
+}
+    }
+
+    void loadQuestion();
+  }, [questionId, formData]);
 
   const availableTopics = useMemo(() => {
     if (!formData || !subjectId) return [];
@@ -232,8 +329,12 @@ export default function QuestionForm() {
     setSubmitting(true);
 
     try {
-      const response = await fetch("/api/admin/questions", {
-        method: "POST",
+      const response = await fetch(
+        isEditing
+          ? `/api/admin/questions/${questionId}`
+          : "/api/admin/questions",
+        {
+          method: isEditing ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: prompt.trim(),
@@ -245,6 +346,7 @@ export default function QuestionForm() {
           sourceYear: numericYear,
           sourceReference: sourceReference.trim() || null,
           options: options.map((option) => ({
+            ...(option.id ? { id: option.id } : {}),
             label: option.label.trim(),
             isCorrect: option.isCorrect,
           })),
@@ -260,18 +362,22 @@ export default function QuestionForm() {
       }
 
       setSuccess(
-        `Question created successfully as a draft. Reference: ${result.id ?? "Created"}`,
+        isEditing
+          ? "Question updated successfully."
+          : `Question created successfully as a draft. Reference: ${result.id ?? "Created"}`,
       );
 
-      setPrompt("");
-      setExplanation("");
-      setDifficulty("intermediate");
-      setMarks("1");
-      setSourceLabel("");
-      setSourceYear("");
-      setSourceReference("");
-      setOptions(initialOptions);
-      setCurriculumTopicIds([]);
+      if (!isEditing) {
+        setPrompt("");
+        setExplanation("");
+        setDifficulty("intermediate");
+        setMarks("1");
+        setSourceLabel("");
+        setSourceYear("");
+        setSourceReference("");
+        setOptions(initialOptions);
+        setCurriculumTopicIds([]);
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong.",
@@ -293,10 +399,7 @@ export default function QuestionForm() {
             Back to question bank
           </Link>
 
-          <h1 className="text-2xl font-bold text-slate-900">
-            Add a question
-          </h1>
-
+          {isEditing ? "Edit question" : "Add a question"}
           <p className="mt-1 text-sm text-slate-500">
             Create a mathematics question and assign it to the appropriate
             curriculum.
@@ -305,7 +408,7 @@ export default function QuestionForm() {
       </header>
 
       <div className="mx-auto max-w-5xl px-5 py-8">
-        {loadingOptions ? (
+        {loadingOptions || loadingQuestion ? (
           <div className="flex items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-20 text-slate-500">
             <Loader2 size={22} className="animate-spin" />
             Loading subjects, topics and curriculum data...
@@ -687,7 +790,12 @@ export default function QuestionForm() {
 
               <button
                 type="submit"
-                disabled={submitting || loadingOptions || !formData}
+                disabled={
+                  submitting ||
+                  loadingOptions ||
+                  loadingQuestion ||
+                  !formData
+                }
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
@@ -695,7 +803,13 @@ export default function QuestionForm() {
                 ) : (
                   <Save size={17} />
                 )}
-                {submitting ? "Saving question..." : "Save as draft"}
+                    {submitting
+                    ? isEditing
+                      ? "Updating question..."
+                      : "Saving question..."
+                    : isEditing
+                      ? "Update question"
+                      : "Save as draft"}
               </button>
             </div>
           </form>

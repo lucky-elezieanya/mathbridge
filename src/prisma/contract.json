@@ -64,6 +64,10 @@
       "model": "MediaAsset",
       "namespace": "public"
     },
+    "PlatformSettings": {
+      "model": "PlatformSettings",
+      "namespace": "public"
+    },
     "Programme": {
       "model": "Programme",
       "namespace": "public"
@@ -2495,6 +2499,233 @@
               },
               "namespaceId": "public",
               "table": "MediaAsset"
+            }
+          },
+          "PlatformSettings": {
+            "fields": {
+              "allowLearnerQuestionCountChoice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "allowPracticeRetakes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fullExamQuestionCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxLearnerQuestionCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "minLearnerQuestionCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "mixedPracticeQuestionCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicPracticeAllowRetakes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicPracticeEnabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicPracticeIntroMessage": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicPracticeQuestionCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicPracticeShowSolutions": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicPracticeShuffleAnswerOptions": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicPracticeShuffleQuestions": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "showSolutionsAfterPractice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "shuffleAnswerOptions": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "shuffleQuestions": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "timedPracticeQuestionCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "topicPracticeQuestionCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "allowLearnerQuestionCountChoice": {
+                  "column": "allowLearnerQuestionCountChoice"
+                },
+                "allowPracticeRetakes": {
+                  "column": "allowPracticeRetakes"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "fullExamQuestionCount": {
+                  "column": "fullExamQuestionCount"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "maxLearnerQuestionCount": {
+                  "column": "maxLearnerQuestionCount"
+                },
+                "minLearnerQuestionCount": {
+                  "column": "minLearnerQuestionCount"
+                },
+                "mixedPracticeQuestionCount": {
+                  "column": "mixedPracticeQuestionCount"
+                },
+                "publicPracticeAllowRetakes": {
+                  "column": "publicPracticeAllowRetakes"
+                },
+                "publicPracticeEnabled": {
+                  "column": "publicPracticeEnabled"
+                },
+                "publicPracticeIntroMessage": {
+                  "column": "publicPracticeIntroMessage"
+                },
+                "publicPracticeQuestionCount": {
+                  "column": "publicPracticeQuestionCount"
+                },
+                "publicPracticeShowSolutions": {
+                  "column": "publicPracticeShowSolutions"
+                },
+                "publicPracticeShuffleAnswerOptions": {
+                  "column": "publicPracticeShuffleAnswerOptions"
+                },
+                "publicPracticeShuffleQuestions": {
+                  "column": "publicPracticeShuffleQuestions"
+                },
+                "showSolutionsAfterPractice": {
+                  "column": "showSolutionsAfterPractice"
+                },
+                "shuffleAnswerOptions": {
+                  "column": "shuffleAnswerOptions"
+                },
+                "shuffleQuestions": {
+                  "column": "shuffleQuestions"
+                },
+                "timedPracticeQuestionCount": {
+                  "column": "timedPracticeQuestionCount"
+                },
+                "topicPracticeQuestionCount": {
+                  "column": "topicPracticeQuestionCount"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PlatformSettings"
             }
           },
           "Programme": {
@@ -5948,6 +6179,201 @@
                 }
               ]
             },
+            "PlatformSettings": {
+              "columns": {
+                "allowLearnerQuestionCountChoice": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "allowPracticeRetakes": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fullExamQuestionCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 40
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "maxLearnerQuestionCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 100
+                  },
+                  "nullable": false
+                },
+                "minLearnerQuestionCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 5
+                  },
+                  "nullable": false
+                },
+                "mixedPracticeQuestionCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 20
+                  },
+                  "nullable": false
+                },
+                "publicPracticeAllowRetakes": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "publicPracticeEnabled": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "publicPracticeIntroMessage": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "Test your mathematics skills with a free practice quiz."
+                  },
+                  "nullable": false
+                },
+                "publicPracticeQuestionCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 10
+                  },
+                  "nullable": false
+                },
+                "publicPracticeShowSolutions": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "publicPracticeShuffleAnswerOptions": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "publicPracticeShuffleQuestions": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "showSolutionsAfterPractice": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "shuffleAnswerOptions": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "shuffleQuestions": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "timedPracticeQuestionCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 30
+                  },
+                  "nullable": false
+                },
+                "topicPracticeQuestionCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 10
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Programme": {
               "columns": {
                 "checkoutUrl": {
@@ -7171,10 +7597,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ef149aae6f1afb8abc2147674c38ab0b33fc0310138e8df5cf33f81fa94ccf71"
+    "storageHash": "5d37def5f673115f5758ba06f2c857d34125e480a1dd43ade8485bf1ebc246cd"
   },
   "execution": {
-    "executionHash": "7d85f1eab5fc78128b288544c6f8e0ee3f162659d87d52af3d89e18005cd31b5",
+    "executionHash": "72c8f4bfb72674eeac493a420cbbac20fe10514c363c9942b96de417a9ef71c3",
     "mutations": {
       "defaults": [
         {
@@ -7631,6 +8057,52 @@
           },
           "ref": {
             "entry": "MediaAsset",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "PlatformSettings",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PlatformSettings",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "PlatformSettings",
             "field": "updatedAt",
             "namespace": "public"
           }

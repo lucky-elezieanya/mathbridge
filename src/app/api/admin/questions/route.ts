@@ -1,6 +1,8 @@
+import { or } from "@prisma/orm-postgres/orm-client";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/auth";
 import { db } from "@/prisma/db";
+
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,73 +17,152 @@ export async function GET(request: NextRequest) {
 
     const searchParams = request.nextUrl.searchParams;
 
-    const status = searchParams.get("status");
-    const difficulty = searchParams.get("difficulty");
-    const topicId = searchParams.get("topicId");
-    const search = searchParams.get("search")?.trim().toLowerCase() ?? "";
+    const statusParam = searchParams.get("status");
+    const difficultyParam = searchParams.get("difficulty");
+    const topicId = searchParams.get("topicId")?.trim() || undefined;
+    const search = searchParams.get("search")?.trim() ?? "";
 
-    const [allQuestions, topics] = await Promise.all([
+    // Pagination limits.
+    const requestedPage = Number(searchParams.get("page") ?? 1);
+    const requestedPageSize = Number(
+      searchParams.get("pageSize") ?? 20,
+    );
+
+    const page =
+      Number.isInteger(requestedPage) && requestedPage > 0
+        ? requestedPage
+        : 1;
+
+    const allowedPageSizes = [10, 20, 50, 100];
+
+    const pageSize = allowedPageSizes.includes(requestedPageSize)
+      ? requestedPageSize
+      : 20;
+
+    const offset = (page - 1) * pageSize;
+
+    const validStatuses = [
+      "draft",
+      "review",
+      "published",
+      "archived",
+    ] as const;
+
+    const validDifficulties = [
+      "beginner",
+      "intermediate",
+      "advanced",
+    ] as const;
+
+    const status = validStatuses.includes(
+      statusParam as (typeof validStatuses)[number],
+    )
+      ? (statusParam as (typeof validStatuses)[number])
+      : undefined;
+
+    const difficulty = validDifficulties.includes(
+      difficultyParam as (typeof validDifficulties)[number],
+    )
+      ? (difficultyParam as (typeof validDifficulties)[number])
+      : undefined;
+
+    // Apply filters directly in PostgreSQL.
+    const filteredQuestions = db.orm.public.Question.where({
+      status,
+      difficulty,
+      topicId,
+    });
+
+const searchFilteredQuestions = search
+  ? filteredQuestions.where((q) =>
+      or(
+        q.prompt.ilike(`%${search}%`),
+        q.topic.some((t) =>
+          t.name.ilike(`%${search}%`),
+        ),
+      ),
+    )
+  : filteredQuestions;
+
+    // Fetch only the current page and required fields.
+    const questionsQuery = searchFilteredQuestions
+      .select(
+        "id",
+        "prompt",
+        "explanation",
+        "difficulty",
+        "status",
+        "marks",
+        "topicId",
+        "createdAt",
+      )
+      .include("options", (options) =>
+        options.select("label", "isCorrect"),
+      )
+      .include("topic", (topic) =>
+        topic.select("name"),
+      )
+      .orderBy([
+        (question) => question.createdAt.desc(),
+        (question) => question.id.desc(),
+      ])
+      .limit(pageSize)
+      .offset(offset);
+
+    const [
+      questions,
+      total,
+      statusCounts,
+      topics,
+    ] = await Promise.all([
+      questionsQuery.all(),
+
+      searchFilteredQuestions.aggregate((agg) => ({
+        count: agg.count(),
+      })),
+
       db.orm.public.Question
-        .include("options")
-        .include("topic")
-        .all(),
+        .groupBy("status")
+        .aggregate((agg) => ({
+          count: agg.count(),
+        })),
 
-      db.orm.public.Topic.all(),
+      db.orm.public.Topic
+        .select("id", "name", "sortOrder")
+        .orderBy((topic) => topic.sortOrder.asc())
+        .all(),
     ]);
 
     const stats = {
-      total: allQuestions.length,
-      draft: allQuestions.filter((q) => q.status === "draft").length,
-      review: allQuestions.filter((q) => q.status === "review").length,
-      published: allQuestions.filter((q) => q.status === "published").length,
-      archived: allQuestions.filter((q) => q.status === "archived").length,
+      total: 0,
+      draft: 0,
+      review: 0,
+      published: 0,
+      archived: 0,
     };
 
-    let questions = allQuestions;
-
-    if (
-      status &&
-      ["draft", "review", "published", "archived"].includes(status)
-    ) {
-      questions = questions.filter((q) => q.status === status);
+    for (const item of statusCounts) {
+      stats[item.status] = item.count;
+      stats.total += item.count;
     }
 
-    if (
-      difficulty &&
-      ["beginner", "intermediate", "advanced"].includes(difficulty)
-    ) {
-      questions = questions.filter((q) => q.difficulty === difficulty);
-    }
-
-    if (topicId) {
-      questions = questions.filter((q) => q.topicId === topicId);
-    }
-
-    if (search) {
-      questions = questions.filter((q) => {
-        const promptMatches = q.prompt.toLowerCase().includes(search);
-        const topicMatches = q.topic.name.toLowerCase().includes(search);
-
-        return promptMatches || topicMatches;
-      });
-    }
-
-    questions.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() -
-        new Date(a.createdAt).getTime(),
-    );
+    const totalPages = Math.ceil(total.count / pageSize);
 
     return NextResponse.json({
       stats,
-      topics: topics
-        .map((topic) => ({
-          id: topic.id,
-          name: topic.name,
-          sortOrder: topic.sortOrder,
-        }))
-        .sort((a, b) => a.sortOrder - b.sortOrder),
-      questions: questions.map((question) => ({
+
+      pagination: {
+        page,
+        pageSize,
+        total: total.count,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+
+      topics,
+
+      questions: questions && questions.length > 0 ? questions.map((question) => ({
         id: question.id,
         prompt: question.prompt,
         explanation: question.explanation,
@@ -89,13 +170,13 @@ export async function GET(request: NextRequest) {
         status: question.status,
         marks: Number(question.marks),
         topicId: question.topicId,
-        topicName: question.topic.name,
+        topicName: question.topic && question.topic.name,
         optionCount: question.options.length,
         correctOptionCount: question.options.filter(
           (option) => option.isCorrect,
         ).length,
         createdAt: question.createdAt,
-      })),
+      })) : []
     });
   } catch (error) {
     console.error("Admin question listing error:", error);

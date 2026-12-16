@@ -1,3 +1,6 @@
+
+import { Suspense } from "react";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
@@ -38,7 +41,27 @@ const sections = [
   },
 ];
 
-export default async function AdminDashboardPage() {
+export default function AdminDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-slate-50 px-5 py-20">
+          <div className="mx-auto max-w-7xl">
+            <p className="text-sm text-slate-500">
+              Loading administration dashboard...
+            </p>
+          </div>
+        </main>
+      }
+    >
+      <AdminDashboardContent />
+    </Suspense>
+  );
+}
+
+async function AdminDashboardContent() {
+  await io();
+
   const admin = await getCurrentAdmin();
 
   if (!admin) {
@@ -61,13 +84,13 @@ export default async function AdminDashboardPage() {
             </p>
           </div>
 
-        <div className="text-right">
-  <p className="text-sm font-semibold text-slate-800">
-    {admin.fullName}
-  </p>
-  <p className="text-xs text-slate-500">{admin.email}</p>
-  <LogoutButton />
-</div>
+          <div className="text-right">
+            <p className="text-sm font-semibold text-slate-800">
+              {admin.fullName}
+            </p>
+            <p className="text-xs text-slate-500">{admin.email}</p>
+            <LogoutButton />
+          </div>
         </div>
       </header>
 

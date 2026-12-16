@@ -43,8 +43,14 @@ type SubmissionResult = {
 
 export default function QuizClient({
   questions,
+  allowRetake = true,
+  showSolutions = true,
+  classLevelId,
 }: {
   questions: QuizQuestion[];
+  allowRetake?: boolean;
+  showSolutions?: boolean;
+  classLevelId?: string;
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<SubmissionResult | null>(null);
@@ -68,10 +74,11 @@ export default function QuizClient({
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          questionIds: questions.map((question) => question.id),
-          answers,
-        }),
+         body: JSON.stringify({
+        questionIds: questions.map((question) => question.id),
+        answers,
+        classLevelId,
+      }),
       });
 
       const data = await response.json();
@@ -151,7 +158,7 @@ export default function QuizClient({
                     optionStyle = "border-blue-600 bg-blue-50";
                   }
 
-                  if (result && correct) {
+                 if (result && correct && showSolutions) {
                     optionStyle = "border-green-600 bg-green-50";
                   } else if (result && selected && !correct) {
                     optionStyle = "border-red-500 bg-red-50";
@@ -176,7 +183,7 @@ export default function QuizClient({
 
                       {option.label}
 
-                      {result && correct && (
+                      {result && correct && showSolutions && (
                         <span className="ml-auto text-sm font-semibold text-green-700">
                           Correct
                         </span>
@@ -192,7 +199,7 @@ export default function QuizClient({
                 })}
             </div>
 
-            {questionResult && (
+            {questionResult && showSolutions && (
               <div className="mt-5 rounded-xl bg-gray-50 p-4">
                 <p
                   className={`font-semibold ${
@@ -238,15 +245,15 @@ export default function QuizClient({
         </button>
       )}
 
-      {result && (
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="w-full rounded-xl border border-gray-300 px-6 py-4 font-semibold text-gray-700 transition hover:bg-gray-50"
-        >
-          Try Again
-        </button>
-      )}
+          {result && allowRetake && (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="w-full rounded-xl border border-gray-300 px-6 py-4 font-semibold text-gray-700 transition hover:bg-gray-50"
+          >
+            Try Again
+          </button>
+        )}
     </div>
   );
 }
