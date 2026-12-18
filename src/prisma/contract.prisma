@@ -398,9 +398,10 @@ model PlatformSettings {
   id Uuid @id @onCreate(uuid(7))
 
   // Default question quantities
-  topicPracticeQuestionCount   Int @default(10)
+  topicPracticeQuestionCount   Int @default(20)
   mixedPracticeQuestionCount  Int @default(20)
   timedPracticeQuestionCount  Int @default(30)
+  timedPracticeDurationMinutes Int @default(30)
   fullExamQuestionCount       Int @default(40)
 
   // Learner question-count controls

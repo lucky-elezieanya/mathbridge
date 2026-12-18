@@ -9,6 +9,7 @@ const SETTINGS_FIELDS = [
   "topicPracticeQuestionCount",
   "mixedPracticeQuestionCount",
   "timedPracticeQuestionCount",
+  "timedPracticeDurationMinutes",
   "fullExamQuestionCount",
   "minLearnerQuestionCount",
   "maxLearnerQuestionCount",
@@ -71,6 +72,17 @@ function validateSettings(body: unknown): string | null {
     Number(values.maxLearnerQuestionCount)
   ) {
     return "Minimum learner question count cannot exceed the maximum.";
+  }
+
+    const duration = values.timedPracticeDurationMinutes;
+
+  if (
+    typeof duration !== "number" ||
+    !Number.isInteger(duration) ||
+    duration < 1 ||
+    duration > 300
+  ) {
+    return "Timed practice duration must be a whole number between 1 and 300 minutes.";
   }
 
   const booleanFields = [
@@ -205,6 +217,7 @@ export async function PUT(request: Request) {
         topicPracticeQuestionCount: values.topicPracticeQuestionCount as number,
         mixedPracticeQuestionCount: values.mixedPracticeQuestionCount as number,
         timedPracticeQuestionCount: values.timedPracticeQuestionCount as number,
+        timedPracticeDurationMinutes: values.timedPracticeDurationMinutes as number,
         fullExamQuestionCount: values.fullExamQuestionCount as number,
         minLearnerQuestionCount: values.minLearnerQuestionCount as number,
         maxLearnerQuestionCount: values.maxLearnerQuestionCount as number,

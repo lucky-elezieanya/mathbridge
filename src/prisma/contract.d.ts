@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5d37def5f673115f5758ba06f2c857d34125e480a1dd43ade8485bf1ebc246cd'>;
+  StorageHashBase<'946e9a012e4caa4a8750395b49068176bd59f3a23ee8ff6fa068b919275f4d2c'>;
 export type ExecutionHash =
   ExecutionHashBase<'72c8f4bfb72674eeac493a420cbbac20fe10514c363c9942b96de417a9ef71c3'>;
 export type ProfileHash =
@@ -617,6 +617,7 @@ export namespace Models {
     showSolutionsAfterPractice: FieldOutputTypes['public']['PlatformSettings']['showSolutionsAfterPractice'];
     shuffleAnswerOptions: FieldOutputTypes['public']['PlatformSettings']['shuffleAnswerOptions'];
     shuffleQuestions: FieldOutputTypes['public']['PlatformSettings']['shuffleQuestions'];
+    timedPracticeDurationMinutes: FieldOutputTypes['public']['PlatformSettings']['timedPracticeDurationMinutes'];
     timedPracticeQuestionCount: FieldOutputTypes['public']['PlatformSettings']['timedPracticeQuestionCount'];
     topicPracticeQuestionCount: FieldOutputTypes['public']['PlatformSettings']['topicPracticeQuestionCount'];
     updatedAt: FieldOutputTypes['public']['PlatformSettings']['updatedAt'];
@@ -2479,6 +2480,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly timedPracticeDurationMinutes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 30>;
+                  };
+                  readonly many: false;
+                };
                 readonly timedPracticeQuestionCount: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2495,7 +2506,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 10>;
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 20>;
                   };
                   readonly many: false;
                 };
@@ -5079,6 +5090,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly timedPracticeDurationMinutes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly timedPracticeQuestionCount: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -5137,6 +5152,9 @@ type ContractBase = Omit<
                 };
                 readonly shuffleAnswerOptions: { readonly column: 'shuffleAnswerOptions' };
                 readonly shuffleQuestions: { readonly column: 'shuffleQuestions' };
+                readonly timedPracticeDurationMinutes: {
+                  readonly column: 'timedPracticeDurationMinutes';
+                };
                 readonly timedPracticeQuestionCount: {
                   readonly column: 'timedPracticeQuestionCount';
                 };

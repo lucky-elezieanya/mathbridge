@@ -38,7 +38,7 @@ export default function LearnerLoginPage() {
         return;
       }
 
-      router.replace("/learner/practice");
+      router.replace("/learner");
       router.refresh();
     } catch {
       setError("Unable to connect. Please try again.");

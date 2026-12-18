@@ -19,6 +19,7 @@ type Settings = {
   topicPracticeQuestionCount: number;
   mixedPracticeQuestionCount: number;
   timedPracticeQuestionCount: number;
+  timedPracticeDurationMinutes: number;
   fullExamQuestionCount: number;
   minLearnerQuestionCount: number;
   maxLearnerQuestionCount: number;
@@ -42,6 +43,7 @@ const DEFAULT_SETTINGS: Settings = {
   topicPracticeQuestionCount: 10,
   mixedPracticeQuestionCount: 20,
   timedPracticeQuestionCount: 30,
+  timedPracticeDurationMinutes: 30,
   fullExamQuestionCount: 40,
   minLearnerQuestionCount: 5,
   maxLearnerQuestionCount: 100,
@@ -233,6 +235,13 @@ export default function SettingsClient() {
     ) {
       return "The public practice introductory message must contain between 1 and 500 characters.";
     }
+    if (
+        !Number.isInteger(settings.timedPracticeDurationMinutes) ||
+        settings.timedPracticeDurationMinutes < 1 ||
+        settings.timedPracticeDurationMinutes > 300
+      ) {
+        return "Timed practice duration must be between 1 and 300 minutes.";
+      }
 
     return null;
   }
@@ -370,10 +379,21 @@ export default function SettingsClient() {
 
           <NumberField
             label="Timed Practice"
-            description="Default questions for timed practice."
+            description="Default number of questions for timed practice."
             value={settings.timedPracticeQuestionCount}
             onChange={(value) =>
               updateSetting("timedPracticeQuestionCount", value)
+            }
+          />
+
+          <NumberField
+            label="Timed Practice Duration (Minutes)"
+            description="Time allowed to complete a timed practice session."
+            value={settings.timedPracticeDurationMinutes}
+            min={1}
+            max={300}
+            onChange={(value) =>
+              updateSetting("timedPracticeDurationMinutes", value)
             }
           />
 

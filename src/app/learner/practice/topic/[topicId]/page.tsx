@@ -1,7 +1,6 @@
-
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { io } from "next/cache";
 import { ArrowLeft, BookOpen } from "lucide-react";
 
 import { getCurrentLearner } from "@/lib/auth";
@@ -27,11 +26,27 @@ interface PageProps {
   }>;
 }
 
-export default async function LearnerTopicQuizPage({
-  params,
-}: PageProps) {
-  await io();
+export default function LearnerTopicQuizPage({ params }: PageProps) {
+  return (
+    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl space-y-6">
+        <Link
+          href="/learner/practice/topic"
+          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
+        >
+          <ArrowLeft size={16} />
+          Back to topics
+        </Link>
 
+        <Suspense fallback={<TopicQuizSkeleton />}>
+          <TopicQuizContent params={params} />
+        </Suspense>
+      </div>
+    </main>
+  );
+}
+
+async function TopicQuizContent({ params }: PageProps) {
   const learner = await getCurrentLearner();
 
   if (!learner) {
@@ -127,31 +142,29 @@ export default async function LearnerTopicQuizPage({
 
   if (selectedQuestionIds.length === 0) {
     return (
-      <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6">
-        <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <BookOpen
-            size={34}
-            className="mx-auto text-slate-300"
-          />
+      <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <BookOpen
+          size={34}
+          className="mx-auto text-slate-300"
+        />
 
-          <h1 className="mt-4 text-xl font-bold text-slate-900">
-            No questions available
-          </h1>
+        <h1 className="mt-4 text-xl font-bold text-slate-900">
+          No questions available
+        </h1>
 
-          <p className="mt-2 text-sm text-slate-500">
-            There are currently no published questions for{" "}
-            {curriculumTopic.topic.name} in your class.
-          </p>
+        <p className="mt-2 text-sm text-slate-500">
+          There are currently no published questions for{" "}
+          {curriculumTopic.topic.name} in your class.
+        </p>
 
-          <Link
-            href="/learner/practice/topic"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            <ArrowLeft size={16} />
-            Choose another topic
-          </Link>
-        </div>
-      </main>
+        <Link
+          href="/learner/practice/topic"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          <ArrowLeft size={16} />
+          Choose another topic
+        </Link>
+      </div>
     );
   }
 
@@ -203,47 +216,44 @@ export default async function LearnerTopicQuizPage({
   });
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <Link
-          href="/learner/practice/topic"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
-        >
-          <ArrowLeft size={16} />
-          Back to topics
-        </Link>
-
-        <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-              <BookOpen size={22} />
-            </div>
-
-            <div>
-              <p className="text-xs font-medium text-slate-500">
-                Topic Practice
-              </p>
-
-              <h1 className="text-xl font-bold text-slate-900">
-                {curriculumTopic.topic.name}
-              </h1>
-            </div>
+    <>
+      <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+            <BookOpen size={22} />
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
-           <span>Class: {learnerClass?.name ?? "Assigned class"}</span>
-            <span>
-              {questions.length} questions
-            </span>
-          </div>
-        </header>
+          <div>
+            <p className="text-xs font-medium text-slate-500">
+              Topic Practice
+            </p>
 
-        <QuizClient
-          questions={questions}
-          allowRetake={settings?.allowPracticeRetakes ?? true}
-          showSolutions={settings?.showSolutionsAfterPractice ?? true}
-        />
-      </div>
-    </main>
+            <h1 className="text-xl font-bold text-slate-900">
+              {curriculumTopic.topic.name}
+            </h1>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
+          <span>Class: {learnerClass?.name ?? "Assigned class"}</span>
+          <span>{questions.length} questions</span>
+        </div>
+      </header>
+
+      <QuizClient
+        questions={questions}
+        allowRetake={settings?.allowPracticeRetakes ?? true}
+        showSolutions={settings?.showSolutionsAfterPractice ?? true}
+      />
+    </>
+  );
+}
+
+function TopicQuizSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true">
+      <div className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white" />
+      <div className="h-80 animate-pulse rounded-xl border border-slate-200 bg-white" />
+    </div>
   );
 }

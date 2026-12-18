@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type QuizOption = {
   id: string;
@@ -46,25 +46,34 @@ export default function QuizClient({
   allowRetake = true,
   showSolutions = true,
   classLevelId,
+  durationSeconds,
 }: {
   questions: QuizQuestion[];
   allowRetake?: boolean;
   showSolutions?: boolean;
   classLevelId?: string;
+  durationSeconds?: number;
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [remainingSeconds, setRemainingSeconds] = useState(
+    durationSeconds ?? 0
+  );
 
-  async function handleSubmit() {
-    if (submitting || result) return;
+  const submittingRef = useRef(false);
+  const resultRef = useRef(false);
 
-    if (Object.keys(answers).length === 0) {
+  const handleSubmit = useCallback(async (automatic = false) => {
+    if (submittingRef.current || resultRef.current) return;
+
+    if (!automatic && Object.keys(answers).length === 0) {
       setError("Please select at least one answer.");
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     setError("");
 
@@ -74,11 +83,11 @@ export default function QuizClient({
         headers: {
           "Content-Type": "application/json",
         },
-         body: JSON.stringify({
-        questionIds: questions.map((question) => question.id),
-        answers,
-        classLevelId,
-      }),
+        body: JSON.stringify({
+          questionIds: questions.map((question) => question.id),
+          answers,
+          classLevelId,
+        }),
       });
 
       const data = await response.json();
@@ -87,8 +96,10 @@ export default function QuizClient({
         throw new Error(data.error || "Unable to submit quiz.");
       }
 
+      resultRef.current = true;
       setResult(data as SubmissionResult);
     } catch (err) {
+      submittingRef.current = false;
       setError(
         err instanceof Error
           ? err.message
@@ -97,10 +108,70 @@ export default function QuizClient({
     } finally {
       setSubmitting(false);
     }
-  }
+  }, [answers, classLevelId, questions]);
+
+  useEffect(() => {
+    if (durationSeconds === undefined || result) return;
+
+    if (remainingSeconds <= 0) {
+      void handleSubmit(true);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setRemainingSeconds((previous) => Math.max(0, previous - 1));
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [durationSeconds, remainingSeconds, result, handleSubmit]);
+
+  const formattedTime = `${Math.floor(remainingSeconds / 60)
+    .toString()
+    .padStart(2, "0")}:${(remainingSeconds % 60)
+    .toString()
+    .padStart(2, "0")}`;
 
   return (
     <div className="mt-10 space-y-8">
+      {durationSeconds !== undefined && !result && (
+        <section className="sticky top-3 z-20 rounded-xl border border-blue-200 bg-white p-4 shadow-md">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold text-gray-600">
+                TIME REMAINING
+              </p>
+              <p
+                className={`mt-1 text-2xl font-bold tabular-nums ${
+                  remainingSeconds <= 60
+                    ? "text-red-600"
+                    : "text-blue-700"
+                }`}
+              >
+                {formattedTime}
+              </p>
+            </div>
+
+            <p className="text-sm text-gray-500">
+              {Object.keys(answers).length} of {questions.length} answered
+            </p>
+          </div>
+
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-100">
+            <div
+              className={`h-full rounded-full transition-all ${
+                remainingSeconds <= 60 ? "bg-red-500" : "bg-blue-600"
+              }`}
+              style={{
+                width: `${Math.min(
+                  100,
+                  (remainingSeconds / durationSeconds) * 100
+                )}%`,
+              }}
+            />
+          </div>
+        </section>
+      )}
+
       {result && (
         <section className="rounded-2xl border border-blue-200 bg-blue-50 p-6">
           <p className="text-sm font-semibold text-blue-700">
@@ -158,7 +229,7 @@ export default function QuizClient({
                     optionStyle = "border-blue-600 bg-blue-50";
                   }
 
-                 if (result && correct && showSolutions) {
+                  if (result && correct && showSolutions) {
                     optionStyle = "border-green-600 bg-green-50";
                   } else if (result && selected && !correct) {
                     optionStyle = "border-red-500 bg-red-50";
@@ -214,8 +285,7 @@ export default function QuizClient({
                 </p>
 
                 <p className="mt-2 text-sm text-gray-700">
-                  Correct answer:{" "}
-                  {questionResult.correctOptionLabel}
+                  Correct answer: {questionResult.correctOptionLabel}
                 </p>
 
                 {questionResult.explanation && (
@@ -237,7 +307,7 @@ export default function QuizClient({
       {!result && (
         <button
           type="button"
-          onClick={handleSubmit}
+          onClick={() => void handleSubmit()}
           disabled={submitting}
           className="w-full rounded-xl bg-blue-700 px-6 py-4 font-semibold text-white transition hover:bg-blue-800 disabled:opacity-60"
         >
@@ -245,15 +315,15 @@ export default function QuizClient({
         </button>
       )}
 
-          {result && allowRetake && (
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="w-full rounded-xl border border-gray-300 px-6 py-4 font-semibold text-gray-700 transition hover:bg-gray-50"
-          >
-            Try Again
-          </button>
-        )}
+      {result && allowRetake && (
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="w-full rounded-xl border border-gray-300 px-6 py-4 font-semibold text-gray-700 transition hover:bg-gray-50"
+        >
+          Try Again
+        </button>
+      )}
     </div>
   );
 }
