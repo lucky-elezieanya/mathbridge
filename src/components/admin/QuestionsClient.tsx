@@ -275,13 +275,7 @@ useEffect(() => {
       selectedIds.includes(question.id),
     ) ?? false);
 // const selectedPublishedIds =
-//   data?.questions
-//     .filter(
-//       (question) =>
-//         question.status === "published" &&
-//         selectedIds.includes(question.id),
-//     )
-//     .map((question) => question.id) ?? [];
+
 const selectedPublishedIds = selectedIds.filter(
   (id) => selectedStatuses[id] === "published",
 );
@@ -385,24 +379,34 @@ const selectedPublishedIds = selectedIds.filter(
         <section className="rounded-xl border border-slate-200 bg-white">
           {/* Search and filters */}
           <div className="border-b border-slate-200 p-5">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                <h2 className="font-semibold text-slate-900">
-                  All questions
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Search and filter your question bank.
-                </p>
-              </div>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="font-semibold text-slate-900">
+              All questions
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Search and filter your question bank.
+            </p>
+          </div>
 
-              <Link
-                href="/admin/questions/new"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-              >
-                <Plus size={17} />
-                Add question
-              </Link>
-            </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/questions/import"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+          >
+            <FileEdit size={17} />
+            Import JSON
+          </Link>
+
+          <Link
+            href="/admin/questions/new"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+          >
+            <Plus size={17} />
+            Add question
+          </Link>
+        </div>
+      </div>
 
             <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <div className="relative">

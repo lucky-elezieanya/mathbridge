@@ -28,18 +28,17 @@ async function LearnerAssessmentsContent() {
     redirect("/learner/login");
   }
 
-  const assessments = learner.currentClassLevelId
-    ? await db.orm.public.Assessment
-        .where({
-          classLevelId: learner.currentClassLevelId,
-          status: "published",
-          isPublic: true,
-        })
-        .include("subject")
-        .include("examBody")
-        .orderBy((assessment) => assessment.createdAt.desc())
-        .all()
-    : [];
+const assessments = learner.currentClassLevelId
+  ? await db.orm.public.Assessment
+      .where({
+        classLevelId: learner.currentClassLevelId,
+        status: "published",
+      })
+      .include("subject")
+      .include("examBody")
+      .orderBy((assessment) => assessment.createdAt.desc())
+      .all()
+  : [];
 
   return (
     <main className="min-h-screen bg-slate-50">

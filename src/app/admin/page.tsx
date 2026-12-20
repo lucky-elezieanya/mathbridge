@@ -1,18 +1,21 @@
-
 import { Suspense } from "react";
-import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
-  LayoutDashboard,
   BookOpen,
   ClipboardList,
   Users,
+  UsersRound,
   Settings,
   ArrowRight,
+  GraduationCap,
+  Tags,
+  Layers,
+  BadgeDollarSign,
+  School,
 } from "lucide-react";
 import { getCurrentAdmin } from "@/lib/auth";
-import LogoutButton from "@/components/admin/LogoutButton";
+import { connection } from "next/server";
 
 const sections = [
   {
@@ -20,6 +23,48 @@ const sections = [
     description: "Create, review, edit, publish and archive questions.",
     href: "/admin/questions",
     icon: BookOpen,
+  },
+  {
+    title: "Subjects",
+    description:
+      "Create and manage the academic subjects offered by the academy.",
+    href: "/admin/subjects",
+    icon: GraduationCap,
+  },
+  {
+    title: "Programme Management",
+    description:
+      "Create and manage learning programmes, pricing and payment checkout links.",
+    href: "/admin/programmes",
+    icon: BadgeDollarSign,
+  },
+  {
+    title: "Topics Management",
+    description:
+      "Create, edit and organize topics and their subtopics by subject.",
+    href: "/admin/topics",
+    icon: Tags,
+  },
+  {
+    title: "Curriculum Management",
+    description:
+      "Organize topics into class-level and examination-specific curricula.",
+    href: "/admin/curriculum",
+    icon: Layers,
+  },
+  {
+    title: "Class Level Management",
+    description:
+      "Create, edit, organize and manage academic class levels such as Basic 5, JSS3 and SS3.",
+    href: "/admin/class-levels",
+    icon: School,
+  },
+  {
+    title: "Teaching Class Management",
+    description:
+      "Create and manage teaching batches, assign programmes and academic levels, and organize learner groups.",
+    href: "/admin/teaching-classes",
+    icon: UsersRound,
   },
   {
     title: "Assessments",
@@ -41,27 +86,35 @@ const sections = [
   },
 ];
 
+function AdminDashboardSkeleton() {
+  return (
+    <main className="min-h-screen bg-slate-50 px-5 py-10">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-8 h-8 w-64 animate-pulse rounded bg-slate-200" />
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 10 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-52 animate-pulse rounded-xl border border-slate-200 bg-white"
+            />
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export default function AdminDashboardPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen bg-slate-50 px-5 py-20">
-          <div className="mx-auto max-w-7xl">
-            <p className="text-sm text-slate-500">
-              Loading administration dashboard...
-            </p>
-          </div>
-        </main>
-      }
-    >
+    <Suspense fallback={<AdminDashboardSkeleton />}>
       <AdminDashboardContent />
     </Suspense>
   );
 }
 
 async function AdminDashboardContent() {
-  await io();
-
+  // await connection();
   const admin = await getCurrentAdmin();
 
   if (!admin) {
@@ -70,41 +123,8 @@ async function AdminDashboardContent() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <LayoutDashboard className="text-blue-600" size={22} />
-              <h1 className="text-xl font-bold text-slate-900">
-                MathBridge Admin
-              </h1>
-            </div>
-            <p className="mt-1 text-sm text-slate-500">
-              Administration dashboard
-            </p>
-          </div>
-
-          <div className="text-right">
-            <p className="text-sm font-semibold text-slate-800">
-              {admin.fullName}
-            </p>
-            <p className="text-xs text-slate-500">{admin.email}</p>
-            <LogoutButton />
-          </div>
-        </div>
-      </header>
-
       <div className="mx-auto max-w-7xl px-5 py-10">
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-slate-900">
-            Welcome back, {admin.fullName.split(" ")[0]}.
-          </h2>
-          <p className="mt-2 text-slate-600">
-            Manage your learning content and academy operations.
-          </p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {sections.map((section) => {
             const Icon = section.icon;
 

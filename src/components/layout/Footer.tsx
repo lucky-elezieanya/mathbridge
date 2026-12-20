@@ -1,11 +1,21 @@
 import Link from "next/link";
 import { GraduationCap } from "lucide-react";
 import { connection } from "next/server";
+import { Suspense } from "react";
 
-export async function Footer() {
+async function Copyright() {
   await connection();
   const currentYear = new Date().getFullYear();
 
+  return (
+    <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {currentYear} MathBridge Academy. All rights reserved.</p>
+      <p>Learn with Confidence. Excel with Excellence.</p>
+    </div>
+  );
+}
+
+export function Footer() {
   return (
     <footer className="bg-[#0a1932] text-white">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10">
@@ -49,12 +59,16 @@ export async function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {currentYear} MathBridge Academy. All rights reserved.
-          </p>
-          <p>Learn with Confidence. Excel with Excellence.</p>
-        </div>
+        <Suspense
+          fallback={
+            <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+              <p>© MathBridge Academy. All rights reserved.</p>
+              <p>Learn with Confidence. Excel with Excellence.</p>
+            </div>
+          }
+        >
+          <Copyright />
+        </Suspense>
       </div>
     </footer>
   );

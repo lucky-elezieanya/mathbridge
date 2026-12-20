@@ -6,6 +6,7 @@ import {
   BookOpen,
   ClipboardList,
   GraduationCap,
+  History,
   UserRound,
 } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -37,7 +38,6 @@ async function LearnerDashboardContent() {
   return (
     <main className="min-h-screen bg-slate-50">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Welcome section */}
         <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-800 p-6 text-white shadow-lg sm:p-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -61,7 +61,6 @@ async function LearnerDashboardContent() {
           </div>
         </section>
 
-        {/* Learner profile */}
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
@@ -116,7 +115,6 @@ async function LearnerDashboardContent() {
           )}
         </section>
 
-        {/* Learning activities */}
         <section className="mt-10">
           <div>
             <h2 className="text-xl font-bold text-slate-900">
@@ -127,7 +125,7 @@ async function LearnerDashboardContent() {
             </p>
           </div>
 
-          <div className="mt-5 grid gap-5 md:grid-cols-2">
+          <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             <Link
               href="/learner/practice"
               className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-md"
@@ -181,6 +179,33 @@ async function LearnerDashboardContent() {
                 <ArrowRight className="h-4 w-4" />
               </span>
             </Link>
+
+            <Link
+              href="/learner/attempts/history"
+              className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-md"
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                  <History className="h-6 w-6" />
+                </div>
+
+                <ArrowRight className="h-5 w-5 text-slate-400 transition group-hover:translate-x-1 group-hover:text-emerald-700" />
+              </div>
+
+              <h3 className="mt-5 text-lg font-bold text-slate-900">
+                Assessment History
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-slate-500">
+                Review previous attempts, check your scores, and monitor
+                your examination performance.
+              </p>
+
+              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                View history
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
           </div>
         </section>
       </div>
@@ -211,9 +236,13 @@ function LearnerDashboardSkeleton() {
 
         <div className="mt-10 h-7 w-56 rounded bg-slate-200" />
 
-        <div className="mt-5 grid gap-5 md:grid-cols-2">
-          <div className="h-56 rounded-2xl border border-slate-200 bg-white" />
-          <div className="h-56 rounded-2xl border border-slate-200 bg-white" />
+        <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((item) => (
+            <div
+              key={item}
+              className="h-56 rounded-2xl border border-slate-200 bg-white"
+            />
+          ))}
         </div>
       </div>
     </main>

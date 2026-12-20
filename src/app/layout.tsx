@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
-import { Suspense } from "react";
 import Navbar from "@/components/layout/Navbar";
 
 const geistSans = Geist({
@@ -34,13 +33,11 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
           {/* Navigation */}
         <Navbar/>
-        {children}
-        
-      <Suspense>
+        <div className="min-h-screen">
 
-            {/* Footer */}
+        {children}
+        </div>
             <Footer />
-      </Suspense>
       </body>
     </html>
   );

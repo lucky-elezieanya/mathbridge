@@ -8,17 +8,83 @@ import {
   GraduationCap,
   Target,
 } from "lucide-react";
-import type { Programme } from "@/lib/programmes";
 import ButtonLink from "@/components/ui/ButtonLink";
 import SectionHeading from "@/components/ui/SectionHeading";
 
+export type ProgrammePageData = {
+  name: string;
+  shortName: string;
+  category: string;
+  description: string | null;
+  introduction: string | null;
+  objectives: readonly string[];
+  learningFeatures: readonly string[];
+  assessmentFeatures: readonly string[];
+  classLevel: string;
+  examination: string[];
+};
+
 type ProgrammePageProps = {
-  programme: Programme;
+  programme: ProgrammePageData;
 };
 
 export default function ProgrammePage({
   programme,
 }: ProgrammePageProps) {
+  const objectives = programme.objectives.filter(
+    (item) => item.trim().length > 0
+  );
+
+  const learningFeatures = programme.learningFeatures.filter(
+    (item) => item.trim().length > 0
+  );
+
+  const assessmentFeatures = programme.assessmentFeatures.filter(
+    (item) => item.trim().length > 0
+  );
+
+  const defaultObjectives = [
+    "Develop a clear understanding of important mathematical concepts and principles.",
+    "Apply appropriate mathematical methods to solve problems accurately.",
+    "Improve logical reasoning, analytical thinking and problem-solving skills.",
+    "Build confidence when answering examination questions independently.",
+  ];
+
+  const defaultLearningFeatures = [
+    "Live online lessons with clear explanations of concepts and worked examples.",
+    "Step-by-step demonstrations that help learners understand how to approach mathematical problems.",
+    "Guided practice during lessons, with opportunities to ask questions and clarify difficult topics.",
+    "Structured learning materials and exercises to reinforce understanding between lessons.",
+  ];
+
+  const defaultAssessmentFeatures = [
+    "Regular exercises and topic-based assessments to check understanding.",
+    "Timed examination-style practice to improve accuracy and time management.",
+    "Review of incorrect answers to identify learning gaps and areas requiring improvement.",
+    "Constructive feedback and guidance on how learners can improve their performance.",
+  ];
+
+  const displayedObjectives =
+    objectives.length > 0 ? objectives : defaultObjectives;
+
+  const displayedLearningFeatures =
+    learningFeatures.length > 0
+      ? learningFeatures
+      : defaultLearningFeatures;
+
+  const displayedAssessmentFeatures =
+    assessmentFeatures.length > 0
+      ? assessmentFeatures
+      : defaultAssessmentFeatures;
+
+  const description =
+    programme.description?.trim() ||
+    `Build mathematical understanding, strengthen problem-solving skills and prepare confidently for your ${programme.name} learning goals with MathBridge Academy.`;
+
+  const introduction =
+    programme.introduction?.trim() ||
+    `The ${programme.name} programme provides structured mathematics instruction, guided practice and regular assessment to help learners develop the knowledge and confidence needed for academic success.`;
+
   return (
     <main>
       {/* Breadcrumb */}
@@ -54,13 +120,14 @@ export default function ProgrammePage({
             </p>
 
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
-              {programme.description}
+              {description}
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/#contact">
                 Enquire About This Programme
               </ButtonLink>
+
               <ButtonLink
                 href="/practice"
                 variant="secondary"
@@ -85,7 +152,7 @@ export default function ProgrammePage({
             </h2>
 
             <p className="mt-4 text-sm leading-7 text-slate-300">
-              {programme.introduction}
+              {introduction}
             </p>
 
             <div className="mt-7 border-t border-white/15 pt-6">
@@ -94,14 +161,20 @@ export default function ProgrammePage({
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">
-                {programme.examination.map((exam) => (
-                  <span
-                    key={exam}
-                    className="rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-white"
-                  >
-                    {exam}
+                {programme.examination.length > 0 ? (
+                  programme.examination.map((exam) => (
+                    <span
+                      key={exam}
+                      className="rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-white"
+                    >
+                      {exam}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-sm text-slate-300">
+                    Mathematics examination preparation
                   </span>
-                ))}
+                )}
               </div>
             </div>
           </div>
@@ -118,9 +191,9 @@ export default function ProgrammePage({
           />
 
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {programme.objectives.map((objective, index) => (
+            {displayedObjectives.map((objective, index) => (
               <div
-                key={objective}
+                key={`${index}-${objective}`}
                 className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-[#d9bd85] hover:shadow-lg"
               >
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f8f1e4] text-navy">
@@ -128,7 +201,7 @@ export default function ProgrammePage({
                 </div>
 
                 <p className="mt-5 text-xs font-extrabold tracking-widest text-[#bd8a31]">
-                  OBJECTIVE 0{index + 1}
+                  OBJECTIVE {String(index + 1).padStart(2, "0")}
                 </p>
 
                 <p className="mt-3 text-sm leading-7 text-slate-600">
@@ -146,23 +219,30 @@ export default function ProgrammePage({
           <SectionHeading
             eyebrow="The Learning Experience"
             title="How we support learning"
-            description="Every programme combines clear instruction, guided practice and structured feedback."
+            description="Every MathBridge programme combines structured instruction, guided practice and continuous assessment to support measurable learning progress."
           />
 
           <div className="mt-12 grid gap-8 lg:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-9">
               <div className="flex items-center gap-3">
                 <BookOpen className="text-[#bd8a31]" size={25} />
+
                 <h3 className="text-xl font-extrabold text-navy">
                   Teaching and practice
                 </h3>
               </div>
 
               <ul className="mt-7 space-y-5">
-                {programme.learningFeatures.map((feature) => (
-                  <li key={feature} className="flex gap-3 text-sm leading-7 text-slate-600">
-                    <CheckCircle2 className="mt-1 shrink-0 text-gold" size={18} />
-                    {feature}
+                {displayedLearningFeatures.map((feature, index) => (
+                  <li
+                    key={`${index}-${feature}`}
+                    className="flex gap-3 text-sm leading-7 text-slate-600"
+                  >
+                    <CheckCircle2
+                      className="mt-1 shrink-0 text-gold"
+                      size={18}
+                    />
+                    <span>{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -171,16 +251,23 @@ export default function ProgrammePage({
             <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-9">
               <div className="flex items-center gap-3">
                 <ClipboardCheck className="text-[#bd8a31]" size={25} />
+
                 <h3 className="text-xl font-extrabold text-navy">
                   Assessment and feedback
                 </h3>
               </div>
 
               <ul className="mt-7 space-y-5">
-                {programme.assessmentFeatures.map((feature) => (
-                  <li key={feature} className="flex gap-3 text-sm leading-7 text-slate-600">
-                    <CheckCircle2 className="mt-1 shrink-0 text-gold" size={18} />
-                    {feature}
+                {displayedAssessmentFeatures.map((feature, index) => (
+                  <li
+                    key={`${index}-${feature}`}
+                    className="flex gap-3 text-sm leading-7 text-slate-600"
+                  >
+                    <CheckCircle2
+                      className="mt-1 shrink-0 text-gold"
+                      size={18}
+                    />
+                    <span>{feature}</span>
                   </li>
                 ))}
               </ul>

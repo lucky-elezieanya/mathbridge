@@ -1,0 +1,579 @@
+[
+  {
+    "id": "column.public.Programme.assessmentFeatures",
+    "label": "Add column \"assessmentFeatures\" to \"Programme\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "assessmentFeatures",
+        "table": "Programme"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"assessmentFeatures\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "assessmentFeatures"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"assessmentFeatures\" on \"Programme\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"assessmentFeatures\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ADD COLUMN \"assessmentFeatures\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"assessmentFeatures\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "assessmentFeatures"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"assessmentFeatures\" on \"Programme\""
+        }
+      },
+      {
+        "description": "verify column \"assessmentFeatures\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "assessmentFeatures",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"assessmentFeatures\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "assessmentFeatures",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Programme.introduction",
+    "label": "Add column \"introduction\" to \"Programme\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "introduction",
+        "table": "Programme"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"introduction\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "introduction"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"introduction\" on \"Programme\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"introduction\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ADD COLUMN \"introduction\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"introduction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "introduction"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"introduction\" on \"Programme\""
+        }
+      },
+      {
+        "description": "verify column \"introduction\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "introduction",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Programme.learningFeatures",
+    "label": "Add column \"learningFeatures\" to \"Programme\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "learningFeatures",
+        "table": "Programme"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"learningFeatures\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "learningFeatures"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"learningFeatures\" on \"Programme\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"learningFeatures\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ADD COLUMN \"learningFeatures\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"learningFeatures\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "learningFeatures"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"learningFeatures\" on \"Programme\""
+        }
+      },
+      {
+        "description": "verify column \"learningFeatures\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "learningFeatures",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"learningFeatures\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "learningFeatures",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Programme.objectives",
+    "label": "Add column \"objectives\" to \"Programme\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "objectives",
+        "table": "Programme"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"objectives\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "objectives"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"objectives\" on \"Programme\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"objectives\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ADD COLUMN \"objectives\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"objectives\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "objectives"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"objectives\" on \"Programme\""
+        }
+      },
+      {
+        "description": "verify column \"objectives\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "objectives",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"objectives\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "objectives",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Programme.category",
+    "label": "Add column category to Programme",
+    "summary": "Adds column category to table Programme",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Programme"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"category\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "category"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"category\" on \"Programme\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"category\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ADD COLUMN \"category\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"category\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ALTER COLUMN \"category\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"category\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "category"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"category\" on \"Programme\""
+        }
+      },
+      {
+        "description": "verify column \"category\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "category",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"category\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "category"
+        ]
+      },
+      {
+        "description": "verify column \"category\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "category",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Programme.shortName",
+    "label": "Add column shortName to Programme",
+    "summary": "Adds column shortName to table Programme",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Programme"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"shortName\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "shortName"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"shortName\" on \"Programme\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"shortName\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ADD COLUMN \"shortName\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"shortName\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ALTER COLUMN \"shortName\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"shortName\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "shortName"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"shortName\" on \"Programme\""
+        }
+      },
+      {
+        "description": "verify column \"shortName\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "shortName",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"shortName\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "shortName"
+        ]
+      },
+      {
+        "description": "verify column \"shortName\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Programme",
+          "shortName",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Programme.Programme_assessmentFeatures_elem_not_null_fe0b311e",
+    "label": "Add check constraint \"Programme_assessmentFeatures_elem_not_null_fe0b311e\" on \"Programme\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Programme_assessmentFeatures_elem_not_null_fe0b311e",
+        "table": "Programme"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Programme_assessmentFeatures_elem_not_null_fe0b311e\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Programme_assessmentFeatures_elem_not_null_fe0b311e",
+          "public",
+          "\"public\".\"Programme\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Programme_assessmentFeatures_elem_not_null_fe0b311e\" on \"Programme\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Programme_assessmentFeatures_elem_not_null_fe0b311e\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ADD CONSTRAINT \"Programme_assessmentFeatures_elem_not_null_fe0b311e\" CHECK (array_position(\"assessmentFeatures\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Programme_assessmentFeatures_elem_not_null_fe0b311e\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Programme_assessmentFeatures_elem_not_null_fe0b311e",
+          "public",
+          "\"public\".\"Programme\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Programme.Programme_learningFeatures_elem_not_null_6c4a3330",
+    "label": "Add check constraint \"Programme_learningFeatures_elem_not_null_6c4a3330\" on \"Programme\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Programme_learningFeatures_elem_not_null_6c4a3330",
+        "table": "Programme"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Programme_learningFeatures_elem_not_null_6c4a3330\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Programme_learningFeatures_elem_not_null_6c4a3330",
+          "public",
+          "\"public\".\"Programme\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Programme_learningFeatures_elem_not_null_6c4a3330\" on \"Programme\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Programme_learningFeatures_elem_not_null_6c4a3330\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ADD CONSTRAINT \"Programme_learningFeatures_elem_not_null_6c4a3330\" CHECK (array_position(\"learningFeatures\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Programme_learningFeatures_elem_not_null_6c4a3330\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Programme_learningFeatures_elem_not_null_6c4a3330",
+          "public",
+          "\"public\".\"Programme\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Programme.Programme_objectives_elem_not_null_18a755f7",
+    "label": "Add check constraint \"Programme_objectives_elem_not_null_18a755f7\" on \"Programme\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Programme_objectives_elem_not_null_18a755f7",
+        "table": "Programme"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Programme_objectives_elem_not_null_18a755f7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Programme_objectives_elem_not_null_18a755f7",
+          "public",
+          "\"public\".\"Programme\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Programme_objectives_elem_not_null_18a755f7\" on \"Programme\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Programme_objectives_elem_not_null_18a755f7\"",
+        "sql": "ALTER TABLE \"public\".\"Programme\" ADD CONSTRAINT \"Programme_objectives_elem_not_null_18a755f7\" CHECK (array_position(\"objectives\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Programme_objectives_elem_not_null_18a755f7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Programme_objectives_elem_not_null_18a755f7",
+          "public",
+          "\"public\".\"Programme\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

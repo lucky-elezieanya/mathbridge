@@ -51,7 +51,7 @@ async function AssessmentDetailsContent({ params }: PageProps) {
       id,
       classLevelId: learner.currentClassLevelId,
       status: "published",
-      isPublic: true,
+   
     })
     .include("subject")
     .include("examBody")

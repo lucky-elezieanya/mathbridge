@@ -44,6 +44,14 @@
       "model": "ClassLevel",
       "namespace": "public"
     },
+    "ClassMembership": {
+      "model": "ClassMembership",
+      "namespace": "public"
+    },
+    "ClassMembershipEvent": {
+      "model": "ClassMembershipEvent",
+      "namespace": "public"
+    },
     "CurriculumTopic": {
       "model": "CurriculumTopic",
       "namespace": "public"
@@ -102,6 +110,10 @@
     },
     "Subject": {
       "model": "Subject",
+      "namespace": "public"
+    },
+    "TeachingClass": {
+      "model": "TeachingClass",
       "namespace": "public"
     },
     "Topic": {
@@ -1726,6 +1738,21 @@
                   "model": "ProgrammeClassLevel",
                   "namespace": "public"
                 }
+              },
+              "teachingClasses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "classLevelId"
+                  ]
+                },
+                "to": {
+                  "model": "TeachingClass",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -1751,6 +1778,206 @@
               },
               "namespaceId": "public",
               "table": "ClassLevel"
+            }
+          },
+          "ClassMembership": {
+            "fields": {
+              "classId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "joinedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "leftAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "events": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "classId",
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "classId",
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "ClassMembershipEvent",
+                  "namespace": "public"
+                }
+              },
+              "learner": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "teachingClass": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "classId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "TeachingClass",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "classId": {
+                  "column": "classId"
+                },
+                "joinedAt": {
+                  "column": "joinedAt"
+                },
+                "leftAt": {
+                  "column": "leftAt"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ClassMembership"
+            }
+          },
+          "ClassMembershipEvent": {
+            "fields": {
+              "classId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "eventType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "occurredAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "membership": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "classId",
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "classId",
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "ClassMembership",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "classId": {
+                  "column": "classId"
+                },
+                "eventType": {
+                  "column": "eventType"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "occurredAt": {
+                  "column": "occurredAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ClassMembershipEvent"
             }
           },
           "CurriculumTopic": {
@@ -2740,6 +2967,23 @@
           },
           "Programme": {
             "fields": {
+              "assessmentFeatures": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "category": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "checkoutUrl": {
                 "nullable": true,
                 "type": {
@@ -2771,6 +3015,13 @@
                   "kind": "scalar"
                 }
               },
+              "introduction": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "isActive": {
                 "nullable": false,
                 "type": {
@@ -2778,7 +3029,45 @@
                   "kind": "scalar"
                 }
               },
+              "learningFeatures": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "objectives": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "price": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "shortName": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -2871,10 +3160,31 @@
                   "model": "Subject",
                   "namespace": "public"
                 }
+              },
+              "teachingClasses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "programmeId"
+                  ]
+                },
+                "to": {
+                  "model": "TeachingClass",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
+                "assessmentFeatures": {
+                  "column": "assessmentFeatures"
+                },
+                "category": {
+                  "column": "category"
+                },
                 "checkoutUrl": {
                   "column": "checkoutUrl"
                 },
@@ -2887,11 +3197,26 @@
                 "id": {
                   "column": "id"
                 },
+                "introduction": {
+                  "column": "introduction"
+                },
                 "isActive": {
                   "column": "isActive"
                 },
+                "learningFeatures": {
+                  "column": "learningFeatures"
+                },
                 "name": {
                   "column": "name"
+                },
+                "objectives": {
+                  "column": "objectives"
+                },
+                "price": {
+                  "column": "price"
+                },
+                "shortName": {
+                  "column": "shortName"
                 },
                 "slug": {
                   "column": "slug"
@@ -3877,6 +4202,151 @@
               "table": "Subject"
             }
           },
+          "TeachingClass": {
+            "fields": {
+              "classLevelId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "programmeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "classLevel": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "classLevelId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ClassLevel",
+                  "namespace": "public"
+                }
+              },
+              "memberships": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "classId"
+                  ]
+                },
+                "to": {
+                  "model": "ClassMembership",
+                  "namespace": "public"
+                }
+              },
+              "programme": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "programmeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Programme",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "classLevelId": {
+                  "column": "classLevelId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "programmeId": {
+                  "column": "programmeId"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "TeachingClass"
+            }
+          },
           "Topic": {
             "fields": {
               "createdAt": {
@@ -4171,6 +4641,21 @@
                 },
                 "to": {
                   "model": "Attempt",
+                  "namespace": "public"
+                }
+              },
+              "classMemberships": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "ClassMembership",
                   "namespace": "public"
                 }
               },
@@ -5609,6 +6094,212 @@
                 }
               ]
             },
+            "ClassMembership": {
+              "columns": {
+                "classId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "joinedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "leftAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ClassMembership_classId_idx_0089e5e7"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "classId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ClassMembership"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TeachingClass"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ClassMembership_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ClassMembership"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "classId"
+                  ],
+                  "name": "ClassMembership_classId_idx_0089e5e7",
+                  "prefix": "ClassMembership_classId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "ClassMembership_userId_idx_a489d58a",
+                  "prefix": "ClassMembership_userId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "status"
+                  ],
+                  "name": "ClassMembership_userId_status_idx_e4a128ba",
+                  "prefix": "ClassMembership_userId_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "classId",
+                  "userId"
+                ]
+              },
+              "uniques": []
+            },
+            "ClassMembershipEvent": {
+              "columns": {
+                "classId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "eventType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "occurredAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "userId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ClassMembershipEvent_classId_userId_idx_22f174fa"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "classId",
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ClassMembershipEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "classId",
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ClassMembership"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "classId",
+                    "userId"
+                  ],
+                  "name": "ClassMembershipEvent_classId_userId_idx_22f174fa",
+                  "prefix": "ClassMembershipEvent_classId_userId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "classId",
+                    "userId",
+                    "occurredAt"
+                  ],
+                  "name": "ClassMembershipEvent_classId_userId_occurredAt_idx_993c8cbf",
+                  "prefix": "ClassMembershipEvent_classId_userId_occurredAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "CurriculumTopic": {
               "columns": {
                 "classLevelId": {
@@ -6394,7 +7085,41 @@
               "uniques": []
             },
             "Programme": {
+              "checks": [
+                {
+                  "expression": "array_position(\"assessmentFeatures\", NULL) IS NULL",
+                  "name": "Programme_assessmentFeatures_elem_not_null_fe0b311e",
+                  "prefix": "Programme_assessmentFeatures_elem_not_null"
+                },
+                {
+                  "expression": "array_position(\"learningFeatures\", NULL) IS NULL",
+                  "name": "Programme_learningFeatures_elem_not_null_6c4a3330",
+                  "prefix": "Programme_learningFeatures_elem_not_null"
+                },
+                {
+                  "expression": "array_position(\"objectives\", NULL) IS NULL",
+                  "name": "Programme_objectives_elem_not_null_18a755f7",
+                  "prefix": "Programme_objectives_elem_not_null"
+                }
+              ],
               "columns": {
+                "assessmentFeatures": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "category": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "checkoutUrl": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -6418,6 +7143,11 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "introduction": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "isActive": {
                   "codecId": "pg/bool@1",
                   "dataType": "pg/bool",
@@ -6427,7 +7157,45 @@
                   },
                   "nullable": false
                 },
+                "learningFeatures": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
                 "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "objectives": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "price": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "shortName": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -7327,6 +8095,144 @@
                 }
               ]
             },
+            "TeachingClass": {
+              "columns": {
+                "classLevelId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "programmeId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "TeachingClass_classLevelId_idx_19b39c7a"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "classLevelId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TeachingClass"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ClassLevel"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "TeachingClass_programmeId_idx_40326e44"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "programmeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TeachingClass"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Programme"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "classLevelId"
+                  ],
+                  "name": "TeachingClass_classLevelId_idx_19b39c7a",
+                  "prefix": "TeachingClass_classLevelId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "classLevelId",
+                    "status"
+                  ],
+                  "name": "TeachingClass_classLevelId_status_idx_7bb17721",
+                  "prefix": "TeachingClass_classLevelId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "programmeId"
+                  ],
+                  "name": "TeachingClass_programmeId_idx_40326e44",
+                  "prefix": "TeachingClass_programmeId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "programmeId",
+                    "status"
+                  ],
+                  "name": "TeachingClass_programmeId_status_idx_8bf434b8",
+                  "prefix": "TeachingClass_programmeId_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Topic": {
               "columns": {
                 "createdAt": {
@@ -7616,10 +8522,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "946e9a012e4caa4a8750395b49068176bd59f3a23ee8ff6fa068b919275f4d2c"
+    "storageHash": "6997f7237f40846eb2a91f1570af4f757e35eea535fdc26fc154663dddcc9433"
   },
   "execution": {
-    "executionHash": "72c8f4bfb72674eeac493a420cbbac20fe10514c363c9942b96de417a9ef71c3",
+    "executionHash": "bd66607e5074e40383b59a87cf5dd6594d8e7f0bd40ed128fae26ae979d197a9",
     "mutations": {
       "defaults": [
         {
@@ -7852,6 +8758,17 @@
         },
         {
           "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ClassMembershipEvent",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
             "id": "timestampNow",
             "kind": "generator",
             "params": {
@@ -8398,6 +9315,52 @@
           },
           "ref": {
             "entry": "Subject",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "TeachingClass",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "TeachingClass",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "TeachingClass",
             "field": "updatedAt",
             "namespace": "public"
           }

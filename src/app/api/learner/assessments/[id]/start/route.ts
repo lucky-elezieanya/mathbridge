@@ -183,7 +183,7 @@ export async function POST(
         id: assessmentId,
         classLevelId: learner.currentClassLevelId,
         status: "published",
-        isPublic: true,
+        
       })
       .first();
 
@@ -497,18 +497,15 @@ export async function POST(
       );
     }
 
-    const orderedQuestions = assessment.shuffleQuestions
-      ? shuffle(selectedQuestions)
-      : selectedQuestions;
 
-    const orderedQuestionsWithOptions = orderedQuestions.map(
-      (question) => ({
-        ...question,
-        options: assessment.shuffleAnswerOptions
-          ? shuffle(question.options)
-          : question.options,
-      }),
-    );
+const orderedQuestions = selectedQuestions;
+
+const orderedQuestionsWithOptions = orderedQuestions.map(
+  (question) => ({
+    ...question,
+    options: question.options,
+  }),
+);
 
     const now = new Date();
 

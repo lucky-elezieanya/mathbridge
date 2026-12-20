@@ -44,8 +44,8 @@ const practiceModes = [
     description:
       "Prepare for examinations with structured examination-style practice.",
     icon: ClipboardCheck,
-    href: "",
-    available: false,
+    href: "/learner/assessments",
+    available: true,
   },
 ];
 

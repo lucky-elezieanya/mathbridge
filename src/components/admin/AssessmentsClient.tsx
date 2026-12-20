@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   Archive,
   ArrowLeft,
-  ArrowRight,
   ClipboardList,
   Clock3,
   Eye,
@@ -16,6 +15,7 @@ import {
   Search,
   Users,
 } from "lucide-react";
+import Pagination from "@/components/admin/shared/Pagination";
 
 type AssessmentStatus = "draft" | "published" | "archived";
 
@@ -145,6 +145,8 @@ export default function AssessmentsClient() {
   const [classLevelId, setClassLevelId] = useState("");
   const [subjectId, setSubjectId] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -154,9 +156,9 @@ export default function AssessmentsClient() {
 
     try {
       const params = new URLSearchParams({
-        page: String(page),
-        pageSize: "20",
-      });
+      page: String(page),
+      pageSize: String(pageSize),
+    });
 
       if (search.trim()) params.set("search", search.trim());
       if (status) params.set("status", status);
@@ -185,7 +187,7 @@ export default function AssessmentsClient() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, status, mode, classLevelId, subjectId]);
+  }, [page, pageSize, search, status, mode, classLevelId, subjectId]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -499,13 +501,6 @@ export default function AssessmentsClient() {
                         Manage
                       </Link>
 
-                      <Link
-                        href={`/admin/assessments/${assessment.id}/preview`}
-                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                      >
-                        <Eye size={15} />
-                        Preview
-                      </Link>
                     </div>
                   </div>
 
@@ -579,35 +574,23 @@ export default function AssessmentsClient() {
             </div>
           ) : null}
 
-          {data && data.pagination.totalPages > 1 && (
-            <div className="mt-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-slate-500">
-                Page {data.pagination.page} of {data.pagination.totalPages}
-              </p>
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={!data.pagination.hasPreviousPage || loading}
-                  onClick={() => setPage((current) => current - 1)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ArrowLeft size={15} />
-                  Previous
-                </button>
-
-                <button
-                  type="button"
-                  disabled={!data.pagination.hasNextPage || loading}
-                  onClick={() => setPage((current) => current + 1)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Next
-                  <ArrowRight size={15} />
-                </button>
-              </div>
-            </div>
-          )}
+        {data && (
+          <Pagination
+            page={data.pagination.page}
+            pageSize={data.pagination.pageSize}
+            total={data.pagination.total}
+            totalPages={data.pagination.totalPages}
+            hasNextPage={data.pagination.hasNextPage}
+            hasPreviousPage={data.pagination.hasPreviousPage}
+            loading={loading}
+            itemLabel="assessments"
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+          />
+        )}
         </section>
       </div>
     </main>

@@ -68,6 +68,7 @@ model ClassLevel {
   curriculumTopics CurriculumTopic[]
   assessments Assessment[]
   learnerProfiles LearnerProfile[]
+  teachingClasses TeachingClass[]
 
   createdAt temporal.CreatedAt
   updatedAt temporal.UpdatedAt
@@ -103,10 +104,20 @@ model Subject {
 model Programme {
   id          Uuid   @id @onCreate(uuid(7))
   name        String
-  slug        String @unique
+  shortName   String
+  slug        String   @unique
+  category    String
   description String?
+  introduction String?
+
+  objectives          String[] @default([])
+  learningFeatures    String[] @default([])
+  teachingClasses TeachingClass[]
+  assessmentFeatures  String[] @default([])
+
+  price       Decimal(precision: 10, scale: 2)
   isActive    Boolean @default(true)
-  checkoutUrl String? // External Selar checkout/payment URL for this programme.
+  checkoutUrl String?
 
   subjectId Uuid
   subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
@@ -123,7 +134,7 @@ model ProgrammeClassLevel {
   programmeId Uuid
   classLevelId Uuid
 
-  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  programme  Programme  @relation(fields: [programmeId], references: [id], onDelete: Cascade)
   classLevel ClassLevel @relation(fields: [classLevelId], references: [id], onDelete: Restrict)
 
   @@id([programmeId, classLevelId])
@@ -134,11 +145,77 @@ model ProgrammeExamBody {
   examBodyId  Uuid
 
   programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
-  examBody  ExamBody @relation(fields: [examBodyId], references: [id], onDelete: Restrict)
+  examBody  ExamBody  @relation(fields: [examBodyId], references: [id], onDelete: Restrict)
 
   @@id([programmeId, examBodyId])
 }
 
+// ============================================================
+// TEACHING CLASSES AND CLASS MEMBERSHIPS
+// ============================================================
+
+model TeachingClass {
+  id          Uuid   @id @onCreate(uuid(7))
+  name        String
+  description String?
+  status      String @default("active")
+
+  programmeId  Uuid
+  classLevelId Uuid
+
+  programme Programme @relation(
+    fields: [programmeId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  classLevel ClassLevel @relation(
+    fields: [classLevelId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  memberships ClassMembership[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([programmeId, status])
+  @@index([classLevelId, status])
+}
+
+model ClassMembership {
+  classId Uuid
+  userId  Uuid
+
+  status   String   @default("active")
+  joinedAt DateTime @default(now())
+  leftAt   DateTime?
+
+  teachingClass TeachingClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  learner User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  events ClassMembershipEvent[]
+
+  @@id([classId, userId])
+  @@index([userId, status])
+}
+
+model ClassMembershipEvent {
+  id        Uuid     @id @onCreate(uuid(7))
+  classId   Uuid
+  userId    Uuid
+  eventType String
+  occurredAt DateTime @default(now())
+
+  membership ClassMembership @relation(
+    fields: [classId, userId],
+    references: [classId, userId],
+    onDelete: Cascade
+  )
+
+  @@index([classId, userId, occurredAt])
+}
 // ============================================================
 // TOPICS AND CURRICULUM
 // ============================================================
@@ -337,6 +414,7 @@ model User {
   fullName     String
   role         UserRole @default(LEARNER)
   isActive     Boolean @default(true)
+  classMemberships ClassMembership[]
   emailVerifiedAt DateTime?
 
   learnerProfile LearnerProfile?
