@@ -1,0 +1,205 @@
+[
+  {
+    "id": "dropIndex.ProgressReportDelivery.ProgressReportDelivery_reportId_idx_d163019e",
+    "label": "Drop index \"ProgressReportDelivery_reportId_idx_d163019e\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDelivery_reportId_idx_d163019e",
+        "table": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDelivery_reportId_idx_d163019e\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_reportId_idx_d163019e\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ProgressReportDelivery_reportId_idx_d163019e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"ProgressReportDelivery_reportId_idx_d163019e\"",
+        "sql": "DROP INDEX \"public\".\"ProgressReportDelivery_reportId_idx_d163019e\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDelivery_reportId_idx_d163019e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_reportId_idx_d163019e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDelivery_reportId_idx_d163019e\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProgressReportDeliveryEvent.providerEventId",
+    "label": "Add column \"providerEventId\" to \"ProgressReportDeliveryEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "providerEventId",
+        "table": "ProgressReportDeliveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"providerEventId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProgressReportDeliveryEvent",
+          "providerEventId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"providerEventId\" on \"ProgressReportDeliveryEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"providerEventId\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportDeliveryEvent\" ADD COLUMN \"providerEventId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"providerEventId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProgressReportDeliveryEvent",
+          "providerEventId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"providerEventId\" on \"ProgressReportDeliveryEvent\""
+        }
+      },
+      {
+        "description": "verify column \"providerEventId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProgressReportDeliveryEvent",
+          "providerEventId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ProgressReportDelivery.ProgressReportDelivery_reportId_key",
+    "label": "Add unique constraint on \"ProgressReportDelivery\" (reportId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ProgressReportDelivery_reportId_key",
+        "table": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProgressReportDelivery_reportId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReportDelivery_reportId_key",
+          "public",
+          "\"public\".\"ProgressReportDelivery\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProgressReportDelivery_reportId_key\" on \"ProgressReportDelivery\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ProgressReportDelivery_reportId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportDelivery\" ADD CONSTRAINT \"ProgressReportDelivery_reportId_key\" UNIQUE (\"reportId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ProgressReportDelivery_reportId_key\" exists on (reportId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ProgressReportDelivery_reportId_key",
+          "public",
+          "\"public\".\"ProgressReportDelivery\"",
+          "u",
+          "[\"reportId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ProgressReportDeliveryEvent.ProgressReportDeliveryEvent_providerEventId_key",
+    "label": "Add unique constraint on \"ProgressReportDeliveryEvent\" (providerEventId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ProgressReportDeliveryEvent_providerEventId_key",
+        "table": "ProgressReportDeliveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProgressReportDeliveryEvent_providerEventId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReportDeliveryEvent_providerEventId_key",
+          "public",
+          "\"public\".\"ProgressReportDeliveryEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProgressReportDeliveryEvent_providerEventId_key\" on \"ProgressReportDeliveryEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ProgressReportDeliveryEvent_providerEventId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportDeliveryEvent\" ADD CONSTRAINT \"ProgressReportDeliveryEvent_providerEventId_key\" UNIQUE (\"providerEventId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ProgressReportDeliveryEvent_providerEventId_key\" exists on (providerEventId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ProgressReportDeliveryEvent_providerEventId_key",
+          "public",
+          "\"public\".\"ProgressReportDeliveryEvent\"",
+          "u",
+          "[\"providerEventId\"]"
+        ]
+      }
+    ]
+  }
+]

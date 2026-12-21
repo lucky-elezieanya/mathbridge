@@ -950,6 +950,7 @@ model ProgressReportDelivery {
   createdAt temporal.CreatedAt
   updatedAt temporal.UpdatedAt
 
+  @@unique([reportId])
   @@index([reportId, status])
   @@index([status, createdAt])
   @@index([requestedById, createdAt])
@@ -983,6 +984,7 @@ model ProgressReportDeliveryEvent {
     references: [id],
     onDelete: Cascade
   )
+  providerEventId String? @unique
 
   @@index([deliveryId, occurredAt])
   @@index([actorUserId, occurredAt])

@@ -4405,6 +4405,13 @@
                   }
                 }
               },
+              "providerEventId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "providerMessageId": {
                 "nullable": true,
                 "type": {
@@ -4469,6 +4476,9 @@
                 },
                 "occurredAt": {
                   "column": "occurredAt"
+                },
+                "providerEventId": {
+                  "column": "providerEventId"
                 },
                 "providerMessageId": {
                   "column": "providerMessageId"
@@ -9436,26 +9446,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "ProgressReportDelivery_reportId_idx_d163019e"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "reportId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProgressReportDelivery"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProgressReport"
-                  }
-                },
-                {
-                  "index": {
                     "name": "ProgressReportDelivery_requestedById_idx_f9a56c66"
                   },
                   "onDelete": "setNull",
@@ -9473,17 +9463,31 @@
                     "namespaceId": "public",
                     "tableName": "User"
                   }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "reportId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "reportId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReportDelivery"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReport"
+                  }
                 }
               ],
               "indexes": [
-                {
-                  "columns": [
-                    "reportId"
-                  ],
-                  "name": "ProgressReportDelivery_reportId_idx_d163019e",
-                  "prefix": "ProgressReportDelivery_reportId_idx",
-                  "unique": false
-                },
                 {
                   "columns": [
                     "reportId",
@@ -9529,6 +9533,11 @@
                 {
                   "columns": [
                     "idempotencyKey"
+                  ]
+                },
+                {
+                  "columns": [
+                    "reportId"
                   ]
                 }
               ]
@@ -9576,6 +9585,11 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "providerEventId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "providerMessageId": {
                   "codecId": "pg/text@1",
@@ -9675,7 +9689,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "providerEventId"
+                  ]
+                }
+              ]
             },
             "Question": {
               "checks": [
@@ -10806,7 +10826,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e50e66dfe16be092d60bd9ba9ec100d11bb15863f90722252da04edaa4bedba6"
+    "storageHash": "8232c14438e2d477daa1d6deaa7dad2be1991b6027c40731ee7f065ee644e731"
   },
   "execution": {
     "executionHash": "42da8244c72985f0f7146b9b407ec6a8072982ac3d7f93dc9b81f843a93aed87",

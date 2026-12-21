@@ -126,12 +126,12 @@ export async function PATCH(
     return NextResponse.json({
       message: "Curriculum entry updated successfully.",
       curriculumTopic: {
-        id: updatedEntry.id,
-        sequence: updatedEntry.sequence,
-        isCore: updatedEntry.isCore,
-        classLevelId: updatedEntry.classLevelId,
-        examBodyId: updatedEntry.examBodyId,
-        topicId: updatedEntry.topicId,
+        id: updatedEntry?.id ?? null,
+        sequence: updatedEntry?.sequence ?? null,
+        isCore: updatedEntry?.isCore ?? null,
+        classLevelId: updatedEntry?.classLevelId ?? null,
+        examBodyId: updatedEntry?.examBodyId ?? null,
+        topicId: updatedEntry?.topicId ?? null,
       },
     });
   } catch (error) {

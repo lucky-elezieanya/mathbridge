@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e50e66dfe16be092d60bd9ba9ec100d11bb15863f90722252da04edaa4bedba6'>;
+  StorageHashBase<'8232c14438e2d477daa1d6deaa7dad2be1991b6027c40731ee7f065ee644e731'>;
 export type ExecutionHash =
   ExecutionHashBase<'42da8244c72985f0f7146b9b407ec6a8072982ac3d7f93dc9b81f843a93aed87'>;
 export type ProfileHash =
@@ -822,6 +822,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['id'];
     message: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['message'];
     occurredAt: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['occurredAt'];
+    providerEventId: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['providerEventId'];
     providerMessageId: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['providerMessageId'];
     actor: public_User | null;
     delivery: public_ProgressReportDelivery;
@@ -3785,14 +3786,11 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['idempotencyKey'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['idempotencyKey'] },
+                { readonly columns: readonly ['reportId'] },
+              ];
               indexes: readonly [
-                {
-                  readonly name: 'ProgressReportDelivery_reportId_idx_d163019e';
-                  readonly prefix: 'ProgressReportDelivery_reportId_idx';
-                  readonly columns: readonly ['reportId'];
-                  readonly unique: false;
-                },
                 {
                   readonly name: 'ProgressReportDelivery_reportId_status_idx_79d493b7';
                   readonly prefix: 'ProgressReportDelivery_reportId_status_idx';
@@ -3823,11 +3821,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ProgressReportDelivery';
-                    readonly columns: readonly ['reportId'];
+                    readonly columns: readonly ['requestedById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ProgressReport';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3835,11 +3833,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ProgressReportDelivery';
-                    readonly columns: readonly ['requestedById'];
+                    readonly columns: readonly ['reportId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'ProgressReport';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3891,6 +3889,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly providerEventId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly providerMessageId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -3899,7 +3903,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['providerEventId'] }];
               indexes: readonly [
                 {
                   readonly name: 'ProgressReportDeliveryEvent_actorUserId_idx_96dac96c';
@@ -7518,6 +7522,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly providerEventId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly providerMessageId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -7557,6 +7565,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly message: { readonly column: 'message' };
                 readonly occurredAt: { readonly column: 'occurredAt' };
+                readonly providerEventId: { readonly column: 'providerEventId' };
                 readonly providerMessageId: { readonly column: 'providerMessageId' };
               };
             };

@@ -11,6 +11,7 @@ export type ReportAttemptQuestion = {
 
 export type ReportAttempt = {
   id: string;
+  learnerId: string;
   submittedAt: Date;
   totalMarks: number | string | { toString(): string };
   score: number | string | { toString(): string };
