@@ -1,0 +1,395 @@
+[
+  {
+    "id": "table.EnrollmentEvent",
+    "label": "Create table \"EnrollmentEvent\"",
+    "summary": "Creates table \"EnrollmentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "EnrollmentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"EnrollmentEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"EnrollmentEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"EnrollmentEvent\"",
+        "sql": "CREATE TABLE \"public\".\"EnrollmentEvent\" (\n  \"actorUserId\" uuid,\n  \"enrollmentId\" uuid NOT NULL,\n  \"eventType\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"notes\" text,\n  \"occurredAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"source\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"EnrollmentEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"EnrollmentEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.EnrollmentEvent.EnrollmentEvent_actorUserId_idx_96dac96c",
+    "label": "Create index \"EnrollmentEvent_actorUserId_idx_96dac96c\" on \"EnrollmentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "EnrollmentEvent_actorUserId_idx_96dac96c",
+        "table": "EnrollmentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EnrollmentEvent_actorUserId_idx_96dac96c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent_actorUserId_idx_96dac96c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EnrollmentEvent_actorUserId_idx_96dac96c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EnrollmentEvent_actorUserId_idx_96dac96c\"",
+        "sql": "CREATE INDEX \"EnrollmentEvent_actorUserId_idx_96dac96c\" ON \"public\".\"EnrollmentEvent\" (\"actorUserId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EnrollmentEvent_actorUserId_idx_96dac96c\" exists on \"EnrollmentEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent_actorUserId_idx_96dac96c\"",
+          "i",
+          "I",
+          "\"public\".\"EnrollmentEvent\"",
+          "btree",
+          "[\"actorUserId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.EnrollmentEvent.EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738",
+    "label": "Create index \"EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738\" on \"EnrollmentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738",
+        "table": "EnrollmentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738\"",
+        "sql": "CREATE INDEX \"EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738\" ON \"public\".\"EnrollmentEvent\" (\"actorUserId\", \"occurredAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738\" exists on \"EnrollmentEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738\"",
+          "i",
+          "I",
+          "\"public\".\"EnrollmentEvent\"",
+          "btree",
+          "[\"actorUserId\",\"occurredAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.EnrollmentEvent.EnrollmentEvent_enrollmentId_idx_ee5e79c5",
+    "label": "Create index \"EnrollmentEvent_enrollmentId_idx_ee5e79c5\" on \"EnrollmentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "EnrollmentEvent_enrollmentId_idx_ee5e79c5",
+        "table": "EnrollmentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EnrollmentEvent_enrollmentId_idx_ee5e79c5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent_enrollmentId_idx_ee5e79c5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EnrollmentEvent_enrollmentId_idx_ee5e79c5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EnrollmentEvent_enrollmentId_idx_ee5e79c5\"",
+        "sql": "CREATE INDEX \"EnrollmentEvent_enrollmentId_idx_ee5e79c5\" ON \"public\".\"EnrollmentEvent\" (\"enrollmentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EnrollmentEvent_enrollmentId_idx_ee5e79c5\" exists on \"EnrollmentEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent_enrollmentId_idx_ee5e79c5\"",
+          "i",
+          "I",
+          "\"public\".\"EnrollmentEvent\"",
+          "btree",
+          "[\"enrollmentId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.EnrollmentEvent.EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5",
+    "label": "Create index \"EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5\" on \"EnrollmentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5",
+        "table": "EnrollmentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5\"",
+        "sql": "CREATE INDEX \"EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5\" ON \"public\".\"EnrollmentEvent\" (\"enrollmentId\", \"occurredAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5\" exists on \"EnrollmentEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5\"",
+          "i",
+          "I",
+          "\"public\".\"EnrollmentEvent\"",
+          "btree",
+          "[\"enrollmentId\",\"occurredAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.EnrollmentEvent.EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5",
+    "label": "Create index \"EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5\" on \"EnrollmentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5",
+        "table": "EnrollmentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5\"",
+        "sql": "CREATE INDEX \"EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5\" ON \"public\".\"EnrollmentEvent\" (\"eventType\", \"occurredAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5\" exists on \"EnrollmentEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5\"",
+          "i",
+          "I",
+          "\"public\".\"EnrollmentEvent\"",
+          "btree",
+          "[\"eventType\",\"occurredAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.EnrollmentEvent.EnrollmentEvent_actorUserId_fkey",
+    "label": "Add foreign key \"EnrollmentEvent_actorUserId_fkey\" on \"EnrollmentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "EnrollmentEvent_actorUserId_fkey",
+        "table": "EnrollmentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"EnrollmentEvent_actorUserId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EnrollmentEvent_actorUserId_fkey",
+          "public",
+          "\"public\".\"EnrollmentEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"EnrollmentEvent_actorUserId_fkey\" on \"EnrollmentEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"EnrollmentEvent_actorUserId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"EnrollmentEvent\"\nADD CONSTRAINT \"EnrollmentEvent_actorUserId_fkey\"\nFOREIGN KEY (\"actorUserId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"EnrollmentEvent_actorUserId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "EnrollmentEvent_actorUserId_fkey",
+          "public",
+          "\"public\".\"EnrollmentEvent\"",
+          "f",
+          "[\"actorUserId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.EnrollmentEvent.EnrollmentEvent_enrollmentId_fkey",
+    "label": "Add foreign key \"EnrollmentEvent_enrollmentId_fkey\" on \"EnrollmentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "EnrollmentEvent_enrollmentId_fkey",
+        "table": "EnrollmentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"EnrollmentEvent_enrollmentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EnrollmentEvent_enrollmentId_fkey",
+          "public",
+          "\"public\".\"EnrollmentEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"EnrollmentEvent_enrollmentId_fkey\" on \"EnrollmentEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"EnrollmentEvent_enrollmentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"EnrollmentEvent\"\nADD CONSTRAINT \"EnrollmentEvent_enrollmentId_fkey\"\nFOREIGN KEY (\"enrollmentId\")\nREFERENCES \"public\".\"Enrollment\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"EnrollmentEvent_enrollmentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "EnrollmentEvent_enrollmentId_fkey",
+          "public",
+          "\"public\".\"EnrollmentEvent\"",
+          "f",
+          "[\"enrollmentId\"]",
+          "\"public\".\"Enrollment\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

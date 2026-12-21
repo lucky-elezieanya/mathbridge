@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6997f7237f40846eb2a91f1570af4f757e35eea535fdc26fc154663dddcc9433'>;
+  StorageHashBase<'e50e66dfe16be092d60bd9ba9ec100d11bb15863f90722252da04edaa4bedba6'>;
 export type ExecutionHash =
-  ExecutionHashBase<'bd66607e5074e40383b59a87cf5dd6594d8e7f0bd40ed128fae26ae979d197a9'>;
+  ExecutionHashBase<'42da8244c72985f0f7146b9b407ec6a8072982ac3d7f93dc9b81f843a93aed87'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -293,6 +293,28 @@ type FieldTypeOverrides = {
           readonly input: 'in_progress' | 'submitted' | 'expired' | 'abandoned';
         };
       };
+      readonly ProgressReport: {
+        readonly status: {
+          readonly output: 'generated' | 'no_activity' | 'sent' | 'failed';
+          readonly input: 'generated' | 'no_activity' | 'sent' | 'failed';
+        };
+      };
+      readonly ProgressReportBatch: {
+        readonly periodType: {
+          readonly output: 'weekly' | 'monthly';
+          readonly input: 'weekly' | 'monthly';
+        };
+        readonly status: {
+          readonly output: 'generated' | 'partially_sent' | 'sent';
+          readonly input: 'generated' | 'partially_sent' | 'sent';
+        };
+      };
+      readonly ProgressReportDelivery: {
+        readonly status: {
+          readonly output: 'pending' | 'sending' | 'sent' | 'failed';
+          readonly input: 'pending' | 'sending' | 'sent' | 'failed';
+        };
+      };
       readonly Question: {
         readonly difficulty: {
           readonly output: 'beginner' | 'intermediate' | 'advanced';
@@ -348,6 +370,28 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'in_progress' | 'submitted' | 'expired' | 'abandoned';
         readonly input: 'in_progress' | 'submitted' | 'expired' | 'abandoned';
+      };
+    };
+    readonly ProgressReport: {
+      readonly status: {
+        readonly output: 'generated' | 'no_activity' | 'sent' | 'failed';
+        readonly input: 'generated' | 'no_activity' | 'sent' | 'failed';
+      };
+    };
+    readonly ProgressReportBatch: {
+      readonly periodType: {
+        readonly output: 'weekly' | 'monthly';
+        readonly input: 'weekly' | 'monthly';
+      };
+      readonly status: {
+        readonly output: 'generated' | 'partially_sent' | 'sent';
+        readonly input: 'generated' | 'partially_sent' | 'sent';
+      };
+    };
+    readonly ProgressReportDelivery: {
+      readonly status: {
+        readonly output: 'pending' | 'sending' | 'sent' | 'failed';
+        readonly input: 'pending' | 'sending' | 'sent' | 'failed';
       };
     };
     readonly Question: {
@@ -469,6 +513,8 @@ export namespace Models {
     position: FieldOutputTypes['public']['AttemptQuestion']['position'];
     promptSnapshot: FieldOutputTypes['public']['AttemptQuestion']['promptSnapshot'];
     questionId: FieldOutputTypes['public']['AttemptQuestion']['questionId'];
+    topicIdSnapshot: FieldOutputTypes['public']['AttemptQuestion']['topicIdSnapshot'];
+    topicNameSnapshot: FieldOutputTypes['public']['AttemptQuestion']['topicNameSnapshot'];
     answer: public_AttemptAnswer | null;
     attempt: public_Attempt;
     media: public_AttemptQuestionMedia[];
@@ -569,14 +615,35 @@ export namespace Models {
     completedAt: FieldOutputTypes['public']['Enrollment']['completedAt'];
     createdAt: FieldOutputTypes['public']['Enrollment']['createdAt'];
     enrolledAt: FieldOutputTypes['public']['Enrollment']['enrolledAt'];
+    enrolledById: FieldOutputTypes['public']['Enrollment']['enrolledById'];
     id: FieldOutputTypes['public']['Enrollment']['id'];
+    notes: FieldOutputTypes['public']['Enrollment']['notes'];
+    paymentAmount: FieldOutputTypes['public']['Enrollment']['paymentAmount'];
+    paymentCurrency: FieldOutputTypes['public']['Enrollment']['paymentCurrency'];
+    paymentProvider: FieldOutputTypes['public']['Enrollment']['paymentProvider'];
+    paymentReference: FieldOutputTypes['public']['Enrollment']['paymentReference'];
     programmeId: FieldOutputTypes['public']['Enrollment']['programmeId'];
+    source: FieldOutputTypes['public']['Enrollment']['source'];
     status: FieldOutputTypes['public']['Enrollment']['status'];
     updatedAt: FieldOutputTypes['public']['Enrollment']['updatedAt'];
     userId: FieldOutputTypes['public']['Enrollment']['userId'];
+    enrolledBy: public_User | null;
+    events: public_EnrollmentEvent[];
     programme: public_Programme;
     user: public_User;
-    readonly [RelationKeys]?: 'programme' | 'user';
+    readonly [RelationKeys]?: 'enrolledBy' | 'events' | 'programme' | 'user';
+  };
+  export type public_EnrollmentEvent = {
+    actorUserId: FieldOutputTypes['public']['EnrollmentEvent']['actorUserId'];
+    enrollmentId: FieldOutputTypes['public']['EnrollmentEvent']['enrollmentId'];
+    eventType: FieldOutputTypes['public']['EnrollmentEvent']['eventType'];
+    id: FieldOutputTypes['public']['EnrollmentEvent']['id'];
+    notes: FieldOutputTypes['public']['EnrollmentEvent']['notes'];
+    occurredAt: FieldOutputTypes['public']['EnrollmentEvent']['occurredAt'];
+    source: FieldOutputTypes['public']['EnrollmentEvent']['source'];
+    actor: public_User | null;
+    enrollment: public_Enrollment;
+    readonly [RelationKeys]?: 'actor' | 'enrollment';
   };
   export type public_ExamBody = {
     code: FieldOutputTypes['public']['ExamBody']['code'];
@@ -687,6 +754,79 @@ export namespace Models {
     programme: public_Programme;
     readonly [RelationKeys]?: 'examBody' | 'programme';
   };
+  export type public_ProgressReport = {
+    batchId: FieldOutputTypes['public']['ProgressReport']['batchId'];
+    checksumSha256: FieldOutputTypes['public']['ProgressReport']['checksumSha256'];
+    createdAt: FieldOutputTypes['public']['ProgressReport']['createdAt'];
+    fileSizeBytes: FieldOutputTypes['public']['ProgressReport']['fileSizeBytes'];
+    generatedAt: FieldOutputTypes['public']['ProgressReport']['generatedAt'];
+    id: FieldOutputTypes['public']['ProgressReport']['id'];
+    learnerId: FieldOutputTypes['public']['ProgressReport']['learnerId'];
+    mimeType: FieldOutputTypes['public']['ProgressReport']['mimeType'];
+    reportData: FieldOutputTypes['public']['ProgressReport']['reportData'];
+    status: FieldOutputTypes['public']['ProgressReport']['status'];
+    storageBucket: FieldOutputTypes['public']['ProgressReport']['storageBucket'];
+    storageKey: FieldOutputTypes['public']['ProgressReport']['storageKey'];
+    storageProvider: FieldOutputTypes['public']['ProgressReport']['storageProvider'];
+    updatedAt: FieldOutputTypes['public']['ProgressReport']['updatedAt'];
+    batch: public_ProgressReportBatch;
+    deliveries: public_ProgressReportDelivery[];
+    learner: public_User;
+    readonly [RelationKeys]?: 'batch' | 'deliveries' | 'learner';
+  };
+  export type public_ProgressReportBatch = {
+    createdAt: FieldOutputTypes['public']['ProgressReportBatch']['createdAt'];
+    generatedAt: FieldOutputTypes['public']['ProgressReportBatch']['generatedAt'];
+    generatedById: FieldOutputTypes['public']['ProgressReportBatch']['generatedById'];
+    generatedReportCount: FieldOutputTypes['public']['ProgressReportBatch']['generatedReportCount'];
+    id: FieldOutputTypes['public']['ProgressReportBatch']['id'];
+    learnerCount: FieldOutputTypes['public']['ProgressReportBatch']['learnerCount'];
+    noActivityCount: FieldOutputTypes['public']['ProgressReportBatch']['noActivityCount'];
+    periodEnd: FieldOutputTypes['public']['ProgressReportBatch']['periodEnd'];
+    periodStart: FieldOutputTypes['public']['ProgressReportBatch']['periodStart'];
+    periodType: FieldOutputTypes['public']['ProgressReportBatch']['periodType'];
+    status: FieldOutputTypes['public']['ProgressReportBatch']['status'];
+    teachingClassId: FieldOutputTypes['public']['ProgressReportBatch']['teachingClassId'];
+    updatedAt: FieldOutputTypes['public']['ProgressReportBatch']['updatedAt'];
+    version: FieldOutputTypes['public']['ProgressReportBatch']['version'];
+    generatedBy: public_User | null;
+    reports: public_ProgressReport[];
+    teachingClass: public_TeachingClass;
+    readonly [RelationKeys]?: 'generatedBy' | 'reports' | 'teachingClass';
+  };
+  export type public_ProgressReportDelivery = {
+    attemptCount: FieldOutputTypes['public']['ProgressReportDelivery']['attemptCount'];
+    createdAt: FieldOutputTypes['public']['ProgressReportDelivery']['createdAt'];
+    failureReason: FieldOutputTypes['public']['ProgressReportDelivery']['failureReason'];
+    id: FieldOutputTypes['public']['ProgressReportDelivery']['id'];
+    idempotencyKey: FieldOutputTypes['public']['ProgressReportDelivery']['idempotencyKey'];
+    lastAttemptAt: FieldOutputTypes['public']['ProgressReportDelivery']['lastAttemptAt'];
+    provider: FieldOutputTypes['public']['ProgressReportDelivery']['provider'];
+    providerMessageId: FieldOutputTypes['public']['ProgressReportDelivery']['providerMessageId'];
+    recipientEmail: FieldOutputTypes['public']['ProgressReportDelivery']['recipientEmail'];
+    reportId: FieldOutputTypes['public']['ProgressReportDelivery']['reportId'];
+    requestedById: FieldOutputTypes['public']['ProgressReportDelivery']['requestedById'];
+    sentAt: FieldOutputTypes['public']['ProgressReportDelivery']['sentAt'];
+    status: FieldOutputTypes['public']['ProgressReportDelivery']['status'];
+    updatedAt: FieldOutputTypes['public']['ProgressReportDelivery']['updatedAt'];
+    events: public_ProgressReportDeliveryEvent[];
+    report: public_ProgressReport;
+    requestedBy: public_User | null;
+    readonly [RelationKeys]?: 'events' | 'report' | 'requestedBy';
+  };
+  export type public_ProgressReportDeliveryEvent = {
+    actorUserId: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['actorUserId'];
+    deliveryId: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['deliveryId'];
+    eventType: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['eventType'];
+    failureReason: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['failureReason'];
+    id: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['id'];
+    message: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['message'];
+    occurredAt: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['occurredAt'];
+    providerMessageId: FieldOutputTypes['public']['ProgressReportDeliveryEvent']['providerMessageId'];
+    actor: public_User | null;
+    delivery: public_ProgressReportDelivery;
+    readonly [RelationKeys]?: 'actor' | 'delivery';
+  };
   export type public_Question = {
     createdAt: FieldOutputTypes['public']['Question']['createdAt'];
     createdById: FieldOutputTypes['public']['Question']['createdById'];
@@ -786,7 +926,8 @@ export namespace Models {
     classLevel: public_ClassLevel;
     memberships: public_ClassMembership[];
     programme: public_Programme;
-    readonly [RelationKeys]?: 'classLevel' | 'memberships' | 'programme';
+    progressReportBatches: public_ProgressReportBatch[];
+    readonly [RelationKeys]?: 'classLevel' | 'memberships' | 'programme' | 'progressReportBatches';
   };
   export type public_Topic = {
     createdAt: FieldOutputTypes['public']['Topic']['createdAt'];
@@ -825,16 +966,28 @@ export namespace Models {
     attempts: public_Attempt[];
     classMemberships: public_ClassMembership[];
     createdAssessments: public_Assessment[];
+    createdEnrollments: public_Enrollment[];
     createdQuestions: public_Question[];
+    enrollmentEvents: public_EnrollmentEvent[];
     enrolments: public_Enrollment[];
+    generatedProgressReportBatches: public_ProgressReportBatch[];
     learnerProfile: public_LearnerProfile | null;
+    progressReportDeliveryEvents: public_ProgressReportDeliveryEvent[];
+    progressReports: public_ProgressReport[];
+    requestedProgressReportDeliveries: public_ProgressReportDelivery[];
     readonly [RelationKeys]?:
       | 'attempts'
       | 'classMemberships'
       | 'createdAssessments'
+      | 'createdEnrollments'
       | 'createdQuestions'
+      | 'enrollmentEvents'
       | 'enrolments'
-      | 'learnerProfile';
+      | 'generatedProgressReportBatches'
+      | 'learnerProfile'
+      | 'progressReportDeliveryEvents'
+      | 'progressReports'
+      | 'requestedProgressReportDeliveries';
   };
 }
 
@@ -854,6 +1007,7 @@ export declare const models: {
     ClassMembershipEvent: Models.public_ClassMembershipEvent;
     CurriculumTopic: Models.public_CurriculumTopic;
     Enrollment: Models.public_Enrollment;
+    EnrollmentEvent: Models.public_EnrollmentEvent;
     ExamBody: Models.public_ExamBody;
     LearnerProfile: Models.public_LearnerProfile;
     MediaAsset: Models.public_MediaAsset;
@@ -861,6 +1015,10 @@ export declare const models: {
     Programme: Models.public_Programme;
     ProgrammeClassLevel: Models.public_ProgrammeClassLevel;
     ProgrammeExamBody: Models.public_ProgrammeExamBody;
+    ProgressReport: Models.public_ProgressReport;
+    ProgressReportBatch: Models.public_ProgressReportBatch;
+    ProgressReportDelivery: Models.public_ProgressReportDelivery;
+    ProgressReportDeliveryEvent: Models.public_ProgressReportDeliveryEvent;
     Question: Models.public_Question;
     QuestionCurriculum: Models.public_QuestionCurriculum;
     QuestionMedia: Models.public_QuestionMedia;
@@ -1551,6 +1709,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly topicIdSnapshot: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly topicNameSnapshot: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['attemptId', 'position'] }];
@@ -2196,16 +2366,63 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly enrolledById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly notes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly paymentAmount: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly paymentCurrency: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly paymentProvider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly paymentReference: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly programmeId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly source: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'manual'>;
+                  };
                   readonly many: false;
                 };
                 readonly status: {
@@ -2233,8 +2450,17 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['userId', 'programmeId'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['paymentReference'] },
+                { readonly columns: readonly ['userId', 'programmeId'] },
+              ];
               indexes: readonly [
+                {
+                  readonly name: 'Enrollment_enrolledById_idx_de13f8ed';
+                  readonly prefix: 'Enrollment_enrolledById_idx';
+                  readonly columns: readonly ['enrolledById'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'Enrollment_programmeId_idx_40326e44';
                   readonly prefix: 'Enrollment_programmeId_idx';
@@ -2245,6 +2471,12 @@ type ContractBase = Omit<
                   readonly name: 'Enrollment_programmeId_status_idx_8bf434b8';
                   readonly prefix: 'Enrollment_programmeId_status_idx';
                   readonly columns: readonly ['programmeId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Enrollment_source_status_idx_312e0a43';
+                  readonly prefix: 'Enrollment_source_status_idx';
+                  readonly columns: readonly ['source', 'status'];
                   readonly unique: false;
                 },
                 {
@@ -2261,6 +2493,18 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Enrollment';
+                    readonly columns: readonly ['enrolledById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -2282,6 +2526,114 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly EnrollmentEvent: {
+              columns: {
+                readonly actorUserId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly enrollmentId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly eventType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly occurredAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly source: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'EnrollmentEvent_actorUserId_idx_96dac96c';
+                  readonly prefix: 'EnrollmentEvent_actorUserId_idx';
+                  readonly columns: readonly ['actorUserId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738';
+                  readonly prefix: 'EnrollmentEvent_actorUserId_occurredAt_idx';
+                  readonly columns: readonly ['actorUserId', 'occurredAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'EnrollmentEvent_enrollmentId_idx_ee5e79c5';
+                  readonly prefix: 'EnrollmentEvent_enrollmentId_idx';
+                  readonly columns: readonly ['enrollmentId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5';
+                  readonly prefix: 'EnrollmentEvent_enrollmentId_occurredAt_idx';
+                  readonly columns: readonly ['enrollmentId', 'occurredAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5';
+                  readonly prefix: 'EnrollmentEvent_eventType_occurredAt_idx';
+                  readonly columns: readonly ['eventType', 'occurredAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'EnrollmentEvent';
+                    readonly columns: readonly ['actorUserId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'EnrollmentEvent';
+                    readonly columns: readonly ['enrollmentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Enrollment';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2989,6 +3341,619 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Programme';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ProgressReport: {
+              columns: {
+                readonly batchId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly checksumSha256: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fileSizeBytes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly generatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly learnerId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly mimeType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reportData: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'generated'>;
+                  };
+                  readonly many: false;
+                };
+                readonly storageBucket: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly storageKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly storageProvider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['batchId', 'learnerId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ProgressReport_batchId_idx_84d4b0b9';
+                  readonly prefix: 'ProgressReport_batchId_idx';
+                  readonly columns: readonly ['batchId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReport_batchId_status_idx_a1ac997b';
+                  readonly prefix: 'ProgressReport_batchId_status_idx';
+                  readonly columns: readonly ['batchId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReport_learnerId_generatedAt_idx_d265b678';
+                  readonly prefix: 'ProgressReport_learnerId_generatedAt_idx';
+                  readonly columns: readonly ['learnerId', 'generatedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReport_learnerId_idx_a2f7d5dc';
+                  readonly prefix: 'ProgressReport_learnerId_idx';
+                  readonly columns: readonly ['learnerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReport_learnerId_status_idx_a3fcc523';
+                  readonly prefix: 'ProgressReport_learnerId_status_idx';
+                  readonly columns: readonly ['learnerId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReport';
+                    readonly columns: readonly ['batchId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReportBatch';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReport';
+                    readonly columns: readonly ['learnerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ProgressReportBatch: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly generatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly generatedById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly generatedReportCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly learnerCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly noActivityCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly periodEnd: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly periodStart: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly periodType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'generated'>;
+                  };
+                  readonly many: false;
+                };
+                readonly teachingClassId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                {
+                  readonly columns: readonly [
+                    'teachingClassId',
+                    'periodType',
+                    'periodStart',
+                    'periodEnd',
+                    'version',
+                  ];
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'ProgressReportBatch_generatedById_idx_d83f6a87';
+                  readonly prefix: 'ProgressReportBatch_generatedById_idx';
+                  readonly columns: readonly ['generatedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportBatch_status_generatedAt_idx_48663870';
+                  readonly prefix: 'ProgressReportBatch_status_generatedAt_idx';
+                  readonly columns: readonly ['status', 'generatedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd';
+                  readonly prefix: 'ProgressReportBatch_teachingClassId_generatedAt_idx';
+                  readonly columns: readonly ['teachingClassId', 'generatedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportBatch_teachingClassId_idx_754daa83';
+                  readonly prefix: 'ProgressReportBatch_teachingClassId_idx';
+                  readonly columns: readonly ['teachingClassId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'prb_period_dates_idx';
+                  readonly columns: readonly ['periodType', 'periodStart', 'periodEnd'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReportBatch';
+                    readonly columns: readonly ['generatedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReportBatch';
+                    readonly columns: readonly ['teachingClassId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TeachingClass';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ProgressReportDelivery: {
+              columns: {
+                readonly attemptCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly failureReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly idempotencyKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lastAttemptAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly provider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly providerMessageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly recipientEmail: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reportId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly requestedById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sentAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['idempotencyKey'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ProgressReportDelivery_reportId_idx_d163019e';
+                  readonly prefix: 'ProgressReportDelivery_reportId_idx';
+                  readonly columns: readonly ['reportId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportDelivery_reportId_status_idx_79d493b7';
+                  readonly prefix: 'ProgressReportDelivery_reportId_status_idx';
+                  readonly columns: readonly ['reportId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportDelivery_requestedById_createdAt_idx_760c8d91';
+                  readonly prefix: 'ProgressReportDelivery_requestedById_createdAt_idx';
+                  readonly columns: readonly ['requestedById', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportDelivery_requestedById_idx_f9a56c66';
+                  readonly prefix: 'ProgressReportDelivery_requestedById_idx';
+                  readonly columns: readonly ['requestedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportDelivery_status_createdAt_idx_58610442';
+                  readonly prefix: 'ProgressReportDelivery_status_createdAt_idx';
+                  readonly columns: readonly ['status', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReportDelivery';
+                    readonly columns: readonly ['reportId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReport';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReportDelivery';
+                    readonly columns: readonly ['requestedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ProgressReportDeliveryEvent: {
+              columns: {
+                readonly actorUserId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deliveryId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly eventType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly failureReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly message: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly occurredAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly providerMessageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ProgressReportDeliveryEvent_actorUserId_idx_96dac96c';
+                  readonly prefix: 'ProgressReportDeliveryEvent_actorUserId_idx';
+                  readonly columns: readonly ['actorUserId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738';
+                  readonly prefix: 'ProgressReportDeliveryEvent_actorUserId_occurredAt_idx';
+                  readonly columns: readonly ['actorUserId', 'occurredAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6';
+                  readonly prefix: 'ProgressReportDeliveryEvent_deliveryId_idx';
+                  readonly columns: readonly ['deliveryId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e';
+                  readonly prefix: 'ProgressReportDeliveryEvent_deliveryId_occurredAt_idx';
+                  readonly columns: readonly ['deliveryId', 'occurredAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5';
+                  readonly prefix: 'ProgressReportDeliveryEvent_eventType_occurredAt_idx';
+                  readonly columns: readonly ['eventType', 'occurredAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReportDeliveryEvent';
+                    readonly columns: readonly ['actorUserId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReportDeliveryEvent';
+                    readonly columns: readonly ['deliveryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProgressReportDelivery';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3820,6 +4785,22 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['in_progress', 'submitted', 'expired', 'abandoned'];
             };
+            readonly ProgressReportBatchStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['generated', 'partially_sent', 'sent'];
+            };
+            readonly ProgressReportDeliveryStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['pending', 'sending', 'sent', 'failed'];
+            };
+            readonly ProgressReportPeriodType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['weekly', 'monthly'];
+            };
+            readonly ProgressReportStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['generated', 'no_activity', 'sent', 'failed'];
+            };
             readonly QuestionDifficulty: {
               readonly kind: 'valueSet';
               readonly values: readonly ['beginner', 'intermediate', 'advanced'];
@@ -3896,6 +4877,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Enrollment';
     };
+    readonly EnrollmentEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'EnrollmentEvent';
+    };
     readonly ExamBody: { readonly namespace: 'public' & NamespaceId; readonly model: 'ExamBody' };
     readonly LearnerProfile: {
       readonly namespace: 'public' & NamespaceId;
@@ -3917,6 +4902,22 @@ type ContractBase = Omit<
     readonly ProgrammeExamBody: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ProgrammeExamBody';
+    };
+    readonly ProgressReport: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProgressReport';
+    };
+    readonly ProgressReportBatch: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProgressReportBatch';
+    };
+    readonly ProgressReportDelivery: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProgressReportDelivery';
+    };
+    readonly ProgressReportDeliveryEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProgressReportDeliveryEvent';
     };
     readonly Question: { readonly namespace: 'public' & NamespaceId; readonly model: 'Question' };
     readonly QuestionCurriculum: {
@@ -4529,6 +5530,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly topicIdSnapshot: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly topicNameSnapshot: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
               readonly answer: {
@@ -4601,6 +5610,8 @@ type ContractBase = Omit<
                 readonly position: { readonly column: 'position' };
                 readonly promptSnapshot: { readonly column: 'promptSnapshot' };
                 readonly questionId: { readonly column: 'questionId' };
+                readonly topicIdSnapshot: { readonly column: 'topicIdSnapshot' };
+                readonly topicNameSnapshot: { readonly column: 'topicNameSnapshot' };
               };
             };
           };
@@ -5193,13 +6204,45 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly enrolledById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly paymentAmount: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
+              };
+              readonly paymentCurrency: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly paymentProvider: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly paymentReference: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly programmeId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly source: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly status: {
                 readonly nullable: false;
@@ -5219,6 +6262,26 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly enrolledBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['enrolledById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly events: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'EnrollmentEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['enrollmentId'];
+                };
+              };
               readonly programme: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -5248,11 +6311,90 @@ type ContractBase = Omit<
                 readonly completedAt: { readonly column: 'completedAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly enrolledAt: { readonly column: 'enrolledAt' };
+                readonly enrolledById: { readonly column: 'enrolledById' };
                 readonly id: { readonly column: 'id' };
+                readonly notes: { readonly column: 'notes' };
+                readonly paymentAmount: { readonly column: 'paymentAmount' };
+                readonly paymentCurrency: { readonly column: 'paymentCurrency' };
+                readonly paymentProvider: { readonly column: 'paymentProvider' };
+                readonly paymentReference: { readonly column: 'paymentReference' };
                 readonly programmeId: { readonly column: 'programmeId' };
+                readonly source: { readonly column: 'source' };
                 readonly status: { readonly column: 'status' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly EnrollmentEvent: {
+            readonly fields: {
+              readonly actorUserId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly enrollmentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly eventType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly occurredAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly source: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly actor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['actorUserId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly enrollment: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Enrollment';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['enrollmentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'EnrollmentEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actorUserId: { readonly column: 'actorUserId' };
+                readonly enrollmentId: { readonly column: 'enrollmentId' };
+                readonly eventType: { readonly column: 'eventType' };
+                readonly id: { readonly column: 'id' };
+                readonly notes: { readonly column: 'notes' };
+                readonly occurredAt: { readonly column: 'occurredAt' };
+                readonly source: { readonly column: 'source' };
               };
             };
           };
@@ -5952,6 +7094,473 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly ProgressReport: {
+            readonly fields: {
+              readonly batchId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly checksumSha256: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fileSizeBytes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly generatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly learnerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly mimeType: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reportData: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageBucket: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageProvider: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly batch: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReportBatch';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['batchId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly deliveries: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReportDelivery';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['reportId'];
+                };
+              };
+              readonly learner: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['learnerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ProgressReport';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly batchId: { readonly column: 'batchId' };
+                readonly checksumSha256: { readonly column: 'checksumSha256' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fileSizeBytes: { readonly column: 'fileSizeBytes' };
+                readonly generatedAt: { readonly column: 'generatedAt' };
+                readonly id: { readonly column: 'id' };
+                readonly learnerId: { readonly column: 'learnerId' };
+                readonly mimeType: { readonly column: 'mimeType' };
+                readonly reportData: { readonly column: 'reportData' };
+                readonly status: { readonly column: 'status' };
+                readonly storageBucket: { readonly column: 'storageBucket' };
+                readonly storageKey: { readonly column: 'storageKey' };
+                readonly storageProvider: { readonly column: 'storageProvider' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ProgressReportBatch: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly generatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly generatedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly generatedReportCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly learnerCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly noActivityCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly periodEnd: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly periodStart: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly periodType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly teachingClassId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly generatedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['generatedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly reports: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReport';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['batchId'];
+                };
+              };
+              readonly teachingClass: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TeachingClass';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['teachingClassId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ProgressReportBatch';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly generatedAt: { readonly column: 'generatedAt' };
+                readonly generatedById: { readonly column: 'generatedById' };
+                readonly generatedReportCount: { readonly column: 'generatedReportCount' };
+                readonly id: { readonly column: 'id' };
+                readonly learnerCount: { readonly column: 'learnerCount' };
+                readonly noActivityCount: { readonly column: 'noActivityCount' };
+                readonly periodEnd: { readonly column: 'periodEnd' };
+                readonly periodStart: { readonly column: 'periodStart' };
+                readonly periodType: { readonly column: 'periodType' };
+                readonly status: { readonly column: 'status' };
+                readonly teachingClassId: { readonly column: 'teachingClassId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly ProgressReportDelivery: {
+            readonly fields: {
+              readonly attemptCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly failureReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly idempotencyKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lastAttemptAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly provider: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly providerMessageId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly recipientEmail: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reportId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly requestedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly sentAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly events: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReportDeliveryEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['deliveryId'];
+                };
+              };
+              readonly report: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReport';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['reportId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly requestedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['requestedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ProgressReportDelivery';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attemptCount: { readonly column: 'attemptCount' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly failureReason: { readonly column: 'failureReason' };
+                readonly id: { readonly column: 'id' };
+                readonly idempotencyKey: { readonly column: 'idempotencyKey' };
+                readonly lastAttemptAt: { readonly column: 'lastAttemptAt' };
+                readonly provider: { readonly column: 'provider' };
+                readonly providerMessageId: { readonly column: 'providerMessageId' };
+                readonly recipientEmail: { readonly column: 'recipientEmail' };
+                readonly reportId: { readonly column: 'reportId' };
+                readonly requestedById: { readonly column: 'requestedById' };
+                readonly sentAt: { readonly column: 'sentAt' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ProgressReportDeliveryEvent: {
+            readonly fields: {
+              readonly actorUserId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly deliveryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly eventType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly failureReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly message: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly occurredAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly providerMessageId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly actor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['actorUserId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly delivery: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReportDelivery';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['deliveryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ProgressReportDeliveryEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actorUserId: { readonly column: 'actorUserId' };
+                readonly deliveryId: { readonly column: 'deliveryId' };
+                readonly eventType: { readonly column: 'eventType' };
+                readonly failureReason: { readonly column: 'failureReason' };
+                readonly id: { readonly column: 'id' };
+                readonly message: { readonly column: 'message' };
+                readonly occurredAt: { readonly column: 'occurredAt' };
+                readonly providerMessageId: { readonly column: 'providerMessageId' };
+              };
+            };
+          };
           readonly Question: {
             readonly fields: {
               readonly createdAt: {
@@ -6577,6 +8186,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly progressReportBatches: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReportBatch';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['teachingClassId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'TeachingClass';
@@ -6811,6 +8431,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['createdById'];
                 };
               };
+              readonly createdEnrollments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Enrollment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['enrolledById'];
+                };
+              };
               readonly createdQuestions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -6820,6 +8451,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['createdById'];
+                };
+              };
+              readonly enrollmentEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'EnrollmentEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['actorUserId'];
                 };
               };
               readonly enrolments: {
@@ -6833,6 +8475,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly generatedProgressReportBatches: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReportBatch';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['generatedById'];
+                };
+              };
               readonly learnerProfile: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -6843,6 +8496,39 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly progressReportDeliveryEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReportDeliveryEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['actorUserId'];
+                };
+              };
+              readonly progressReports: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReport';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['learnerId'];
+                };
+              };
+              readonly requestedProgressReportDeliveries: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProgressReportDelivery';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['requestedById'];
                 };
               };
             };
@@ -6896,6 +8582,39 @@ type ContractBase = Omit<
               { readonly name: 'ABANDONED'; readonly value: 'abandoned' },
             ];
           };
+          readonly ProgressReportBatchStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'GENERATED'; readonly value: 'generated' },
+              { readonly name: 'PARTIALLY_SENT'; readonly value: 'partially_sent' },
+              { readonly name: 'SENT'; readonly value: 'sent' },
+            ];
+          };
+          readonly ProgressReportDeliveryStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'pending' },
+              { readonly name: 'SENDING'; readonly value: 'sending' },
+              { readonly name: 'SENT'; readonly value: 'sent' },
+              { readonly name: 'FAILED'; readonly value: 'failed' },
+            ];
+          };
+          readonly ProgressReportPeriodType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'WEEKLY'; readonly value: 'weekly' },
+              { readonly name: 'MONTHLY'; readonly value: 'monthly' },
+            ];
+          };
+          readonly ProgressReportStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'GENERATED'; readonly value: 'generated' },
+              { readonly name: 'NO_ACTIVITY'; readonly value: 'no_activity' },
+              { readonly name: 'SENT'; readonly value: 'sent' },
+              { readonly name: 'FAILED'; readonly value: 'failed' },
+            ];
+          };
           readonly QuestionDifficulty: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -6941,6 +8660,27 @@ type ContractBase = Omit<
             { readonly name: 'SUBMITTED'; readonly value: 'submitted' },
             { readonly name: 'EXPIRED'; readonly value: 'expired' },
             { readonly name: 'ABANDONED'; readonly value: 'abandoned' },
+          ];
+          readonly ProgressReportBatchStatus: readonly [
+            { readonly name: 'GENERATED'; readonly value: 'generated' },
+            { readonly name: 'PARTIALLY_SENT'; readonly value: 'partially_sent' },
+            { readonly name: 'SENT'; readonly value: 'sent' },
+          ];
+          readonly ProgressReportDeliveryStatus: readonly [
+            { readonly name: 'PENDING'; readonly value: 'pending' },
+            { readonly name: 'SENDING'; readonly value: 'sending' },
+            { readonly name: 'SENT'; readonly value: 'sent' },
+            { readonly name: 'FAILED'; readonly value: 'failed' },
+          ];
+          readonly ProgressReportPeriodType: readonly [
+            { readonly name: 'WEEKLY'; readonly value: 'weekly' },
+            { readonly name: 'MONTHLY'; readonly value: 'monthly' },
+          ];
+          readonly ProgressReportStatus: readonly [
+            { readonly name: 'GENERATED'; readonly value: 'generated' },
+            { readonly name: 'NO_ACTIVITY'; readonly value: 'no_activity' },
+            { readonly name: 'SENT'; readonly value: 'sent' },
+            { readonly name: 'FAILED'; readonly value: 'failed' },
           ];
           readonly QuestionDifficulty: readonly [
             { readonly name: 'BEGINNER'; readonly value: 'beginner' },
@@ -7251,6 +8991,14 @@ type ContractBase = Omit<
           };
         },
         {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'EnrollmentEvent';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
           readonly onCreate: {
             readonly id: 'timestampNow';
             readonly kind: 'generator';
@@ -7432,6 +9180,125 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Programme';
             readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ProgressReport';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ProgressReport';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ProgressReport';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ProgressReportBatch';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ProgressReportBatch';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ProgressReportBatch';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ProgressReportDelivery';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ProgressReportDelivery';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ProgressReportDelivery';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ProgressReportDeliveryEvent';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },

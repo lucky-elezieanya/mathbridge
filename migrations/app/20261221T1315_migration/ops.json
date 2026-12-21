@@ -1,0 +1,1838 @@
+[
+  {
+    "id": "table.ProgressReport",
+    "label": "Create table \"ProgressReport\"",
+    "summary": "Creates table \"ProgressReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProgressReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProgressReport\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProgressReport\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProgressReport\"",
+        "sql": "CREATE TABLE \"public\".\"ProgressReport\" (\n  \"batchId\" uuid NOT NULL,\n  \"checksumSha256\" text,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"fileSizeBytes\" int4,\n  \"generatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"learnerId\" uuid NOT NULL,\n  \"mimeType\" text,\n  \"reportData\" json NOT NULL,\n  \"status\" text DEFAULT 'generated' NOT NULL,\n  \"storageBucket\" text,\n  \"storageKey\" text,\n  \"storageProvider\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ProgressReport_status_check_329aaea2\" CHECK (\"status\" IN ('generated', 'no_activity', 'sent', 'failed'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProgressReport\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProgressReport\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ProgressReportBatch",
+    "label": "Create table \"ProgressReportBatch\"",
+    "summary": "Creates table \"ProgressReportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProgressReportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProgressReportBatch\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportBatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProgressReportBatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProgressReportBatch\"",
+        "sql": "CREATE TABLE \"public\".\"ProgressReportBatch\" (\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"generatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"generatedById\" uuid,\n  \"generatedReportCount\" int4 DEFAULT 0 NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"learnerCount\" int4 DEFAULT 0 NOT NULL,\n  \"noActivityCount\" int4 DEFAULT 0 NOT NULL,\n  \"periodEnd\" timestamptz(3) NOT NULL,\n  \"periodStart\" timestamptz(3) NOT NULL,\n  \"periodType\" text NOT NULL,\n  \"status\" text DEFAULT 'generated' NOT NULL,\n  \"teachingClassId\" uuid NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"version\" int4 DEFAULT 1 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ProgressReportBatch_periodType_check_bfb1e023\" CHECK (\"periodType\" IN ('weekly', 'monthly')),\n  CONSTRAINT \"ProgressReportBatch_status_check_2bd0979e\" CHECK (\"status\" IN ('generated', 'partially_sent', 'sent'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProgressReportBatch\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportBatch\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProgressReportBatch\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ProgressReportDelivery",
+    "label": "Create table \"ProgressReportDelivery\"",
+    "summary": "Creates table \"ProgressReportDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProgressReportDelivery\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProgressReportDelivery\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProgressReportDelivery\"",
+        "sql": "CREATE TABLE \"public\".\"ProgressReportDelivery\" (\n  \"attemptCount\" int4 DEFAULT 0 NOT NULL,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"failureReason\" text,\n  \"id\" uuid NOT NULL,\n  \"idempotencyKey\" text NOT NULL,\n  \"lastAttemptAt\" timestamptz(3),\n  \"provider\" text,\n  \"providerMessageId\" text,\n  \"recipientEmail\" text NOT NULL,\n  \"reportId\" uuid NOT NULL,\n  \"requestedById\" uuid,\n  \"sentAt\" timestamptz(3),\n  \"status\" text DEFAULT 'pending' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ProgressReportDelivery_status_check_57dbf97e\" CHECK (\"status\" IN ('pending', 'sending', 'sent', 'failed'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProgressReportDelivery\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProgressReportDelivery\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ProgressReportDeliveryEvent",
+    "label": "Create table \"ProgressReportDeliveryEvent\"",
+    "summary": "Creates table \"ProgressReportDeliveryEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProgressReportDeliveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProgressReportDeliveryEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProgressReportDeliveryEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProgressReportDeliveryEvent\"",
+        "sql": "CREATE TABLE \"public\".\"ProgressReportDeliveryEvent\" (\n  \"actorUserId\" uuid,\n  \"deliveryId\" uuid NOT NULL,\n  \"eventType\" text NOT NULL,\n  \"failureReason\" text,\n  \"id\" uuid NOT NULL,\n  \"message\" text,\n  \"occurredAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"providerMessageId\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProgressReportDeliveryEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProgressReportDeliveryEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.AttemptQuestion.topicIdSnapshot",
+    "label": "Add column \"topicIdSnapshot\" to \"AttemptQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "topicIdSnapshot",
+        "table": "AttemptQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"topicIdSnapshot\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AttemptQuestion",
+          "topicIdSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"topicIdSnapshot\" on \"AttemptQuestion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"topicIdSnapshot\"",
+        "sql": "ALTER TABLE \"public\".\"AttemptQuestion\" ADD COLUMN \"topicIdSnapshot\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"topicIdSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AttemptQuestion",
+          "topicIdSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"topicIdSnapshot\" on \"AttemptQuestion\""
+        }
+      },
+      {
+        "description": "verify column \"topicIdSnapshot\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "AttemptQuestion",
+          "topicIdSnapshot",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.AttemptQuestion.topicNameSnapshot",
+    "label": "Add column \"topicNameSnapshot\" to \"AttemptQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "topicNameSnapshot",
+        "table": "AttemptQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"topicNameSnapshot\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AttemptQuestion",
+          "topicNameSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"topicNameSnapshot\" on \"AttemptQuestion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"topicNameSnapshot\"",
+        "sql": "ALTER TABLE \"public\".\"AttemptQuestion\" ADD COLUMN \"topicNameSnapshot\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"topicNameSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AttemptQuestion",
+          "topicNameSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"topicNameSnapshot\" on \"AttemptQuestion\""
+        }
+      },
+      {
+        "description": "verify column \"topicNameSnapshot\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "AttemptQuestion",
+          "topicNameSnapshot",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ProgressReport.ProgressReport_batchId_learnerId_key",
+    "label": "Add unique constraint on \"ProgressReport\" (batchId, learnerId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ProgressReport_batchId_learnerId_key",
+        "table": "ProgressReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProgressReport_batchId_learnerId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReport_batchId_learnerId_key",
+          "public",
+          "\"public\".\"ProgressReport\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProgressReport_batchId_learnerId_key\" on \"ProgressReport\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ProgressReport_batchId_learnerId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReport\" ADD CONSTRAINT \"ProgressReport_batchId_learnerId_key\" UNIQUE (\"batchId\", \"learnerId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ProgressReport_batchId_learnerId_key\" exists on (batchId, learnerId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ProgressReport_batchId_learnerId_key",
+          "public",
+          "\"public\".\"ProgressReport\"",
+          "u",
+          "[\"batchId\",\"learnerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ProgressReportBatch.ProgressReportBatch_teachingClassId_periodType_periodStart_peri",
+    "label": "Add unique constraint on \"ProgressReportBatch\" (teachingClassId, periodType, periodStart, periodEnd, version)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ProgressReportBatch_teachingClassId_periodType_periodStart_peri",
+        "table": "ProgressReportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProgressReportBatch_teachingClassId_periodType_periodStart_peri\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReportBatch_teachingClassId_periodType_periodStart_peri",
+          "public",
+          "\"public\".\"ProgressReportBatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProgressReportBatch_teachingClassId_periodType_periodStart_peri\" on \"ProgressReportBatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ProgressReportBatch_teachingClassId_periodType_periodStart_peri\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportBatch\" ADD CONSTRAINT \"ProgressReportBatch_teachingClassId_periodType_periodStart_peri\" UNIQUE (\"teachingClassId\", \"periodType\", \"periodStart\", \"periodEnd\", \"version\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ProgressReportBatch_teachingClassId_periodType_periodStart_peri\" exists on (teachingClassId, periodType, periodStart, periodEnd, version)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ProgressReportBatch_teachingClassId_periodType_periodStart_peri",
+          "public",
+          "\"public\".\"ProgressReportBatch\"",
+          "u",
+          "[\"teachingClassId\",\"periodType\",\"periodStart\",\"periodEnd\",\"version\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ProgressReportDelivery.ProgressReportDelivery_idempotencyKey_key",
+    "label": "Add unique constraint on \"ProgressReportDelivery\" (idempotencyKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ProgressReportDelivery_idempotencyKey_key",
+        "table": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProgressReportDelivery_idempotencyKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReportDelivery_idempotencyKey_key",
+          "public",
+          "\"public\".\"ProgressReportDelivery\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProgressReportDelivery_idempotencyKey_key\" on \"ProgressReportDelivery\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ProgressReportDelivery_idempotencyKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportDelivery\" ADD CONSTRAINT \"ProgressReportDelivery_idempotencyKey_key\" UNIQUE (\"idempotencyKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ProgressReportDelivery_idempotencyKey_key\" exists on (idempotencyKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ProgressReportDelivery_idempotencyKey_key",
+          "public",
+          "\"public\".\"ProgressReportDelivery\"",
+          "u",
+          "[\"idempotencyKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReport.ProgressReport_batchId_idx_84d4b0b9",
+    "label": "Create index \"ProgressReport_batchId_idx_84d4b0b9\" on \"ProgressReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReport_batchId_idx_84d4b0b9",
+        "table": "ProgressReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReport_batchId_idx_84d4b0b9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport_batchId_idx_84d4b0b9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReport_batchId_idx_84d4b0b9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReport_batchId_idx_84d4b0b9\"",
+        "sql": "CREATE INDEX \"ProgressReport_batchId_idx_84d4b0b9\" ON \"public\".\"ProgressReport\" (\"batchId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReport_batchId_idx_84d4b0b9\" exists on \"ProgressReport\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport_batchId_idx_84d4b0b9\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReport\"",
+          "btree",
+          "[\"batchId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReport.ProgressReport_batchId_status_idx_a1ac997b",
+    "label": "Create index \"ProgressReport_batchId_status_idx_a1ac997b\" on \"ProgressReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReport_batchId_status_idx_a1ac997b",
+        "table": "ProgressReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReport_batchId_status_idx_a1ac997b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport_batchId_status_idx_a1ac997b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReport_batchId_status_idx_a1ac997b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReport_batchId_status_idx_a1ac997b\"",
+        "sql": "CREATE INDEX \"ProgressReport_batchId_status_idx_a1ac997b\" ON \"public\".\"ProgressReport\" (\"batchId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReport_batchId_status_idx_a1ac997b\" exists on \"ProgressReport\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport_batchId_status_idx_a1ac997b\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReport\"",
+          "btree",
+          "[\"batchId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReport.ProgressReport_learnerId_generatedAt_idx_d265b678",
+    "label": "Create index \"ProgressReport_learnerId_generatedAt_idx_d265b678\" on \"ProgressReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReport_learnerId_generatedAt_idx_d265b678",
+        "table": "ProgressReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReport_learnerId_generatedAt_idx_d265b678\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport_learnerId_generatedAt_idx_d265b678\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReport_learnerId_generatedAt_idx_d265b678\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReport_learnerId_generatedAt_idx_d265b678\"",
+        "sql": "CREATE INDEX \"ProgressReport_learnerId_generatedAt_idx_d265b678\" ON \"public\".\"ProgressReport\" (\"learnerId\", \"generatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReport_learnerId_generatedAt_idx_d265b678\" exists on \"ProgressReport\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport_learnerId_generatedAt_idx_d265b678\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReport\"",
+          "btree",
+          "[\"learnerId\",\"generatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReport.ProgressReport_learnerId_idx_a2f7d5dc",
+    "label": "Create index \"ProgressReport_learnerId_idx_a2f7d5dc\" on \"ProgressReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReport_learnerId_idx_a2f7d5dc",
+        "table": "ProgressReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReport_learnerId_idx_a2f7d5dc\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport_learnerId_idx_a2f7d5dc\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReport_learnerId_idx_a2f7d5dc\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReport_learnerId_idx_a2f7d5dc\"",
+        "sql": "CREATE INDEX \"ProgressReport_learnerId_idx_a2f7d5dc\" ON \"public\".\"ProgressReport\" (\"learnerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReport_learnerId_idx_a2f7d5dc\" exists on \"ProgressReport\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport_learnerId_idx_a2f7d5dc\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReport\"",
+          "btree",
+          "[\"learnerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReport.ProgressReport_learnerId_status_idx_a3fcc523",
+    "label": "Create index \"ProgressReport_learnerId_status_idx_a3fcc523\" on \"ProgressReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReport_learnerId_status_idx_a3fcc523",
+        "table": "ProgressReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReport_learnerId_status_idx_a3fcc523\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport_learnerId_status_idx_a3fcc523\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReport_learnerId_status_idx_a3fcc523\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReport_learnerId_status_idx_a3fcc523\"",
+        "sql": "CREATE INDEX \"ProgressReport_learnerId_status_idx_a3fcc523\" ON \"public\".\"ProgressReport\" (\"learnerId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReport_learnerId_status_idx_a3fcc523\" exists on \"ProgressReport\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReport_learnerId_status_idx_a3fcc523\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReport\"",
+          "btree",
+          "[\"learnerId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportBatch.ProgressReportBatch_generatedById_idx_d83f6a87",
+    "label": "Create index \"ProgressReportBatch_generatedById_idx_d83f6a87\" on \"ProgressReportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportBatch_generatedById_idx_d83f6a87",
+        "table": "ProgressReportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportBatch_generatedById_idx_d83f6a87\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportBatch_generatedById_idx_d83f6a87\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportBatch_generatedById_idx_d83f6a87\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportBatch_generatedById_idx_d83f6a87\"",
+        "sql": "CREATE INDEX \"ProgressReportBatch_generatedById_idx_d83f6a87\" ON \"public\".\"ProgressReportBatch\" (\"generatedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportBatch_generatedById_idx_d83f6a87\" exists on \"ProgressReportBatch\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportBatch_generatedById_idx_d83f6a87\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportBatch\"",
+          "btree",
+          "[\"generatedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportBatch.ProgressReportBatch_status_generatedAt_idx_48663870",
+    "label": "Create index \"ProgressReportBatch_status_generatedAt_idx_48663870\" on \"ProgressReportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportBatch_status_generatedAt_idx_48663870",
+        "table": "ProgressReportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportBatch_status_generatedAt_idx_48663870\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportBatch_status_generatedAt_idx_48663870\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportBatch_status_generatedAt_idx_48663870\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportBatch_status_generatedAt_idx_48663870\"",
+        "sql": "CREATE INDEX \"ProgressReportBatch_status_generatedAt_idx_48663870\" ON \"public\".\"ProgressReportBatch\" (\"status\", \"generatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportBatch_status_generatedAt_idx_48663870\" exists on \"ProgressReportBatch\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportBatch_status_generatedAt_idx_48663870\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportBatch\"",
+          "btree",
+          "[\"status\",\"generatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportBatch.ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd",
+    "label": "Create index \"ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd\" on \"ProgressReportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd",
+        "table": "ProgressReportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd\"",
+        "sql": "CREATE INDEX \"ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd\" ON \"public\".\"ProgressReportBatch\" (\"teachingClassId\", \"generatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd\" exists on \"ProgressReportBatch\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportBatch\"",
+          "btree",
+          "[\"teachingClassId\",\"generatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportBatch.ProgressReportBatch_teachingClassId_idx_754daa83",
+    "label": "Create index \"ProgressReportBatch_teachingClassId_idx_754daa83\" on \"ProgressReportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportBatch_teachingClassId_idx_754daa83",
+        "table": "ProgressReportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportBatch_teachingClassId_idx_754daa83\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportBatch_teachingClassId_idx_754daa83\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportBatch_teachingClassId_idx_754daa83\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportBatch_teachingClassId_idx_754daa83\"",
+        "sql": "CREATE INDEX \"ProgressReportBatch_teachingClassId_idx_754daa83\" ON \"public\".\"ProgressReportBatch\" (\"teachingClassId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportBatch_teachingClassId_idx_754daa83\" exists on \"ProgressReportBatch\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportBatch_teachingClassId_idx_754daa83\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportBatch\"",
+          "btree",
+          "[\"teachingClassId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportBatch.prb_period_dates_idx",
+    "label": "Create index \"prb_period_dates_idx\" on \"ProgressReportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "prb_period_dates_idx",
+        "table": "ProgressReportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"prb_period_dates_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"prb_period_dates_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"prb_period_dates_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"prb_period_dates_idx\"",
+        "sql": "CREATE INDEX \"prb_period_dates_idx\" ON \"public\".\"ProgressReportBatch\" (\"periodType\", \"periodStart\", \"periodEnd\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"prb_period_dates_idx\" exists on \"ProgressReportBatch\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"prb_period_dates_idx\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportBatch\"",
+          "btree",
+          "[\"periodType\",\"periodStart\",\"periodEnd\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportDelivery.ProgressReportDelivery_reportId_idx_d163019e",
+    "label": "Create index \"ProgressReportDelivery_reportId_idx_d163019e\" on \"ProgressReportDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDelivery_reportId_idx_d163019e",
+        "table": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDelivery_reportId_idx_d163019e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_reportId_idx_d163019e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDelivery_reportId_idx_d163019e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportDelivery_reportId_idx_d163019e\"",
+        "sql": "CREATE INDEX \"ProgressReportDelivery_reportId_idx_d163019e\" ON \"public\".\"ProgressReportDelivery\" (\"reportId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDelivery_reportId_idx_d163019e\" exists on \"ProgressReportDelivery\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_reportId_idx_d163019e\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportDelivery\"",
+          "btree",
+          "[\"reportId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportDelivery.ProgressReportDelivery_reportId_status_idx_79d493b7",
+    "label": "Create index \"ProgressReportDelivery_reportId_status_idx_79d493b7\" on \"ProgressReportDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDelivery_reportId_status_idx_79d493b7",
+        "table": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDelivery_reportId_status_idx_79d493b7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_reportId_status_idx_79d493b7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDelivery_reportId_status_idx_79d493b7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportDelivery_reportId_status_idx_79d493b7\"",
+        "sql": "CREATE INDEX \"ProgressReportDelivery_reportId_status_idx_79d493b7\" ON \"public\".\"ProgressReportDelivery\" (\"reportId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDelivery_reportId_status_idx_79d493b7\" exists on \"ProgressReportDelivery\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_reportId_status_idx_79d493b7\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportDelivery\"",
+          "btree",
+          "[\"reportId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportDelivery.ProgressReportDelivery_requestedById_createdAt_idx_760c8d91",
+    "label": "Create index \"ProgressReportDelivery_requestedById_createdAt_idx_760c8d91\" on \"ProgressReportDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDelivery_requestedById_createdAt_idx_760c8d91",
+        "table": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDelivery_requestedById_createdAt_idx_760c8d91\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_requestedById_createdAt_idx_760c8d91\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDelivery_requestedById_createdAt_idx_760c8d91\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportDelivery_requestedById_createdAt_idx_760c8d91\"",
+        "sql": "CREATE INDEX \"ProgressReportDelivery_requestedById_createdAt_idx_760c8d91\" ON \"public\".\"ProgressReportDelivery\" (\"requestedById\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDelivery_requestedById_createdAt_idx_760c8d91\" exists on \"ProgressReportDelivery\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_requestedById_createdAt_idx_760c8d91\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportDelivery\"",
+          "btree",
+          "[\"requestedById\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportDelivery.ProgressReportDelivery_requestedById_idx_f9a56c66",
+    "label": "Create index \"ProgressReportDelivery_requestedById_idx_f9a56c66\" on \"ProgressReportDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDelivery_requestedById_idx_f9a56c66",
+        "table": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDelivery_requestedById_idx_f9a56c66\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_requestedById_idx_f9a56c66\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDelivery_requestedById_idx_f9a56c66\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportDelivery_requestedById_idx_f9a56c66\"",
+        "sql": "CREATE INDEX \"ProgressReportDelivery_requestedById_idx_f9a56c66\" ON \"public\".\"ProgressReportDelivery\" (\"requestedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDelivery_requestedById_idx_f9a56c66\" exists on \"ProgressReportDelivery\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_requestedById_idx_f9a56c66\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportDelivery\"",
+          "btree",
+          "[\"requestedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportDelivery.ProgressReportDelivery_status_createdAt_idx_58610442",
+    "label": "Create index \"ProgressReportDelivery_status_createdAt_idx_58610442\" on \"ProgressReportDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDelivery_status_createdAt_idx_58610442",
+        "table": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDelivery_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_status_createdAt_idx_58610442\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDelivery_status_createdAt_idx_58610442\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportDelivery_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"ProgressReportDelivery_status_createdAt_idx_58610442\" ON \"public\".\"ProgressReportDelivery\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDelivery_status_createdAt_idx_58610442\" exists on \"ProgressReportDelivery\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDelivery_status_createdAt_idx_58610442\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportDelivery\"",
+          "btree",
+          "[\"status\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportDeliveryEvent.ProgressReportDeliveryEvent_actorUserId_idx_96dac96c",
+    "label": "Create index \"ProgressReportDeliveryEvent_actorUserId_idx_96dac96c\" on \"ProgressReportDeliveryEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDeliveryEvent_actorUserId_idx_96dac96c",
+        "table": "ProgressReportDeliveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDeliveryEvent_actorUserId_idx_96dac96c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent_actorUserId_idx_96dac96c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDeliveryEvent_actorUserId_idx_96dac96c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportDeliveryEvent_actorUserId_idx_96dac96c\"",
+        "sql": "CREATE INDEX \"ProgressReportDeliveryEvent_actorUserId_idx_96dac96c\" ON \"public\".\"ProgressReportDeliveryEvent\" (\"actorUserId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDeliveryEvent_actorUserId_idx_96dac96c\" exists on \"ProgressReportDeliveryEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent_actorUserId_idx_96dac96c\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportDeliveryEvent\"",
+          "btree",
+          "[\"actorUserId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportDeliveryEvent.ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738",
+    "label": "Create index \"ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738\" on \"ProgressReportDeliveryEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738",
+        "table": "ProgressReportDeliveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738\"",
+        "sql": "CREATE INDEX \"ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738\" ON \"public\".\"ProgressReportDeliveryEvent\" (\"actorUserId\", \"occurredAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738\" exists on \"ProgressReportDeliveryEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportDeliveryEvent\"",
+          "btree",
+          "[\"actorUserId\",\"occurredAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportDeliveryEvent.ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6",
+    "label": "Create index \"ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6\" on \"ProgressReportDeliveryEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6",
+        "table": "ProgressReportDeliveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6\"",
+        "sql": "CREATE INDEX \"ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6\" ON \"public\".\"ProgressReportDeliveryEvent\" (\"deliveryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6\" exists on \"ProgressReportDeliveryEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportDeliveryEvent\"",
+          "btree",
+          "[\"deliveryId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportDeliveryEvent.ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e",
+    "label": "Create index \"ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e\" on \"ProgressReportDeliveryEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e",
+        "table": "ProgressReportDeliveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e\"",
+        "sql": "CREATE INDEX \"ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e\" ON \"public\".\"ProgressReportDeliveryEvent\" (\"deliveryId\", \"occurredAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e\" exists on \"ProgressReportDeliveryEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportDeliveryEvent\"",
+          "btree",
+          "[\"deliveryId\",\"occurredAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProgressReportDeliveryEvent.ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5",
+    "label": "Create index \"ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5\" on \"ProgressReportDeliveryEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5",
+        "table": "ProgressReportDeliveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5\"",
+        "sql": "CREATE INDEX \"ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5\" ON \"public\".\"ProgressReportDeliveryEvent\" (\"eventType\", \"occurredAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5\" exists on \"ProgressReportDeliveryEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5\"",
+          "i",
+          "I",
+          "\"public\".\"ProgressReportDeliveryEvent\"",
+          "btree",
+          "[\"eventType\",\"occurredAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProgressReport.ProgressReport_batchId_fkey",
+    "label": "Add foreign key \"ProgressReport_batchId_fkey\" on \"ProgressReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProgressReport_batchId_fkey",
+        "table": "ProgressReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProgressReport_batchId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReport_batchId_fkey",
+          "public",
+          "\"public\".\"ProgressReport\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProgressReport_batchId_fkey\" on \"ProgressReport\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProgressReport_batchId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReport\"\nADD CONSTRAINT \"ProgressReport_batchId_fkey\"\nFOREIGN KEY (\"batchId\")\nREFERENCES \"public\".\"ProgressReportBatch\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProgressReport_batchId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProgressReport_batchId_fkey",
+          "public",
+          "\"public\".\"ProgressReport\"",
+          "f",
+          "[\"batchId\"]",
+          "\"public\".\"ProgressReportBatch\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProgressReport.ProgressReport_learnerId_fkey",
+    "label": "Add foreign key \"ProgressReport_learnerId_fkey\" on \"ProgressReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProgressReport_learnerId_fkey",
+        "table": "ProgressReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProgressReport_learnerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReport_learnerId_fkey",
+          "public",
+          "\"public\".\"ProgressReport\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProgressReport_learnerId_fkey\" on \"ProgressReport\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProgressReport_learnerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReport\"\nADD CONSTRAINT \"ProgressReport_learnerId_fkey\"\nFOREIGN KEY (\"learnerId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProgressReport_learnerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProgressReport_learnerId_fkey",
+          "public",
+          "\"public\".\"ProgressReport\"",
+          "f",
+          "[\"learnerId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProgressReportBatch.ProgressReportBatch_generatedById_fkey",
+    "label": "Add foreign key \"ProgressReportBatch_generatedById_fkey\" on \"ProgressReportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProgressReportBatch_generatedById_fkey",
+        "table": "ProgressReportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProgressReportBatch_generatedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReportBatch_generatedById_fkey",
+          "public",
+          "\"public\".\"ProgressReportBatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProgressReportBatch_generatedById_fkey\" on \"ProgressReportBatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProgressReportBatch_generatedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportBatch\"\nADD CONSTRAINT \"ProgressReportBatch_generatedById_fkey\"\nFOREIGN KEY (\"generatedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProgressReportBatch_generatedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProgressReportBatch_generatedById_fkey",
+          "public",
+          "\"public\".\"ProgressReportBatch\"",
+          "f",
+          "[\"generatedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProgressReportBatch.ProgressReportBatch_teachingClassId_fkey",
+    "label": "Add foreign key \"ProgressReportBatch_teachingClassId_fkey\" on \"ProgressReportBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProgressReportBatch_teachingClassId_fkey",
+        "table": "ProgressReportBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProgressReportBatch_teachingClassId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReportBatch_teachingClassId_fkey",
+          "public",
+          "\"public\".\"ProgressReportBatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProgressReportBatch_teachingClassId_fkey\" on \"ProgressReportBatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProgressReportBatch_teachingClassId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportBatch\"\nADD CONSTRAINT \"ProgressReportBatch_teachingClassId_fkey\"\nFOREIGN KEY (\"teachingClassId\")\nREFERENCES \"public\".\"TeachingClass\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProgressReportBatch_teachingClassId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProgressReportBatch_teachingClassId_fkey",
+          "public",
+          "\"public\".\"ProgressReportBatch\"",
+          "f",
+          "[\"teachingClassId\"]",
+          "\"public\".\"TeachingClass\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProgressReportDelivery.ProgressReportDelivery_reportId_fkey",
+    "label": "Add foreign key \"ProgressReportDelivery_reportId_fkey\" on \"ProgressReportDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProgressReportDelivery_reportId_fkey",
+        "table": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProgressReportDelivery_reportId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReportDelivery_reportId_fkey",
+          "public",
+          "\"public\".\"ProgressReportDelivery\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProgressReportDelivery_reportId_fkey\" on \"ProgressReportDelivery\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProgressReportDelivery_reportId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportDelivery\"\nADD CONSTRAINT \"ProgressReportDelivery_reportId_fkey\"\nFOREIGN KEY (\"reportId\")\nREFERENCES \"public\".\"ProgressReport\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProgressReportDelivery_reportId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProgressReportDelivery_reportId_fkey",
+          "public",
+          "\"public\".\"ProgressReportDelivery\"",
+          "f",
+          "[\"reportId\"]",
+          "\"public\".\"ProgressReport\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProgressReportDelivery.ProgressReportDelivery_requestedById_fkey",
+    "label": "Add foreign key \"ProgressReportDelivery_requestedById_fkey\" on \"ProgressReportDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProgressReportDelivery_requestedById_fkey",
+        "table": "ProgressReportDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProgressReportDelivery_requestedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReportDelivery_requestedById_fkey",
+          "public",
+          "\"public\".\"ProgressReportDelivery\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProgressReportDelivery_requestedById_fkey\" on \"ProgressReportDelivery\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProgressReportDelivery_requestedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportDelivery\"\nADD CONSTRAINT \"ProgressReportDelivery_requestedById_fkey\"\nFOREIGN KEY (\"requestedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProgressReportDelivery_requestedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProgressReportDelivery_requestedById_fkey",
+          "public",
+          "\"public\".\"ProgressReportDelivery\"",
+          "f",
+          "[\"requestedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProgressReportDeliveryEvent.ProgressReportDeliveryEvent_actorUserId_fkey",
+    "label": "Add foreign key \"ProgressReportDeliveryEvent_actorUserId_fkey\" on \"ProgressReportDeliveryEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProgressReportDeliveryEvent_actorUserId_fkey",
+        "table": "ProgressReportDeliveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProgressReportDeliveryEvent_actorUserId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReportDeliveryEvent_actorUserId_fkey",
+          "public",
+          "\"public\".\"ProgressReportDeliveryEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProgressReportDeliveryEvent_actorUserId_fkey\" on \"ProgressReportDeliveryEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProgressReportDeliveryEvent_actorUserId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportDeliveryEvent\"\nADD CONSTRAINT \"ProgressReportDeliveryEvent_actorUserId_fkey\"\nFOREIGN KEY (\"actorUserId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProgressReportDeliveryEvent_actorUserId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProgressReportDeliveryEvent_actorUserId_fkey",
+          "public",
+          "\"public\".\"ProgressReportDeliveryEvent\"",
+          "f",
+          "[\"actorUserId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProgressReportDeliveryEvent.ProgressReportDeliveryEvent_deliveryId_fkey",
+    "label": "Add foreign key \"ProgressReportDeliveryEvent_deliveryId_fkey\" on \"ProgressReportDeliveryEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProgressReportDeliveryEvent_deliveryId_fkey",
+        "table": "ProgressReportDeliveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProgressReportDeliveryEvent_deliveryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProgressReportDeliveryEvent_deliveryId_fkey",
+          "public",
+          "\"public\".\"ProgressReportDeliveryEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProgressReportDeliveryEvent_deliveryId_fkey\" on \"ProgressReportDeliveryEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProgressReportDeliveryEvent_deliveryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProgressReportDeliveryEvent\"\nADD CONSTRAINT \"ProgressReportDeliveryEvent_deliveryId_fkey\"\nFOREIGN KEY (\"deliveryId\")\nREFERENCES \"public\".\"ProgressReportDelivery\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProgressReportDeliveryEvent_deliveryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProgressReportDeliveryEvent_deliveryId_fkey",
+          "public",
+          "\"public\".\"ProgressReportDeliveryEvent\"",
+          "f",
+          "[\"deliveryId\"]",
+          "\"public\".\"ProgressReportDelivery\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

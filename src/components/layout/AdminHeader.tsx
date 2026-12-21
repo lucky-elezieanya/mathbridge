@@ -3,6 +3,7 @@ import { LayoutDashboard } from 'lucide-react'
 import LogoutButton from '@/components/admin/LogoutButton'
 import BackButton from './BackButton'
 import { getCurrentAdmin } from '@/lib/auth'
+import Link from 'next/link'
 
 
 export default function AdminHeader() {
@@ -85,7 +86,10 @@ async function AdminHeaderContent() {
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center justify-end">
+          <div className="flex shrink-0 items-center gap-4 justify-end">
+          <div className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600">
+            <Link href="/admin">Dashboard</Link> 
+            </div>  
             <BackButton />
           </div>
         </div>

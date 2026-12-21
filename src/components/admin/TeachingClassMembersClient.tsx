@@ -1,6 +1,6 @@
 
 "use client";
-
+import DeleteConfirmationModal from "@/components/admin/shared/DeleteConfirmationModal";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -132,6 +132,7 @@ export default function TeachingClassMembersClient({
 
   const [members, setMembers] = useState<Member[]>([]);
   const [learners, setLearners] = useState<Learner[]>([]);
+  const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [learnersLoading, setLearnersLoading] = useState(true);
@@ -365,46 +366,41 @@ export default function TeachingClassMembersClient({
     }
   }
 
-  async function removeLearner(userId: string) {
-    const confirmed = window.confirm(
-      "Remove this learner from the teaching class? Their account and programme enrolment will remain unchanged.",
+ async function removeLearner(userId: string) {
+  setProcessingId(userId);
+  setError("");
+  setMessage("");
+
+  try {
+    const response = await fetch(
+      `/api/admin/teaching-classes/${classId}/members/${userId}`,
+      {
+        method: "PATCH",
+      },
     );
 
-    if (!confirmed) return;
+    const data = await response.json();
 
-    setProcessingId(userId);
-    setError("");
-    setMessage("");
-
-    try {
-      const response = await fetch(
-        `/api/admin/teaching-classes/${classId}/members/${userId}`,
-        {
-          method: "PATCH",
-        },
+    if (!response.ok) {
+      throw new Error(
+        getErrorMessage(data, "Unable to remove learner."),
       );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          getErrorMessage(data, "Unable to remove learner."),
-        );
-      }
-
-      setMessage(data.message || "Learner removed successfully.");
-
-      await refreshMembers();
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to remove learner.",
-      );
-    } finally {
-      setProcessingId(null);
     }
+
+    setMessage(data.message || "Learner removed successfully.");
+    setMemberToRemove(null);
+
+    await refreshMembers();
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to remove learner.",
+    );
+  } finally {
+    setProcessingId(null);
   }
+}
 
   async function reactivateLearner(userId: string) {
     setProcessingId(userId);
@@ -864,19 +860,19 @@ export default function TeachingClassMembersClient({
                       </button>
 
                       {member.status === "active" ? (
-                        <button
-                          type="button"
-                          disabled={isProcessing}
-                          onClick={() => removeLearner(member.userId)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-                        >
-                          {isProcessing ? (
-                            <LoaderCircle className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <XCircle className="h-4 w-4" />
-                          )}
-                          Remove
-                        </button>
+                       <button
+                        type="button"
+                        disabled={isProcessing}
+                        onClick={() => setMemberToRemove(member)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                      >
+                        {isProcessing ? (
+                          <LoaderCircle className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <XCircle className="h-4 w-4" />
+                        )}
+                        Remove
+                      </button>
                       ) : (
                         <button
                           type="button"
@@ -952,6 +948,28 @@ export default function TeachingClassMembersClient({
               );
             })
           )}
+
+          {/* Delete Confirmation Modal */}
+          <DeleteConfirmationModal
+            isOpen={!!memberToRemove}
+            title="Remove learner from class?"
+            description="Are you sure you want to remove this learner from the teaching class?"
+            itemName={memberToRemove?.learner?.fullName ?? "Unavailable learner"}
+            itemDetails={memberToRemove?.learner?.email}
+            warningMessage="This will end the learner's active membership in this teaching class. The learner will no longer appear among active class members. Their account, programme enrolment, assessment attempts, and existing membership history will remain unchanged. You can reactivate their membership later, provided they still meet the enrolment requirements."
+            confirmLabel="Yes, remove learner"
+            cancelLabel="Keep learner"
+            isDeleting={
+              !!memberToRemove &&
+              processingId === memberToRemove.userId
+            }
+            onConfirm={() => {
+              if (memberToRemove) {
+                void removeLearner(memberToRemove.userId);
+              }
+            }}
+            onClose={() => setMemberToRemove(null)}
+          />
         </div>
       </section>
     </div>

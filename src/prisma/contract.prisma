@@ -1,5 +1,4 @@
 // use prisma-8
-
 // ============================================================
 // ENUMS
 // ============================================================
@@ -9,7 +8,6 @@ enum UserRole {
   ADMIN   = "admin"
   LEARNER = "learner"
 }
-
 
 enum QuestionDifficulty {
   @@type("pg/text@1")
@@ -52,6 +50,35 @@ enum AttemptStatus {
   SUBMITTED       = "submitted"
   EXPIRED         = "expired"
   ABANDONED       = "abandoned"
+}
+
+enum ProgressReportPeriodType {
+  @@type("pg/text@1")
+  WEEKLY  = "weekly"
+  MONTHLY = "monthly"
+}
+
+enum ProgressReportBatchStatus {
+  @@type("pg/text@1")
+  GENERATED      = "generated"
+  PARTIALLY_SENT = "partially_sent"
+  SENT           = "sent"
+}
+
+enum ProgressReportStatus {
+  @@type("pg/text@1")
+  GENERATED  = "generated"
+  NO_ACTIVITY = "no_activity"
+  SENT        = "sent"
+  FAILED      = "failed"
+}
+
+enum ProgressReportDeliveryStatus {
+  @@type("pg/text@1")
+  PENDING = "pending"
+  SENDING = "sending"
+  SENT    = "sent"
+  FAILED  = "failed"
 }
 
 // ============================================================
@@ -176,6 +203,7 @@ model TeachingClass {
   )
 
   memberships ClassMembership[]
+  progressReportBatches ProgressReportBatch[]
 
   createdAt temporal.CreatedAt
   updatedAt temporal.UpdatedAt
@@ -418,11 +446,28 @@ model User {
   emailVerifiedAt DateTime?
 
   learnerProfile LearnerProfile?
-  enrolments Enrollment[]
+  enrolments Enrollment[] @relation("EnrollmentLearner")
+  // Records administrators or system actors responsible for enrollment events.
+  enrollmentEvents EnrollmentEvent[] @relation("EnrollmentEventActor")
   attempts Attempt[]
+
+  // Records manually created by this administrator.
+  createdEnrollments Enrollment[] @relation("EnrollmentCreatedBy")
 
   createdQuestions Question[] @relation("QuestionAuthor")
   createdAssessments Assessment[] @relation("AssessmentCreator")
+
+  generatedProgressReportBatches ProgressReportBatch[]
+  @relation("ProgressReportBatchGenerator")
+
+  progressReports ProgressReport[]
+    @relation("ProgressReportLearner")
+
+  requestedProgressReportDeliveries ProgressReportDelivery[]
+    @relation("ProgressReportDeliveryRequester")
+
+  progressReportDeliveryEvents ProgressReportDeliveryEvent[]
+    @relation("ProgressReportDeliveryEventActor")
 
   createdAt temporal.CreatedAt
   updatedAt temporal.UpdatedAt
@@ -445,18 +490,39 @@ model LearnerProfile {
   updatedAt temporal.UpdatedAt
 }
 
-
 model Enrollment {
-  id Uuid @id @onCreate(uuid(7))
-
+  id          Uuid @id @onCreate(uuid(7))
   userId      Uuid
   programmeId Uuid
 
-  status String @default("active")
-  enrolledAt DateTime @default(now())
+  status      String @default("active")
+  enrolledAt  DateTime @default(now())
   completedAt DateTime?
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // How this enrollment was created.
+  // Values: "manual", "payment".
+  source String @default("manual")
+
+  // Payment information, when applicable.
+  paymentProvider  String?
+  paymentReference String? @unique
+  paymentAmount    Decimal(precision: 10, scale: 2)?
+  paymentCurrency  String?
+
+  // Admin responsible for manual enrollment.
+  // Null for automatic payment-triggered enrollment.
+  enrolledById Uuid?
+  enrolledBy   User? @relation(
+    "EnrollmentCreatedBy",
+    fields: [enrolledById],
+    references: [id],
+    onDelete: SetNull
+  )
+  events EnrollmentEvent[]
+
+  notes String?
+
+  user User @relation("EnrollmentLearner", fields: [userId], references: [id], onDelete: Cascade)
   programme Programme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
 
   createdAt temporal.CreatedAt
@@ -465,6 +531,45 @@ model Enrollment {
   @@unique([userId, programmeId])
   @@index([programmeId, status])
   @@index([userId, status])
+  @@index([source, status])
+}
+
+
+// Records the lifecycle and audit history of an enrollment.
+model EnrollmentEvent {
+  id           Uuid @id @onCreate(uuid(7))
+  enrollmentId Uuid
+
+  // created, reactivated, suspended, unsuspended,
+  // completed, cancelled.
+  eventType String
+
+  // manual, payment, system.
+  source String
+
+  occurredAt DateTime @default(now())
+
+  // Administrator or system actor responsible for the event.
+  // Null when no individual actor applies.
+  actorUserId Uuid?
+  actor User? @relation(
+    "EnrollmentEventActor",
+    fields: [actorUserId],
+    references: [id],
+    onDelete: SetNull
+  )
+
+  notes String?
+
+  enrollment Enrollment @relation(
+    fields: [enrollmentId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  @@index([enrollmentId, occurredAt])
+  @@index([actorUserId, occurredAt])
+  @@index([eventType, occurredAt])
 }
 
 
@@ -631,6 +736,8 @@ model AttemptQuestion {
   options AttemptQuestionOption[]
   media   AttemptQuestionMedia[]
   answer  AttemptAnswer?
+  topicIdSnapshot   Uuid?
+  topicNameSnapshot String?
 
   @@unique([attemptId, position])
 }
@@ -703,4 +810,181 @@ model AttemptAnswer {
 
   createdAt temporal.CreatedAt
   updatedAt temporal.UpdatedAt
+}
+
+model ProgressReportBatch {
+  id Uuid @id @onCreate(uuid(7))
+
+  teachingClassId Uuid
+
+  periodType  ProgressReportPeriodType
+  periodStart DateTime
+  periodEnd   DateTime
+
+  // Incremented when an administrator intentionally regenerates
+  // reports for the same class and reporting period.
+  version Int @default(1)
+
+  status ProgressReportBatchStatus @default(GENERATED)
+
+  learnerCount         Int @default(0)
+  generatedReportCount Int @default(0)
+  noActivityCount      Int @default(0)
+
+  generatedById Uuid?
+  generatedBy   User? @relation(
+    "ProgressReportBatchGenerator",
+    fields: [generatedById],
+    references: [id],
+    onDelete: SetNull
+  )
+
+  generatedAt DateTime @default(now())
+
+  teachingClass TeachingClass @relation(
+    fields: [teachingClassId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  reports ProgressReport[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([
+    teachingClassId,
+    periodType,
+    periodStart,
+    periodEnd,
+    version
+  ])
+
+  @@index([teachingClassId, generatedAt])
+  @@index([periodType, periodStart, periodEnd], map: "prb_period_dates_idx")
+  @@index([status, generatedAt])
+}
+
+model ProgressReport {
+  id Uuid @id @onCreate(uuid(7))
+
+  batchId   Uuid
+  learnerId Uuid
+
+  status ProgressReportStatus @default(GENERATED)
+
+  // Immutable snapshot of all report information.
+  reportData Json
+
+  // Generated PDF stored in object storage.
+  storageProvider String?
+  storageBucket   String?
+  storageKey      String?
+  mimeType        String?
+  fileSizeBytes   Int?
+  checksumSha256  String?
+
+  generatedAt DateTime @default(now())
+
+  batch ProgressReportBatch @relation(
+    fields: [batchId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  learner User @relation(
+    "ProgressReportLearner",
+    fields: [learnerId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  deliveries ProgressReportDelivery[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([batchId, learnerId])
+  @@index([learnerId, generatedAt])
+  @@index([learnerId, status])
+  @@index([batchId, status])
+}
+
+model ProgressReportDelivery {
+  id Uuid @id @onCreate(uuid(7))
+
+  reportId Uuid
+
+  recipientEmail String
+
+  status ProgressReportDeliveryStatus @default(PENDING)
+
+  provider          String?
+  providerMessageId String?
+
+  // Prevents accidental duplicate processing.
+  idempotencyKey String @unique
+
+  attemptCount  Int @default(0)
+  lastAttemptAt DateTime?
+  sentAt        DateTime?
+
+  failureReason String?
+
+  requestedById Uuid?
+  requestedBy   User? @relation(
+    "ProgressReportDeliveryRequester",
+    fields: [requestedById],
+    references: [id],
+    onDelete: SetNull
+  )
+
+  report ProgressReport @relation(
+    fields: [reportId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  events ProgressReportDeliveryEvent[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([reportId, status])
+  @@index([status, createdAt])
+  @@index([requestedById, createdAt])
+}
+
+model ProgressReportDeliveryEvent {
+  id Uuid @id @onCreate(uuid(7))
+
+  deliveryId Uuid
+
+  eventType String
+  // Examples:
+  // pending, sending, sent, failed, retry_requested
+
+  occurredAt DateTime @default(now())
+
+  providerMessageId String?
+  message           String?
+  failureReason     String?
+
+  actorUserId Uuid?
+  actor User? @relation(
+    "ProgressReportDeliveryEventActor",
+    fields: [actorUserId],
+    references: [id],
+    onDelete: SetNull
+  )
+
+  delivery ProgressReportDelivery @relation(
+    fields: [deliveryId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  @@index([deliveryId, occurredAt])
+  @@index([actorUserId, occurredAt])
+  @@index([eventType, occurredAt])
 }

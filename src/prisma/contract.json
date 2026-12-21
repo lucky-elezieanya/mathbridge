@@ -60,6 +60,10 @@
       "model": "Enrollment",
       "namespace": "public"
     },
+    "EnrollmentEvent": {
+      "model": "EnrollmentEvent",
+      "namespace": "public"
+    },
     "ExamBody": {
       "model": "ExamBody",
       "namespace": "public"
@@ -86,6 +90,22 @@
     },
     "ProgrammeExamBody": {
       "model": "ProgrammeExamBody",
+      "namespace": "public"
+    },
+    "ProgressReport": {
+      "model": "ProgressReport",
+      "namespace": "public"
+    },
+    "ProgressReportBatch": {
+      "model": "ProgressReportBatch",
+      "namespace": "public"
+    },
+    "ProgressReportDelivery": {
+      "model": "ProgressReportDelivery",
+      "namespace": "public"
+    },
+    "ProgressReportDeliveryEvent": {
+      "model": "ProgressReportDeliveryEvent",
       "namespace": "public"
     },
     "Question": {
@@ -194,6 +214,78 @@
               {
                 "name": "ABANDONED",
                 "value": "abandoned"
+              }
+            ]
+          },
+          "ProgressReportBatchStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "GENERATED",
+                "value": "generated"
+              },
+              {
+                "name": "PARTIALLY_SENT",
+                "value": "partially_sent"
+              },
+              {
+                "name": "SENT",
+                "value": "sent"
+              }
+            ]
+          },
+          "ProgressReportDeliveryStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDING",
+                "value": "pending"
+              },
+              {
+                "name": "SENDING",
+                "value": "sending"
+              },
+              {
+                "name": "SENT",
+                "value": "sent"
+              },
+              {
+                "name": "FAILED",
+                "value": "failed"
+              }
+            ]
+          },
+          "ProgressReportPeriodType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "WEEKLY",
+                "value": "weekly"
+              },
+              {
+                "name": "MONTHLY",
+                "value": "monthly"
+              }
+            ]
+          },
+          "ProgressReportStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "GENERATED",
+                "value": "generated"
+              },
+              {
+                "name": "NO_ACTIVITY",
+                "value": "no_activity"
+              },
+              {
+                "name": "SENT",
+                "value": "sent"
+              },
+              {
+                "name": "FAILED",
+                "value": "failed"
               }
             ]
           },
@@ -1174,6 +1266,20 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "topicIdSnapshot": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "topicNameSnapshot": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -1278,6 +1384,12 @@
                 },
                 "questionId": {
                   "column": "questionId"
+                },
+                "topicIdSnapshot": {
+                  "column": "topicIdSnapshot"
+                },
+                "topicNameSnapshot": {
+                  "column": "topicNameSnapshot"
                 }
               },
               "namespaceId": "public",
@@ -2173,6 +2285,13 @@
                   }
                 }
               },
+              "enrolledById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -2180,10 +2299,56 @@
                   "kind": "scalar"
                 }
               },
+              "notes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "paymentAmount": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "paymentCurrency": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "paymentProvider": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "paymentReference": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "programmeId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -2213,6 +2378,37 @@
               }
             },
             "relations": {
+              "enrolledBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "enrolledById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "events": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "enrollmentId"
+                  ]
+                },
+                "to": {
+                  "model": "EnrollmentEvent",
+                  "namespace": "public"
+                }
+              },
               "programme": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -2257,11 +2453,32 @@
                 "enrolledAt": {
                   "column": "enrolledAt"
                 },
+                "enrolledById": {
+                  "column": "enrolledById"
+                },
                 "id": {
                   "column": "id"
                 },
+                "notes": {
+                  "column": "notes"
+                },
+                "paymentAmount": {
+                  "column": "paymentAmount"
+                },
+                "paymentCurrency": {
+                  "column": "paymentCurrency"
+                },
+                "paymentProvider": {
+                  "column": "paymentProvider"
+                },
+                "paymentReference": {
+                  "column": "paymentReference"
+                },
                 "programmeId": {
                   "column": "programmeId"
+                },
+                "source": {
+                  "column": "source"
                 },
                 "status": {
                   "column": "status"
@@ -2275,6 +2492,123 @@
               },
               "namespaceId": "public",
               "table": "Enrollment"
+            }
+          },
+          "EnrollmentEvent": {
+            "fields": {
+              "actorUserId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "enrollmentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "eventType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "occurredAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "actor": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "actorUserId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "enrollment": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "enrollmentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Enrollment",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actorUserId": {
+                  "column": "actorUserId"
+                },
+                "enrollmentId": {
+                  "column": "enrollmentId"
+                },
+                "eventType": {
+                  "column": "eventType"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "occurredAt": {
+                  "column": "occurredAt"
+                },
+                "source": {
+                  "column": "source"
+                }
+              },
+              "namespaceId": "public",
+              "table": "EnrollmentEvent"
             }
           },
           "ExamBody": {
@@ -3360,6 +3694,790 @@
               "table": "ProgrammeExamBody"
             }
           },
+          "ProgressReport": {
+            "fields": {
+              "batchId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "checksumSha256": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fileSizeBytes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "generatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "learnerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "mimeType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reportData": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ProgressReportStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "storageBucket": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "storageKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "storageProvider": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "batch": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "batchId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReportBatch",
+                  "namespace": "public"
+                }
+              },
+              "deliveries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "reportId"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReportDelivery",
+                  "namespace": "public"
+                }
+              },
+              "learner": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "learnerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "batchId": {
+                  "column": "batchId"
+                },
+                "checksumSha256": {
+                  "column": "checksumSha256"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "fileSizeBytes": {
+                  "column": "fileSizeBytes"
+                },
+                "generatedAt": {
+                  "column": "generatedAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "learnerId": {
+                  "column": "learnerId"
+                },
+                "mimeType": {
+                  "column": "mimeType"
+                },
+                "reportData": {
+                  "column": "reportData"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "storageBucket": {
+                  "column": "storageBucket"
+                },
+                "storageKey": {
+                  "column": "storageKey"
+                },
+                "storageProvider": {
+                  "column": "storageProvider"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ProgressReport"
+            }
+          },
+          "ProgressReportBatch": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "generatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "generatedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "generatedReportCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "learnerCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "noActivityCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "periodEnd": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "periodStart": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "periodType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ProgressReportPeriodType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ProgressReportBatchStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "teachingClassId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "generatedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "generatedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "reports": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "batchId"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReport",
+                  "namespace": "public"
+                }
+              },
+              "teachingClass": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "teachingClassId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "TeachingClass",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "generatedAt": {
+                  "column": "generatedAt"
+                },
+                "generatedById": {
+                  "column": "generatedById"
+                },
+                "generatedReportCount": {
+                  "column": "generatedReportCount"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "learnerCount": {
+                  "column": "learnerCount"
+                },
+                "noActivityCount": {
+                  "column": "noActivityCount"
+                },
+                "periodEnd": {
+                  "column": "periodEnd"
+                },
+                "periodStart": {
+                  "column": "periodStart"
+                },
+                "periodType": {
+                  "column": "periodType"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "teachingClassId": {
+                  "column": "teachingClassId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ProgressReportBatch"
+            }
+          },
+          "ProgressReportDelivery": {
+            "fields": {
+              "attemptCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "failureReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "idempotencyKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastAttemptAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "provider": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerMessageId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "recipientEmail": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reportId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "requestedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "sentAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ProgressReportDeliveryStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "events": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "deliveryId"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReportDeliveryEvent",
+                  "namespace": "public"
+                }
+              },
+              "report": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "reportId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReport",
+                  "namespace": "public"
+                }
+              },
+              "requestedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "requestedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "attemptCount": {
+                  "column": "attemptCount"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "failureReason": {
+                  "column": "failureReason"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "idempotencyKey": {
+                  "column": "idempotencyKey"
+                },
+                "lastAttemptAt": {
+                  "column": "lastAttemptAt"
+                },
+                "provider": {
+                  "column": "provider"
+                },
+                "providerMessageId": {
+                  "column": "providerMessageId"
+                },
+                "recipientEmail": {
+                  "column": "recipientEmail"
+                },
+                "reportId": {
+                  "column": "reportId"
+                },
+                "requestedById": {
+                  "column": "requestedById"
+                },
+                "sentAt": {
+                  "column": "sentAt"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ProgressReportDelivery"
+            }
+          },
+          "ProgressReportDeliveryEvent": {
+            "fields": {
+              "actorUserId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "deliveryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "eventType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "failureReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "message": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "occurredAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "providerMessageId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "actor": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "actorUserId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "delivery": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "deliveryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReportDelivery",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actorUserId": {
+                  "column": "actorUserId"
+                },
+                "deliveryId": {
+                  "column": "deliveryId"
+                },
+                "eventType": {
+                  "column": "eventType"
+                },
+                "failureReason": {
+                  "column": "failureReason"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "message": {
+                  "column": "message"
+                },
+                "occurredAt": {
+                  "column": "occurredAt"
+                },
+                "providerMessageId": {
+                  "column": "providerMessageId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ProgressReportDeliveryEvent"
+            }
+          },
           "Question": {
             "fields": {
               "createdAt": {
@@ -4314,6 +5432,21 @@
                   "model": "Programme",
                   "namespace": "public"
                 }
+              },
+              "progressReportBatches": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "teachingClassId"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReportBatch",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -4674,6 +5807,21 @@
                   "namespace": "public"
                 }
               },
+              "createdEnrollments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "enrolledById"
+                  ]
+                },
+                "to": {
+                  "model": "Enrollment",
+                  "namespace": "public"
+                }
+              },
               "createdQuestions": {
                 "cardinality": "1:N",
                 "on": {
@@ -4686,6 +5834,21 @@
                 },
                 "to": {
                   "model": "Question",
+                  "namespace": "public"
+                }
+              },
+              "enrollmentEvents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actorUserId"
+                  ]
+                },
+                "to": {
+                  "model": "EnrollmentEvent",
                   "namespace": "public"
                 }
               },
@@ -4704,6 +5867,21 @@
                   "namespace": "public"
                 }
               },
+              "generatedProgressReportBatches": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "generatedById"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReportBatch",
+                  "namespace": "public"
+                }
+              },
               "learnerProfile": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -4717,6 +5895,51 @@
                 },
                 "to": {
                   "model": "LearnerProfile",
+                  "namespace": "public"
+                }
+              },
+              "progressReportDeliveryEvents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actorUserId"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReportDeliveryEvent",
+                  "namespace": "public"
+                }
+              },
+              "progressReports": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "learnerId"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReport",
+                  "namespace": "public"
+                }
+              },
+              "requestedProgressReportDeliveries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "requestedById"
+                  ]
+                },
+                "to": {
+                  "model": "ProgressReportDelivery",
                   "namespace": "public"
                 }
               }
@@ -5639,6 +6862,16 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "topicIdSnapshot": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "topicNameSnapshot": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -6490,14 +7723,57 @@
                     "precision": 3
                   }
                 },
+                "enrolledById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "notes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "paymentAmount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "paymentCurrency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "paymentProvider": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "paymentReference": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "programmeId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "manual"
+                  },
                   "nullable": false
                 },
                 "status": {
@@ -6524,6 +7800,26 @@
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Enrollment_enrolledById_idx_de13f8ed"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "enrolledById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Enrollment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
                 {
                   "index": {
                     "name": "Enrollment_programmeId_idx_40326e44"
@@ -6568,6 +7864,14 @@
               "indexes": [
                 {
                   "columns": [
+                    "enrolledById"
+                  ],
+                  "name": "Enrollment_enrolledById_idx_de13f8ed",
+                  "prefix": "Enrollment_enrolledById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "programmeId"
                   ],
                   "name": "Enrollment_programmeId_idx_40326e44",
@@ -6581,6 +7885,15 @@
                   ],
                   "name": "Enrollment_programmeId_status_idx_8bf434b8",
                   "prefix": "Enrollment_programmeId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "source",
+                    "status"
+                  ],
+                  "name": "Enrollment_source_status_idx_312e0a43",
+                  "prefix": "Enrollment_source_status_idx",
                   "unique": false
                 },
                 {
@@ -6609,11 +7922,155 @@
               "uniques": [
                 {
                   "columns": [
+                    "paymentReference"
+                  ]
+                },
+                {
+                  "columns": [
                     "userId",
                     "programmeId"
                   ]
                 }
               ]
+            },
+            "EnrollmentEvent": {
+              "columns": {
+                "actorUserId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "enrollmentId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "eventType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "notes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "occurredAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "EnrollmentEvent_actorUserId_idx_96dac96c"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "actorUserId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "EnrollmentEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "EnrollmentEvent_enrollmentId_idx_ee5e79c5"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "enrollmentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "EnrollmentEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Enrollment"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actorUserId"
+                  ],
+                  "name": "EnrollmentEvent_actorUserId_idx_96dac96c",
+                  "prefix": "EnrollmentEvent_actorUserId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "actorUserId",
+                    "occurredAt"
+                  ],
+                  "name": "EnrollmentEvent_actorUserId_occurredAt_idx_8d9e9738",
+                  "prefix": "EnrollmentEvent_actorUserId_occurredAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "enrollmentId"
+                  ],
+                  "name": "EnrollmentEvent_enrollmentId_idx_ee5e79c5",
+                  "prefix": "EnrollmentEvent_enrollmentId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "enrollmentId",
+                    "occurredAt"
+                  ],
+                  "name": "EnrollmentEvent_enrollmentId_occurredAt_idx_27f597f5",
+                  "prefix": "EnrollmentEvent_enrollmentId_occurredAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "eventType",
+                    "occurredAt"
+                  ],
+                  "name": "EnrollmentEvent_eventType_occurredAt_idx_d85e1cc5",
+                  "prefix": "EnrollmentEvent_eventType_occurredAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "ExamBody": {
               "columns": {
@@ -7422,6 +8879,800 @@
                 "columns": [
                   "programmeId",
                   "examBodyId"
+                ]
+              },
+              "uniques": []
+            },
+            "ProgressReport": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('generated', 'no_activity', 'sent', 'failed')",
+                  "name": "ProgressReport_status_check_329aaea2",
+                  "prefix": "ProgressReport_status_check"
+                }
+              ],
+              "columns": {
+                "batchId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "checksumSha256": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fileSizeBytes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "generatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "learnerId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "mimeType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "reportData": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "generated"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ProgressReportStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "storageBucket": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "storageKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "storageProvider": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ProgressReport_batchId_idx_84d4b0b9"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "batchId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReport"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReportBatch"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ProgressReport_learnerId_idx_a2f7d5dc"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "learnerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReport"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "batchId"
+                  ],
+                  "name": "ProgressReport_batchId_idx_84d4b0b9",
+                  "prefix": "ProgressReport_batchId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "batchId",
+                    "status"
+                  ],
+                  "name": "ProgressReport_batchId_status_idx_a1ac997b",
+                  "prefix": "ProgressReport_batchId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "learnerId",
+                    "generatedAt"
+                  ],
+                  "name": "ProgressReport_learnerId_generatedAt_idx_d265b678",
+                  "prefix": "ProgressReport_learnerId_generatedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "learnerId"
+                  ],
+                  "name": "ProgressReport_learnerId_idx_a2f7d5dc",
+                  "prefix": "ProgressReport_learnerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "learnerId",
+                    "status"
+                  ],
+                  "name": "ProgressReport_learnerId_status_idx_a3fcc523",
+                  "prefix": "ProgressReport_learnerId_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "batchId",
+                    "learnerId"
+                  ]
+                }
+              ]
+            },
+            "ProgressReportBatch": {
+              "checks": [
+                {
+                  "expression": "\"periodType\" IN ('weekly', 'monthly')",
+                  "name": "ProgressReportBatch_periodType_check_bfb1e023",
+                  "prefix": "ProgressReportBatch_periodType_check"
+                },
+                {
+                  "expression": "\"status\" IN ('generated', 'partially_sent', 'sent')",
+                  "name": "ProgressReportBatch_status_check_2bd0979e",
+                  "prefix": "ProgressReportBatch_status_check"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "generatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "generatedById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "generatedReportCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "learnerCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "noActivityCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "periodEnd": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "periodStart": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "periodType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ProgressReportPeriodType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "generated"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ProgressReportBatchStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "teachingClassId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ProgressReportBatch_generatedById_idx_d83f6a87"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "generatedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReportBatch"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ProgressReportBatch_teachingClassId_idx_754daa83"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "teachingClassId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReportBatch"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TeachingClass"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "generatedById"
+                  ],
+                  "name": "ProgressReportBatch_generatedById_idx_d83f6a87",
+                  "prefix": "ProgressReportBatch_generatedById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "generatedAt"
+                  ],
+                  "name": "ProgressReportBatch_status_generatedAt_idx_48663870",
+                  "prefix": "ProgressReportBatch_status_generatedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "teachingClassId",
+                    "generatedAt"
+                  ],
+                  "name": "ProgressReportBatch_teachingClassId_generatedAt_idx_ff530cbd",
+                  "prefix": "ProgressReportBatch_teachingClassId_generatedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "teachingClassId"
+                  ],
+                  "name": "ProgressReportBatch_teachingClassId_idx_754daa83",
+                  "prefix": "ProgressReportBatch_teachingClassId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "periodType",
+                    "periodStart",
+                    "periodEnd"
+                  ],
+                  "name": "prb_period_dates_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "teachingClassId",
+                    "periodType",
+                    "periodStart",
+                    "periodEnd",
+                    "version"
+                  ]
+                }
+              ]
+            },
+            "ProgressReportDelivery": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('pending', 'sending', 'sent', 'failed')",
+                  "name": "ProgressReportDelivery_status_check_57dbf97e",
+                  "prefix": "ProgressReportDelivery_status_check"
+                }
+              ],
+              "columns": {
+                "attemptCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "failureReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "idempotencyKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "lastAttemptAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "provider": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "providerMessageId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "recipientEmail": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "reportId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "requestedById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "sentAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ProgressReportDeliveryStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ProgressReportDelivery_reportId_idx_d163019e"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "reportId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReportDelivery"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReport"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ProgressReportDelivery_requestedById_idx_f9a56c66"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "requestedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReportDelivery"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "reportId"
+                  ],
+                  "name": "ProgressReportDelivery_reportId_idx_d163019e",
+                  "prefix": "ProgressReportDelivery_reportId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "reportId",
+                    "status"
+                  ],
+                  "name": "ProgressReportDelivery_reportId_status_idx_79d493b7",
+                  "prefix": "ProgressReportDelivery_reportId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "requestedById",
+                    "createdAt"
+                  ],
+                  "name": "ProgressReportDelivery_requestedById_createdAt_idx_760c8d91",
+                  "prefix": "ProgressReportDelivery_requestedById_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "requestedById"
+                  ],
+                  "name": "ProgressReportDelivery_requestedById_idx_f9a56c66",
+                  "prefix": "ProgressReportDelivery_requestedById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "createdAt"
+                  ],
+                  "name": "ProgressReportDelivery_status_createdAt_idx_58610442",
+                  "prefix": "ProgressReportDelivery_status_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "idempotencyKey"
+                  ]
+                }
+              ]
+            },
+            "ProgressReportDeliveryEvent": {
+              "columns": {
+                "actorUserId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "deliveryId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "eventType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "failureReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "message": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "occurredAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "providerMessageId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ProgressReportDeliveryEvent_actorUserId_idx_96dac96c"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "actorUserId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReportDeliveryEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "deliveryId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReportDeliveryEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProgressReportDelivery"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actorUserId"
+                  ],
+                  "name": "ProgressReportDeliveryEvent_actorUserId_idx_96dac96c",
+                  "prefix": "ProgressReportDeliveryEvent_actorUserId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "actorUserId",
+                    "occurredAt"
+                  ],
+                  "name": "ProgressReportDeliveryEvent_actorUserId_occurredAt_idx_8d9e9738",
+                  "prefix": "ProgressReportDeliveryEvent_actorUserId_occurredAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "deliveryId"
+                  ],
+                  "name": "ProgressReportDeliveryEvent_deliveryId_idx_ebc950f6",
+                  "prefix": "ProgressReportDeliveryEvent_deliveryId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "deliveryId",
+                    "occurredAt"
+                  ],
+                  "name": "ProgressReportDeliveryEvent_deliveryId_occurredAt_idx_9afad96e",
+                  "prefix": "ProgressReportDeliveryEvent_deliveryId_occurredAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "eventType",
+                    "occurredAt"
+                  ],
+                  "name": "ProgressReportDeliveryEvent_eventType_occurredAt_idx_d85e1cc5",
+                  "prefix": "ProgressReportDeliveryEvent_eventType_occurredAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
                 ]
               },
               "uniques": []
@@ -8492,6 +10743,39 @@
                 "abandoned"
               ]
             },
+            "ProgressReportBatchStatus": {
+              "kind": "valueSet",
+              "values": [
+                "generated",
+                "partially_sent",
+                "sent"
+              ]
+            },
+            "ProgressReportDeliveryStatus": {
+              "kind": "valueSet",
+              "values": [
+                "pending",
+                "sending",
+                "sent",
+                "failed"
+              ]
+            },
+            "ProgressReportPeriodType": {
+              "kind": "valueSet",
+              "values": [
+                "weekly",
+                "monthly"
+              ]
+            },
+            "ProgressReportStatus": {
+              "kind": "valueSet",
+              "values": [
+                "generated",
+                "no_activity",
+                "sent",
+                "failed"
+              ]
+            },
             "QuestionDifficulty": {
               "kind": "valueSet",
               "values": [
@@ -8522,10 +10806,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6997f7237f40846eb2a91f1570af4f757e35eea535fdc26fc154663dddcc9433"
+    "storageHash": "e50e66dfe16be092d60bd9ba9ec100d11bb15863f90722252da04edaa4bedba6"
   },
   "execution": {
-    "executionHash": "bd66607e5074e40383b59a87cf5dd6594d8e7f0bd40ed128fae26ae979d197a9",
+    "executionHash": "42da8244c72985f0f7146b9b407ec6a8072982ac3d7f93dc9b81f843a93aed87",
     "mutations": {
       "defaults": [
         {
@@ -8861,6 +11145,17 @@
         },
         {
           "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "EnrollmentEvent",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
             "id": "timestampNow",
             "kind": "generator",
             "params": {
@@ -9086,6 +11381,155 @@
           "ref": {
             "entry": "Programme",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ProgressReport",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProgressReport",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ProgressReport",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ProgressReportBatch",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProgressReportBatch",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ProgressReportBatch",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ProgressReportDelivery",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProgressReportDelivery",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ProgressReportDelivery",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProgressReportDeliveryEvent",
+            "field": "id",
             "namespace": "public"
           }
         },

@@ -1,3 +1,4 @@
+
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -13,9 +14,9 @@ import {
   Layers,
   BadgeDollarSign,
   School,
+  UserCheck,
 } from "lucide-react";
 import { getCurrentAdmin } from "@/lib/auth";
-import { connection } from "next/server";
 
 const sections = [
   {
@@ -67,6 +68,13 @@ const sections = [
     icon: UsersRound,
   },
   {
+    title: "Enrollment Management",
+    description:
+      "Enroll learners into programmes, manage enrollment statuses and review enrollment history.",
+    href: "/admin/enrollments",
+    icon: UserCheck,
+  },
+  {
     title: "Assessments",
     description: "Manage quizzes and examination practice.",
     href: "/admin/assessments",
@@ -93,7 +101,7 @@ function AdminDashboardSkeleton() {
         <div className="mb-8 h-8 w-64 animate-pulse rounded bg-slate-200" />
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 10 }).map((_, index) => (
+          {Array.from({ length: sections.length }).map((_, index) => (
             <div
               key={index}
               className="h-52 animate-pulse rounded-xl border border-slate-200 bg-white"
@@ -114,7 +122,6 @@ export default function AdminDashboardPage() {
 }
 
 async function AdminDashboardContent() {
-  // await connection();
   const admin = await getCurrentAdmin();
 
   if (!admin) {

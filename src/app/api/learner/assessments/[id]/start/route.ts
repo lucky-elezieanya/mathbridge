@@ -263,6 +263,15 @@ export async function POST(
       (topic) => topic.topicId,
     );
 
+    const topics = await db.orm.public.Topic
+      .where((topic) => topic.id.in(topicIds))
+      .select("id", "name")
+      .all();
+
+    const topicNameMap = new Map(
+      topics.map((topic) => [topic.id, topic.name]),
+    );
+
     // Load curriculum mappings for the learner's class.
     let curriculumQuery = db.orm.public.CurriculumTopic
       .where({
@@ -563,16 +572,17 @@ const orderedQuestionsWithOptions = orderedQuestions.map(
       });
 
       await tx.orm.public.AttemptQuestion.createAll(
-        orderedQuestionsWithOptions.map(
-          (question, index) => ({
-            attemptId: attempt.id,
-            questionId: question.id,
-            position: index + 1,
-            promptSnapshot: question.prompt,
-            explanationSnapshot: question.explanation,
-            marksSnapshot: String(question.marks),
-          }),
-        ),
+        orderedQuestionsWithOptions.map((question, index) => ({
+          attemptId: attempt.id,
+          questionId: question.id,
+          position: index + 1,
+          promptSnapshot: question.prompt,
+          explanationSnapshot: question.explanation,
+          marksSnapshot: String(question.marks),
+          topicIdSnapshot: question.topicId,
+          topicNameSnapshot:
+            topicNameMap.get(question.topicId) ?? null,
+        })),
       );
 
       const attemptQuestions =
