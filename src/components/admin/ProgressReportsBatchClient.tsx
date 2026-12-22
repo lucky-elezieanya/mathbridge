@@ -12,9 +12,11 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Copy,
   Download,
   FileText,
   Loader2,
@@ -122,6 +124,17 @@ type Pagination = {
   nextPage: number | null;
 };
 
+type DeliveryEvent = {
+  id: string;
+  eventType: string;
+  occurredAt: string;
+  providerEventId: string | null;
+  providerMessageId: string | null;
+  message: string | null;
+  failureReason: string | null;
+  actorUserId: string | null;
+};
+
 type Delivery = {
   id: string;
   reportId: string;
@@ -135,6 +148,7 @@ type Delivery = {
   failureReason?: string | null;
   createdAt?: string;
   updatedAt?: string;
+  events?: DeliveryEvent[];
 };
 
 type DeliveryCounts = {
@@ -156,6 +170,7 @@ type DeliveryResponse = {
   missingDeliveryCount: number;
   statusCounts: DeliveryCounts;
   deliveries: Delivery[];
+  eventCount: number;
 };
 
 type ApiMessage = {
@@ -300,6 +315,253 @@ function SummaryCard({
   );
 }
 
+function getEventAppearance(eventType: string) {
+  const type = eventType.toLowerCase();
+
+  if (
+    type.includes("delivered") ||
+    type.includes("sent") ||
+    type.includes("accepted")
+  ) {
+    return {
+      icon: CheckCircle2,
+      color: "text-green-700",
+      background: "bg-green-100",
+      border: "border-green-200",
+      label: "Success",
+    };
+  }
+
+  if (
+    type.includes("failed") ||
+    type.includes("bounced") ||
+    type.includes("recovery")
+  ) {
+    return {
+      icon: AlertCircle,
+      color: "text-red-700",
+      background: "bg-red-100",
+      border: "border-red-200",
+      label: "Attention",
+    };
+  }
+
+  if (
+    type.includes("uncertain") ||
+    type.includes("unknown")
+  ) {
+    return {
+      icon: ShieldAlert,
+      color: "text-amber-800",
+      background: "bg-amber-100",
+      border: "border-amber-200",
+      label: "Review",
+    };
+  }
+
+  if (
+    type.includes("retry") ||
+    type.includes("pending")
+  ) {
+    return {
+      icon: RotateCcw,
+      color: "text-blue-700",
+      background: "bg-blue-100",
+      border: "border-blue-200",
+      label: "Activity",
+    };
+  }
+
+  return {
+    icon: Mail,
+    color: "text-muted-foreground",
+    background: "bg-muted",
+    border: "border-border",
+    label: "Event",
+  };
+}
+
+function formatEventName(eventType: string) {
+  return eventType
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function DeliveryTimeline({
+  delivery,
+}: {
+  delivery: Delivery;
+}) {
+  const events = delivery.events ?? [];
+
+  const copyReference = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // Clipboard access may be unavailable in some browser contexts.
+    }
+  };
+
+  if (events.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed bg-muted/20 p-5 text-center">
+        <Clock className="mx-auto h-6 w-6 text-muted-foreground" />
+        <p className="mt-2 text-sm font-medium">
+          No delivery activity yet
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Events will appear here as this report moves through the email delivery process.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border bg-background p-4 sm:p-5">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h4 className="text-sm font-semibold">
+            Delivery activity
+          </h4>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Complete audit history for this learner's report.
+          </p>
+        </div>
+
+        <span className="rounded-full border bg-muted px-3 py-1 text-xs font-medium tabular-nums">
+          {events.length} {events.length === 1 ? "event" : "events"}
+        </span>
+      </div>
+
+      <div className="relative space-y-0">
+        {events.map((event, index) => {
+          const appearance = getEventAppearance(event.eventType);
+          const Icon = appearance.icon;
+          const isLast = index === events.length - 1;
+
+          return (
+            <div
+              key={event.id}
+              className="relative flex gap-3 pb-6 last:pb-0"
+            >
+              {!isLast && (
+                <div className="absolute bottom-0 left-[15px] top-8 w-px bg-border" />
+              )}
+
+              <div
+                className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${appearance.background}`}
+              >
+                <Icon className={`h-4 w-4 ${appearance.color}`} />
+              </div>
+
+              <div className="min-w-0 flex-1 rounded-lg border bg-card p-3">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-semibold">
+                        {formatEventName(event.eventType)}
+                      </p>
+
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${appearance.color} ${appearance.background} ${appearance.border}`}
+                      >
+                        {appearance.label}
+                      </span>
+                    </div>
+
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {formatDate(event.occurredAt, true)}
+                    </p>
+                  </div>
+                </div>
+
+                {event.message && (
+                  <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
+                    {event.message}
+                  </p>
+                )}
+
+                {event.failureReason && (
+                  <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                    <p className="font-semibold">
+                      Failure details
+                    </p>
+                    <p className="mt-1 break-words">
+                      {event.failureReason}
+                    </p>
+                  </div>
+                )}
+
+                {(event.providerEventId ||
+                  event.providerMessageId ||
+                  event.actorUserId) && (
+                  <div className="mt-3 space-y-2 border-t pt-3">
+                    {event.providerMessageId && (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                            Provider message ID
+                          </p>
+                          <p className="mt-0.5 break-all font-mono text-xs">
+                            {event.providerMessageId}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void copyReference(event.providerMessageId!)
+                          }
+                          title="Copy provider message ID"
+                          aria-label="Copy provider message ID"
+                          className="rounded-md border p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+
+                    {event.providerEventId && (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                            Provider event ID
+                          </p>
+                          <p className="mt-0.5 break-all font-mono text-xs">
+                            {event.providerEventId}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void copyReference(event.providerEventId!)
+                          }
+                          title="Copy provider event ID"
+                          aria-label="Copy provider event ID"
+                          className="rounded-md border p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+
+                    {event.actorUserId && (
+                      <p className="break-all text-xs text-muted-foreground">
+                        Admin actor: {event.actorUserId}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function ProgressReportsBatchClient({
   batchId,
 }: {
@@ -349,6 +611,8 @@ export default function ProgressReportsBatchClient({
     null,
   );
   const [page, setPage] = useState(1);
+  const [expandedDeliveryIds, setExpandedDeliveryIds] =
+  useState<string[]>([]);
 
   const deliveryByReportId = useMemo(
     () =>
@@ -452,7 +716,16 @@ export default function ProgressReportsBatchClient({
     },
     [batchId],
   );
-
+const toggleDeliveryTimeline = useCallback(
+  (deliveryId: string) => {
+    setExpandedDeliveryIds((current) =>
+      current.includes(deliveryId)
+        ? current.filter((id) => id !== deliveryId)
+        : [...current, deliveryId],
+    );
+  },
+  [],
+);
   const refreshAll = useCallback(async () => {
     setActionError("");
     setNotice("");
@@ -955,7 +1228,7 @@ Only choose OK if you have verified that no email was accepted. If the outcome i
         <button
           type="button"
           onClick={() => void refreshAll()}
-          disabled={isBusy || deliveryLoading}
+          disabled={isBusy || loading || deliveryLoading}
           className="inline-flex items-center justify-center gap-2 rounded-lg border bg-background px-4 py-2.5 text-sm font-medium transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw
@@ -1243,7 +1516,9 @@ Only choose OK if you have verified that no email was accepted. If the outcome i
               const uncertainRetryBusy =
                 action === "retry-uncertain" &&
                 busyDeliveryId === delivery?.id;
-
+              const timelineExpanded = delivery
+            ? expandedDeliveryIds.includes(delivery.id)
+            : false;
               return (
                 <article
                   key={report.id}
@@ -1407,6 +1682,51 @@ Only choose OK if you have verified that no email was accepted. If the outcome i
                       Delivery is still being processed. Do not retry until its outcome is reconciled.
                     </p>
                   )}
+                  {delivery && (
+  <div className="overflow-hidden rounded-xl border bg-card">
+    <button
+      type="button"
+      onClick={() => toggleDeliveryTimeline(delivery.id)}
+      aria-expanded={timelineExpanded}
+      className="flex w-full items-center justify-between gap-3 p-3 text-left transition hover:bg-muted/50 sm:p-4"
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <Clock className="h-4 w-4" />
+        </div>
+
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">
+            Email activity history
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {delivery.events?.length ?? 0} recorded event(s)
+            {" · "}
+            {delivery.attemptCount} email attempt(s)
+          </p>
+        </div>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
+          {timelineExpanded ? "Hide history" : "View history"}
+        </span>
+
+        <ChevronDown
+          className={`h-4 w-4 text-muted-foreground transition-transform ${
+            timelineExpanded ? "rotate-180" : ""
+          }`}
+        />
+      </div>
+    </button>
+
+    {timelineExpanded && (
+      <div className="border-t bg-muted/10 p-3 sm:p-4">
+        <DeliveryTimeline delivery={delivery} />
+      </div>
+    )}
+  </div>
+)}
 
                   {!delivery && (
                     <p className="text-xs text-amber-700">

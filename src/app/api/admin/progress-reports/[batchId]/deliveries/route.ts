@@ -95,7 +95,7 @@ async function getDeliveryEvents(deliveryIds: string[]) {
       "failureReason",
       "actorUserId",
     )
-    .orderBy("occurredAt", "asc")
+    .orderBy((event) => event.occurredAt.asc())
     .all();
 }
 
