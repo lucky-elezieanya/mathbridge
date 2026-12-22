@@ -2,6 +2,7 @@
 import { Resend } from "resend";
 
 type SendProgressReportEmailInput = {
+  deliveryId: string;
   recipientEmail: string;
   learnerName: string;
   className: string;
@@ -65,21 +66,37 @@ export async function sendProgressReportEmail(
     throw new Error("RESEND_FROM_EMAIL is not configured.");
   }
 
+  const deliveryId = input.deliveryId.trim();
   const recipientEmail = input.recipientEmail.trim();
   const learnerName = input.learnerName.trim();
   const className = input.className.trim();
   const periodLabel = input.periodLabel.trim();
   const idempotencyKey = input.idempotencyKey.trim();
 
-  if (!recipientEmail || !learnerName || !className || !periodLabel) {
-    throw new Error("Required progress report email details are missing.");
+  if (
+    !deliveryId ||
+    !recipientEmail ||
+    !learnerName ||
+    !className ||
+    !periodLabel
+  ) {
+    throw new Error(
+      "Required progress report email details are missing.",
+    );
+  }
+
+  if (deliveryId.length > 256) {
+    throw new Error("The delivery ID is too long.");
   }
 
   if (!idempotencyKey || idempotencyKey.length > 256) {
     throw new Error("A valid email idempotency key is required.");
   }
 
-  if (!(input.pdfBytes instanceof Uint8Array) || input.pdfBytes.length === 0) {
+  if (
+    !(input.pdfBytes instanceof Uint8Array) ||
+    input.pdfBytes.length === 0
+  ) {
     throw new Error("The progress report PDF is empty or invalid.");
   }
 
@@ -180,6 +197,12 @@ export async function sendProgressReportEmail(
       subject,
       html,
       text,
+      tags: [
+        {
+          name: "delivery_id",
+          value: deliveryId,
+        },
+      ],
       attachments: [
         {
           filename,
@@ -195,7 +218,10 @@ export async function sendProgressReportEmail(
 
   if (error) {
     console.error("Resend progress report email error:", error);
-    throw new Error(error.message || "Unable to send progress report email.");
+
+    throw new Error(
+      error.message || "Unable to send progress report email.",
+    );
   }
 
   if (!data?.id) {

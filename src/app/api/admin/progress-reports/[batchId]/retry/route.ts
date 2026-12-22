@@ -84,9 +84,8 @@ export async function POST(
       // The conditional update prevents a concurrent request
       // from resetting a delivery that has already changed state.
       const plan = db.sql.public.ProgressReportDelivery
-        .update((record, fns) => ({
+       .update((record, fns) => ({
           status: fns.raw`'pending'`.returns("pg/text@1"),
-          failureReason: null,
         }))
         .where((record, fns) =>
           fns.and(
@@ -102,6 +101,13 @@ export async function POST(
       if (updated.length === 0) {
         skippedCount += 1;
         continue;
+      }
+      if (updated.length > 0) {
+        await db.orm.public.ProgressReportDelivery
+          .where({ id: delivery.id })
+          .update({
+            failureReason: null,
+          });
       }
 
       retriedCount += 1;

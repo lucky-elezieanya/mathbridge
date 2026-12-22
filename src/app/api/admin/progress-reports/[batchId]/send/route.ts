@@ -373,14 +373,15 @@ export async function POST(
         );
 
         const result = await sendProgressReportEmail({
-          recipientEmail: delivery.recipientEmail,
-          learnerName,
-          className,
-          periodLabel,
-          pdfBytes,
-          filename: makePdfFilename(learnerName),
-          idempotencyKey: delivery.idempotencyKey,
-        });
+        deliveryId: delivery.id,
+        recipientEmail: delivery.recipientEmail,
+        learnerName,
+        className,
+        periodLabel,
+        pdfBytes,
+        filename: makePdfFilename(learnerName),
+        idempotencyKey: delivery.idempotencyKey,
+      });
 
         providerMessageId = result.providerMessageId;
       } catch (error) {

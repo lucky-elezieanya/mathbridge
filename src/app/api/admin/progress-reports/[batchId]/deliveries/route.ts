@@ -200,16 +200,16 @@ export async function POST(
 
     for (const delivery of deliveries) {
       switch (delivery.status) {
-        case "PENDING":
+        case "pending":
           statusCounts.pending += 1;
           break;
-        case "SENDING":
+        case "sending":
           statusCounts.sending += 1;
           break;
-        case "SENT":
+        case "sent":
           statusCounts.sent += 1;
           break;
-        case "FAILED":
+        case "failed":
           statusCounts.failed += 1;
           break;
       }
