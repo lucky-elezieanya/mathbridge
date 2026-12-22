@@ -23,6 +23,20 @@ export default function AttemptResultsPage({
   );
 }
 
+function isAttemptExpired(
+  status: string,
+  expiresAt: Date | string | null,
+  nowMs: number,
+): boolean {
+  if (status === "expired") return true;
+  if (status !== "in_progress" || expiresAt === null) return false;
+  return new Date(expiresAt).getTime() <= nowMs;
+}
+
+async function getCurrentTimestampMs(): Promise<number> {
+  return Date.now();
+}
+
 async function AttemptResultsContent({
   params,
 }: PageProps) {
@@ -53,13 +67,12 @@ async function AttemptResultsContent({
     notFound();
   }
 
-  const isExpired =
-    attempt.status === "expired" ||
-    (
-      attempt.status === "in_progress" &&
-      attempt.expiresAt !== null &&
-      new Date(attempt.expiresAt).getTime() <= Date.now()
-    );
+  const nowMs = await getCurrentTimestampMs();
+  const isExpired = isAttemptExpired(
+    attempt.status,
+    attempt.expiresAt,
+    nowMs,
+  );
 
   if (attempt.status === "in_progress" && !isExpired) {
     redirect(`/learner/attempts/${attempt.id}`);

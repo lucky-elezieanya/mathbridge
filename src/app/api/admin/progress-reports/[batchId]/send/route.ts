@@ -73,8 +73,6 @@ function getPeriodLabel(snapshot: ReportSnapshot): string {
     throw new Error("The report has invalid reporting dates.");
   }
 
-  // The reporting period has an exclusive end.
-  // Subtract one millisecond to display its final included date.
   const finalIncludedDate = new Date(end.getTime() - 1);
 
   const formatter = new Intl.DateTimeFormat("en-NG", {
@@ -113,39 +111,9 @@ function getErrorMessage(error: unknown): string {
   return message.slice(0, 1000);
 }
 
-async function recordDeliveryFailure(
-  deliveryId: string,
-  adminId: string,
-  reason: string,
-): Promise<void> {
-  try {
-    await db.orm.public.ProgressReportDelivery
-      .where({ id: deliveryId })
-      .update({
-        status: "failed",
-        failureReason: reason,
-      });
-
-    await db.orm.public.ProgressReportDeliveryEvent.create({
-      deliveryId,
-      eventType: "failed",
-      message: "Progress report email delivery failed.",
-      failureReason: reason,
-      actorUserId: adminId,
-    });
-  } catch (error) {
-    console.error(
-      `Unable to record failure for delivery ${deliveryId}:`,
-      error,
-    );
-  }
-}
-
 async function claimDelivery(
   deliveryId: string,
 ): Promise<{ id: string; attemptCount: number } | null> {
-  // Atomically claim only a pending delivery.
-  // PostgreSQL increments attemptCount directly.
   const plan = db.sql.public.ProgressReportDelivery
     .update((delivery, fns) => ({
       status: fns.raw`'sending'`.returns("pg/text@1"),
@@ -168,6 +136,142 @@ async function claimDelivery(
   const claimed = await db.query(plan);
 
   return claimed[0] ?? null;
+}
+
+/**
+ * Records a failure that is known to have happened before
+ * the email provider was called.
+ *
+ * The conditional update prevents this operation from
+ * overwriting a delivery already reconciled by a webhook.
+ */
+async function recordKnownFailure(
+  deliveryId: string,
+  adminId: string,
+  reason: string,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.orm.public.ProgressReportDelivery
+      .where({
+        id: deliveryId,
+        status: "sending",
+      })
+      .update({
+        status: "failed",
+        failureReason: reason,
+      });
+
+    await tx.orm.public.ProgressReportDeliveryEvent.create({
+      deliveryId,
+      eventType: "failed",
+      message:
+        "Progress report preparation failed before the email provider was called.",
+      failureReason: reason,
+      actorUserId: adminId,
+    });
+  });
+}
+
+/**
+ * A provider request exception does not prove that the email
+ * was rejected. Keep the delivery in sending so that the
+ * recovery and webhook reconciliation processes can resolve it.
+ */
+async function recordUncertainOutcome(
+  deliveryId: string,
+  adminId: string,
+  reason: string,
+): Promise<void> {
+  await db.orm.public.ProgressReportDeliveryEvent.create({
+    deliveryId,
+    eventType: "provider_outcome_unknown",
+    message:
+      "The email provider request returned an error. The email may have been accepted, so the delivery remains in sending pending reconciliation.",
+    failureReason: reason,
+    actorUserId: adminId,
+  });
+}
+
+/**
+ * Persist provider acceptance without overwriting a confirmed
+ * failure already recorded by a webhook.
+ */
+async function recordProviderAcceptance(
+  deliveryId: string,
+  providerMessageId: string,
+  adminId: string,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.orm.public.ProgressReportDelivery
+      .where({
+        id: deliveryId,
+        status: "sending",
+      })
+      .update({
+        status: "sent",
+        provider: "resend",
+        providerMessageId,
+        sentAt: new Date(),
+        failureReason: null,
+      });
+
+    await tx.orm.public.ProgressReportDeliveryEvent.create({
+      deliveryId,
+      eventType: "sent",
+      providerMessageId,
+      message: "Resend accepted the progress report email.",
+      actorUserId: adminId,
+    });
+  });
+}
+
+async function synchronizeBatchStatus(
+  batchId: string,
+  reportIds: string[],
+): Promise<{
+  deliveryCounts: Record<DeliveryStatus, number>;
+  batchStatus: "generated" | "partially_sent" | "sent";
+}> {
+  const deliveries = await db.orm.public.ProgressReportDelivery
+    .where((delivery) => delivery.reportId.in(reportIds))
+    .select("status")
+    .all();
+
+  const deliveryCounts: Record<DeliveryStatus, number> = {
+    pending: 0,
+    sending: 0,
+    sent: 0,
+    failed: 0,
+  };
+
+  for (const delivery of deliveries) {
+    const status = delivery.status as DeliveryStatus;
+
+    if (Object.prototype.hasOwnProperty.call(deliveryCounts, status)) {
+      deliveryCounts[status] += 1;
+    }
+  }
+
+  let batchStatus: "generated" | "partially_sent" | "sent" =
+    "generated";
+
+  if (
+    deliveries.length === reportIds.length &&
+    deliveryCounts.sent === reportIds.length
+  ) {
+    batchStatus = "sent";
+  } else if (deliveryCounts.sent > 0) {
+    batchStatus = "partially_sent";
+  }
+
+  await db.orm.public.ProgressReportBatch
+    .where({ id: batchId })
+    .update({ status: batchStatus });
+
+  return {
+    deliveryCounts,
+    batchStatus,
+  };
 }
 
 export async function POST(
@@ -237,11 +341,9 @@ export async function POST(
         "recipientEmail",
         "status",
         "idempotencyKey",
-        "attemptCount",
       )
       .all();
 
-    // Every report must have a prepared delivery record.
     if (deliveries.length !== reports.length) {
       return errorResponse(
         "Some reports have not been prepared for delivery. Prepare deliveries before sending.",
@@ -258,13 +360,23 @@ export async function POST(
     );
 
     if (pendingDeliveries.length === 0) {
+      const {
+        deliveryCounts,
+        batchStatus,
+      } = await synchronizeBatchStatus(batchId, reportIds);
+
       return NextResponse.json({
         message: "There are no pending report deliveries.",
         batchId,
         processedCount: 0,
         sentCount: 0,
         failedCount: 0,
+        uncertainCount: 0,
         skippedCount: 0,
+        remainingPendingCount: deliveryCounts.pending,
+        hasMore: deliveryCounts.pending > 0,
+        deliveryCounts,
+        batchStatus,
       });
     }
 
@@ -275,6 +387,7 @@ export async function POST(
 
     let sentCount = 0;
     let failedCount = 0;
+    let uncertainCount = 0;
     let skippedCount = 0;
 
     for (const delivery of deliveryBatch) {
@@ -285,7 +398,8 @@ export async function POST(
         continue;
       }
 
-      // Claim the delivery before doing any external work.
+      // Claim only a pending delivery. Concurrent requests cannot
+      // claim the same delivery successfully.
       const claimed = await claimDelivery(delivery.id);
 
       if (!claimed) {
@@ -306,20 +420,30 @@ export async function POST(
           error,
         );
 
-        await recordDeliveryFailure(
-          delivery.id,
-          admin.id,
-          "Unable to record the sending event.",
-        );
+        try {
+          await recordKnownFailure(
+            delivery.id,
+            admin.id,
+            "Unable to record the sending event.",
+          );
+        } catch (failureError) {
+          console.error(
+            `Unable to record failure for ${delivery.id}:`,
+            failureError,
+          );
+        }
 
         failedCount += 1;
         continue;
       }
 
-      let providerMessageId: string;
+      let learnerName: string;
+      let className: string;
+      let periodLabel: string;
+      let pdfBytes: Uint8Array;
 
-      // Failures before or during the provider request are recorded
-      // as failed. The same idempotency key is reused on retry.
+      // All preparation happens before calling Resend.
+      // These failures are known not to have sent an email.
       try {
         if (
           report.storageProvider !== "neon" ||
@@ -348,15 +472,15 @@ export async function POST(
           throw new Error("Invalid progress report snapshot.");
         }
 
-        const learnerName = snapshot.learner?.fullName;
+        const snapshotLearnerName = snapshot.learner?.fullName;
         const snapshotEmail = snapshot.learner?.email;
-        const className = snapshot.class?.name;
+        const snapshotClassName = snapshot.class?.name;
 
         if (
-          typeof learnerName !== "string" ||
-          !learnerName.trim() ||
-          typeof className !== "string" ||
-          !className.trim() ||
+          typeof snapshotLearnerName !== "string" ||
+          !snapshotLearnerName.trim() ||
+          typeof snapshotClassName !== "string" ||
+          !snapshotClassName.trim() ||
           typeof snapshotEmail !== "string" ||
           snapshotEmail.trim().toLowerCase() !==
             delivery.recipientEmail.trim().toLowerCase()
@@ -366,126 +490,129 @@ export async function POST(
           );
         }
 
-        const periodLabel = getPeriodLabel(snapshot);
+        learnerName = snapshotLearnerName;
+        className = snapshotClassName;
+        periodLabel = getPeriodLabel(snapshot);
 
-        const pdfBytes = await downloadStorageObject(
-          report.storageKey,
-        );
-
-        const result = await sendProgressReportEmail({
-        deliveryId: delivery.id,
-        recipientEmail: delivery.recipientEmail,
-        learnerName,
-        className,
-        periodLabel,
-        pdfBytes,
-        filename: makePdfFilename(learnerName),
-        idempotencyKey: delivery.idempotencyKey,
-      });
-
-        providerMessageId = result.providerMessageId;
+        pdfBytes = await downloadStorageObject(report.storageKey);
       } catch (error) {
         const reason = getErrorMessage(error);
 
         console.error(
-          `Progress report email failed for ${delivery.id}:`,
+          `Progress report preparation failed for ${delivery.id}:`,
           error,
         );
 
-        await recordDeliveryFailure(
-          delivery.id,
-          admin.id,
-          reason,
-        );
+        try {
+          await recordKnownFailure(
+            delivery.id,
+            admin.id,
+            reason,
+          );
+        } catch (failureError) {
+          console.error(
+            `Unable to persist preparation failure for ${delivery.id}:`,
+            failureError,
+          );
+        }
 
         failedCount += 1;
         continue;
       }
 
-      // The provider accepted the email. Persist success separately
-      // so a database error cannot incorrectly mark it as failed.
-      try {
-        await db.orm.public.ProgressReportDelivery
-          .where({ id: delivery.id })
-          .update({
-            status: "sent",
-            provider: "resend",
-            providerMessageId,
-            sentAt: new Date(),
-            failureReason: null,
-          });
+      // Keep the provider call isolated. Any exception here has
+      // an uncertain outcome and must not trigger an automatic retry.
+      let providerMessageId: string;
 
-        sentCount += 1;
+      try {
+        const result = await sendProgressReportEmail({
+          deliveryId: delivery.id,
+          recipientEmail: delivery.recipientEmail,
+          learnerName,
+          className,
+          periodLabel,
+          pdfBytes,
+          filename: makePdfFilename(learnerName),
+          idempotencyKey: delivery.idempotencyKey,
+        });
+
+        providerMessageId = result.providerMessageId;
+
+        if (
+          typeof providerMessageId !== "string" ||
+          !providerMessageId.trim()
+        ) {
+          throw new Error(
+            "The email provider did not return a valid message ID.",
+          );
+        }
+      } catch (error) {
+        const reason = getErrorMessage(error);
+
+        console.error(
+          `Uncertain Resend outcome for delivery ${delivery.id}:`,
+          error,
+        );
 
         try {
-          await db.orm.public.ProgressReportDeliveryEvent.create({
-            deliveryId: delivery.id,
-            eventType: "sent",
-            providerMessageId,
-            message: "Resend accepted the progress report email.",
-            actorUserId: admin.id,
-          });
+          await recordUncertainOutcome(
+            delivery.id,
+            admin.id,
+            reason,
+          );
         } catch (eventError) {
           console.error(
-            `Email sent but success event could not be recorded for ${delivery.id}:`,
+            `Unable to record uncertain provider outcome for ${delivery.id}:`,
             eventError,
           );
         }
+
+        // Leave the delivery in sending. The recovery endpoint
+        // will flag it for administrator review after 15 minutes.
+        uncertainCount += 1;
+        continue;
+      }
+
+      // Resend returned a message ID. Persist the provider acceptance.
+      try {
+        await recordProviderAcceptance(
+          delivery.id,
+          providerMessageId,
+          admin.id,
+        );
+
+        sentCount += 1;
       } catch (persistenceError) {
-        // Do not mark this delivery failed: Resend already accepted
-        // the email. Leave it in SENDING for reconciliation.
         console.error(
-          `Email accepted but delivery state could not be saved for ${delivery.id}:`,
+          `Resend accepted email ${providerMessageId}, but its delivery state could not be saved for ${delivery.id}:`,
           persistenceError,
         );
 
-        failedCount += 1;
+        // Do not mark failed. A webhook can reconcile the state,
+        // or stale-delivery recovery can flag it for review.
+        uncertainCount += 1;
       }
     }
 
-    // Recalculate the batch status from the complete delivery state.
-    const finalDeliveries = await db.orm.public.ProgressReportDelivery
-      .where((delivery) => delivery.reportId.in(reportIds))
-      .select("status")
-      .all();
+    const {
+      deliveryCounts,
+      batchStatus,
+    } = await synchronizeBatchStatus(batchId, reportIds);
 
-    const finalStatusCounts: Record<DeliveryStatus, number> = {
-      pending: 0,
-      sending: 0,
-      sent: 0,
-      failed: 0,
-    };
-
-    for (const delivery of finalDeliveries) {
-      finalStatusCounts[delivery.status as DeliveryStatus] += 1;
-    }
-
-    let batchStatus: "generated" | "partially_sent" | "sent" =
-      "generated";
-
-    if (finalStatusCounts.sent === reports.length) {
-      batchStatus = "sent";
-    } else if (finalStatusCounts.sent > 0) {
-      batchStatus = "partially_sent";
-    }
-
-    await db.orm.public.ProgressReportBatch
-      .where({ id: batchId })
-      .update({ status: batchStatus });
-
-    const remainingPendingCount =
-      finalStatusCounts.pending;
+    const remainingPendingCount = deliveryCounts.pending;
 
     return NextResponse.json({
       message: "Progress report delivery processing completed.",
       batchId,
-      processedCount: sentCount + failedCount + skippedCount,
+      processedCount:
+        sentCount + failedCount + uncertainCount + skippedCount,
       sentCount,
       failedCount,
+      uncertainCount,
       skippedCount,
       remainingPendingCount,
       hasMore: remainingPendingCount > 0,
-      deliveryCounts: finalStatusCounts,
+      deliveryCounts,
       batchStatus,
     });
   } catch (error) {

@@ -251,6 +251,8 @@ const confirmation = allEligible
   }, [loadQuestions, search]);
 
 useEffect(() => {
+  const updateSelectedStatuses = async () => {
+
   if (!data) return;
 
   setSelectedStatuses((current) => ({
@@ -262,11 +264,16 @@ useEffect(() => {
       ]),
     ),
   }));
+}
+updateSelectedStatuses()
 }, [data]);
 
 useEffect(() => {
+  const updateSelectedIds = async () => {
   setSelectedIds([]); 
-  setActionMessage("");
+  setActionMessage(""); 
+  }
+  updateSelectedIds()
 }, [search, status, difficulty, topicId]);
 
   const allVisibleSelected =

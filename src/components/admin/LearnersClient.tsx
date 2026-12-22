@@ -309,7 +309,7 @@ export default function LearnersClient() {
                     Create learner account
                   </h2>
                   <p className="text-sm text-slate-500">
-                    Provide the learner's account details.
+                    Provide the learner&apos;s account details.
                   </p>
                 </div>
               </div>

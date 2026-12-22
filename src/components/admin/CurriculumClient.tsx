@@ -187,6 +187,13 @@ const [creatingParent, setCreatingParent] = useState(false);
     }
   }, []);
 
+  useEffect(() => {
+    const fetchOptions = async () => {
+      await loadOptions();
+    };
+    fetchOptions();
+  }, [loadOptions]);
+
   const loadCurriculum = useCallback(async () => {
     if (!classLevelId || !examBodyId) {
       setCurriculum([]);
@@ -230,15 +237,18 @@ const [creatingParent, setCreatingParent] = useState(false);
   }, [classLevelId, examBodyId, filterSubjectId]);
 
   useEffect(() => {
-    void loadOptions();
-  }, [loadOptions]);
+    const fetchCurriculum = async () => {
+      await loadCurriculum();
+    };
 
-  useEffect(() => {
-    void loadCurriculum();
+    fetchCurriculum();
   }, [loadCurriculum]);
 
   useEffect(() => {
-  setPage(1);
+    const updatePage = async() => {
+      setPage(1);
+    }
+    updatePage()
 }, [search, classLevelId, examBodyId, filterSubjectId]);
 
   const availableTopics = useMemo(() => {

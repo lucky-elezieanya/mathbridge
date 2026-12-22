@@ -15,6 +15,7 @@ import {
   BadgeDollarSign,
   School,
   UserCheck,
+  FileText,
 } from "lucide-react";
 import { getCurrentAdmin } from "@/lib/auth";
 
@@ -73,6 +74,13 @@ const sections = [
       "Enroll learners into programmes, manage enrollment statuses and review enrollment history.",
     href: "/admin/enrollments",
     icon: UserCheck,
+  },
+  {
+    title: "Progress Reports",
+    description:
+      "Generate learner progress reports, review PDF reports, send emails and manage delivery status.",
+    href: "/admin/progress-reports",
+    icon: FileText,
   },
   {
     title: "Assessments",

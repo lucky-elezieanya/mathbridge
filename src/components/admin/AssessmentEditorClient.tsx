@@ -138,7 +138,11 @@ const [activeTab, setActiveTab] = useState<EditorTab>("Details");
   }, [assessmentId]);
 
   useEffect(() => {
-    void loadData();
+    const fetchData = async () => {
+      await loadData();
+    };
+
+    void fetchData();
   }, [loadData]);
 
   async function handleSave(event: React.FormEvent<HTMLFormElement>) {

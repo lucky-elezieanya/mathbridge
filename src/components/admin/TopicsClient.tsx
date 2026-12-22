@@ -203,11 +203,19 @@ const loadData = useCallback(async () => {
 
 
   useEffect(() => {
-    void loadData();
+    const fetchData = async () => {
+      await loadData();
+    };
+
+    void fetchData();
   }, [loadData]);
 
 useEffect(() => {
-  setPage(1);
+  const updatePage = async () => {
+    setPage(1);
+  };
+
+  updatePage();
 }, [search, subjectFilter]);
 
   const parentTopicOptions = useMemo(() => {

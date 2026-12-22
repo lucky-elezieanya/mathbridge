@@ -106,18 +106,22 @@ export default function AssessmentTopicsClient({
   }, [assessmentId]);
 
   useEffect(() => {
-    void loadTopics();
+    const fetchTopics = async () => {
+      await loadTopics();
+    };
+
+    fetchTopics();
   }, [loadTopics]);
 
   function updateTopic(
     topicId: string,
-    updates: Partial<TopicDraft>,
+    updates: Partial<TopicDraft>
   ) {
     setTopics((current) =>
       current.map((topic) =>
         topic.topicId === topicId
           ? { ...topic, ...updates }
-          : topic,
+          : topic
       ),
     );
 
@@ -293,7 +297,7 @@ export default function AssessmentTopicsClient({
             No curriculum topics found
           </h3>
           <p className="mx-auto mt-1 max-w-md text-sm text-gray-500">
-            There are no topics available for this assessment's class,
+            There are no topics available for this assessment&apos;s class,
             subject and examination body. Check your curriculum setup.
           </p>
         </div>

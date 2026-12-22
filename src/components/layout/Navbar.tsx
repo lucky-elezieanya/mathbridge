@@ -38,7 +38,7 @@ export default function Navbar() {
 
         <nav className="hidden items-center gap-8 lg:flex">
           {navigation.map((item) => (
-            <a
+            <Link
               key={item.label}
               href={item.href}
               className={`text-sm font-medium transition hover:text-navy ${
@@ -48,17 +48,17 @@ export default function Navbar() {
               }`}
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className="hidden lg:block">
-          <a
+          <Link
             href="#contact"
             className="inline-flex items-center gap-2 rounded-lg bg-navy px-5 py-3 text-sm font-bold text-white transition hover:bg-navy-dark"
           >
             Enrol Now <ArrowRight size={16} />
-          </a>
+          </Link>
         </div>
 
         <button
@@ -80,23 +80,23 @@ export default function Navbar() {
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {navigation.map((item) => (
-              <a
+              <Link
                 key={item.label}
                 href={item.href}
                 onClick={closeMenu}
                 className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-navy"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
 
-            <a
+            <Link
               href="#contact"
               onClick={closeMenu}
               className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-navy px-5 py-3 font-bold text-white"
             >
               Enrol Now <ArrowRight size={16} />
-            </a>
+            </Link>
           </div>
         </nav>
       )}

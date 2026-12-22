@@ -139,7 +139,11 @@ export default function AssessmentSettingsClient({
   }, [assessmentId]);
 
   useEffect(() => {
-    void loadSettings();
+    const fetchSettings = async () => {
+      await loadSettings();
+    };
+
+    fetchSettings();
   }, [loadSettings]);
 
   function updateSetting<K extends keyof AssessmentSettings>(

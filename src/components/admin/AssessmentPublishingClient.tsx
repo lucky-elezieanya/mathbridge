@@ -25,9 +25,6 @@ type PublishingData = {
   selectionMode: "fixed" | "random";
 };
 
-type PublishingResponse = {
-  assessment: PublishingData;
-};
 
 type PublishingAction = "publish" | "unpublish" | "archive";
 
@@ -103,7 +100,11 @@ export default function AssessmentPublishingClient({
   }, [assessmentId]);
 
   useEffect(() => {
-    void loadAssessment();
+    const fetchAssessment = async () => {
+      await loadAssessment();
+    };
+
+    void fetchAssessment();
   }, [loadAssessment]);
 
   async function performAction(action: PublishingAction) {

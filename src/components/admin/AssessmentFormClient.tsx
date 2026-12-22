@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   BookOpen,
-  CheckCircle2,
   Clock3,
   FileText,
   Loader2,

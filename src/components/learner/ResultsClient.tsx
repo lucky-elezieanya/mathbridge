@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   Award, BookOpen,
   CheckCircle2,
-  Clock,
   FileQuestion,
   XCircle,
 } from "lucide-react";

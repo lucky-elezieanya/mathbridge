@@ -26,6 +26,9 @@ type DeliveryStatus =
   | "sent"
   | "failed";
 
+const RECOVERY_FAILURE_REASON =
+  "The email sending operation exceeded the recovery timeout. Its delivery outcome is unknown. Check the Resend delivery history before retrying.";
+
 function errorResponse(message: string, status: number) {
   return NextResponse.json({ message }, { status });
 }
@@ -95,6 +98,81 @@ function getEventMessage(eventType: string): string {
   return messages[eventType] ?? "Resend email event received.";
 }
 
+async function syncBatchStatus(
+  deliveryId: string,
+): Promise<void> {
+  const delivery =
+    await db.orm.public.ProgressReportDelivery
+      .where({ id: deliveryId })
+      .select("reportId")
+      .first();
+
+  if (!delivery) {
+    throw new Error(
+      "Cannot synchronize batch status: delivery not found.",
+    );
+  }
+
+  const report = await db.orm.public.ProgressReport
+    .where({ id: delivery.reportId })
+    .select("batchId")
+    .first();
+
+  if (!report) {
+    throw new Error(
+      "Cannot synchronize batch status: report not found.",
+    );
+  }
+
+  const reports = await db.orm.public.ProgressReport
+    .where({ batchId: report.batchId })
+    .select("id")
+    .all();
+
+  if (reports.length === 0) {
+    return;
+  }
+
+  const reportIds = reports.map((item) => item.id);
+
+  const deliveries =
+    await db.orm.public.ProgressReportDelivery
+      .where((item) => item.reportId.in(reportIds))
+      .select("status")
+      .all();
+
+  const counts: Record<DeliveryStatus, number> = {
+    pending: 0,
+    sending: 0,
+    sent: 0,
+    failed: 0,
+  };
+
+  for (const item of deliveries) {
+    const status = item.status as DeliveryStatus;
+
+    if (Object.prototype.hasOwnProperty.call(counts, status)) {
+      counts[status] += 1;
+    }
+  }
+
+  let batchStatus: "generated" | "partially_sent" | "sent" =
+    "generated";
+
+  if (
+    deliveries.length === reports.length &&
+    counts.sent === reports.length
+  ) {
+    batchStatus = "sent";
+  } else if (counts.sent > 0) {
+    batchStatus = "partially_sent";
+  }
+
+  await db.orm.public.ProgressReportBatch
+    .where({ id: report.batchId })
+    .update({ status: batchStatus });
+}
+
 export async function POST(request: NextRequest) {
   try {
     const webhookSecret = process.env.RESEND_WEBHOOK_SECRET;
@@ -111,7 +189,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Preserve the original body for signature verification.
     const payloadText = await request.text();
 
     const svixId = request.headers.get("svix-id");
@@ -159,7 +236,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Ignore emails that were not created by our report service.
     const deliveryId = payload.data.tags?.delivery_id;
 
     if (!deliveryId) {
@@ -189,6 +265,9 @@ export async function POST(request: NextRequest) {
       eventType === "email.sent" ||
       eventType === "email.delivered";
 
+    const isDeliveryConfirmed =
+      eventType === "email.delivered";
+
     const isFailureEvent =
       eventType === "email.bounced" ||
       eventType === "email.failed";
@@ -207,6 +286,35 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const delivery =
+      await db.orm.public.ProgressReportDelivery
+        .where({ id: deliveryId })
+        .select("id")
+        .first();
+
+    if (!delivery) {
+      return errorResponse(
+        "Progress report delivery not found.",
+        404,
+      );
+    }
+
+    const existingEvent =
+      await db.orm.public.ProgressReportDeliveryEvent
+        .where({ providerEventId: svixId })
+        .select("id")
+        .first();
+
+    if (existingEvent) {
+      await syncBatchStatus(deliveryId);
+
+      return NextResponse.json({
+        success: true,
+        duplicate: true,
+        message: "Webhook event was already processed.",
+      });
+    }
+
     const failureReason = isFailureEvent
       ? getFailureReason(payload)
       : null;
@@ -215,8 +323,6 @@ export async function POST(request: NextRequest) {
 
     try {
       await db.transaction(async (tx) => {
-        // Recording the event and applying its state transition
-        // happen in the same transaction.
         await tx.orm.public.ProgressReportDeliveryEvent.create({
           deliveryId,
           providerEventId: svixId,
@@ -232,8 +338,6 @@ export async function POST(request: NextRequest) {
         };
 
         if (isAcceptedEvent) {
-          // Acceptance must never reverse a confirmed failure.
-          // Each update is conditional on the current database state.
           const acceptableStatuses: DeliveryStatus[] = [
             "pending",
             "sending",
@@ -252,9 +356,25 @@ export async function POST(request: NextRequest) {
                 failureReason: null,
               });
           }
+
+          // A confirmed delivery can resolve a recovery timeout.
+          // An email.sent event cannot do this because it does not
+          // confirm acceptance by the recipient's mail server.
+          if (isDeliveryConfirmed) {
+            await tx.orm.public.ProgressReportDelivery
+              .where({
+                id: deliveryId,
+                status: "failed",
+                failureReason: RECOVERY_FAILURE_REASON,
+              })
+              .update({
+                ...updateMetadata,
+                status: "sent",
+                sentAt: new Date(),
+                failureReason: null,
+              });
+          }
         } else if (isFailureEvent) {
-          // A later bounce or failure supersedes an earlier
-          // acceptance event.
           const failureStatuses: DeliveryStatus[] = [
             "pending",
             "sending",
@@ -274,15 +394,12 @@ export async function POST(request: NextRequest) {
               });
           }
         } else {
-          // Delayed and complaint events are recorded without
-          // changing the delivery status.
           await tx.orm.public.ProgressReportDelivery
             .where({ id: deliveryId })
             .update(updateMetadata);
         }
       });
     } catch (error) {
-      // A concurrent duplicate may have inserted this event first.
       const duplicate =
         await db.orm.public.ProgressReportDeliveryEvent
           .where({ providerEventId: svixId })
@@ -290,6 +407,8 @@ export async function POST(request: NextRequest) {
           .first();
 
       if (duplicate) {
+        await syncBatchStatus(deliveryId);
+
         return NextResponse.json({
           success: true,
           duplicate: true,
@@ -297,9 +416,10 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      // Do not acknowledge an event that was not persisted.
       throw error;
     }
+
+    await syncBatchStatus(deliveryId);
 
     return NextResponse.json({
       success: true,

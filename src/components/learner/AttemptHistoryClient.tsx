@@ -121,7 +121,11 @@ export default function AttemptHistoryClient() {
   }, []);
 
   useEffect(() => {
-    void loadHistory(1);
+    const fetchHistory = async () => {
+      await loadHistory(1);
+    };
+
+    fetchHistory();
   }, [loadHistory]);
 
   const completedCount = history.filter(

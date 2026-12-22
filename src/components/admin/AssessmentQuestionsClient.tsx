@@ -100,7 +100,11 @@ export default function AssessmentQuestionsClient({
   }, [assessmentId]);
 
   useEffect(() => {
-    void loadQuestions();
+    const fetchQuestions = async () => {
+      await loadQuestions();
+    };
+
+    fetchQuestions();
   }, [loadQuestions]);
 
   const topics = useMemo<TopicFilter[]>(() => {

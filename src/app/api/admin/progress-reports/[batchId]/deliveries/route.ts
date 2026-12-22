@@ -15,6 +15,12 @@ type ReportSnapshot = {
   };
 };
 
+type DeliveryStatus =
+  | "pending"
+  | "sending"
+  | "sent"
+  | "failed";
+
 function errorResponse(message: string, status: number) {
   return NextResponse.json({ message }, { status });
 }
@@ -47,6 +53,225 @@ function getRecipientEmail(reportData: unknown): string | null {
   return normalizedEmail;
 }
 
+async function getDeliveriesForReports(reportIds: string[]) {
+  if (reportIds.length === 0) {
+    return [];
+  }
+
+  return db.orm.public.ProgressReportDelivery
+    .where((delivery) => delivery.reportId.in(reportIds))
+    .select(
+      "id",
+      "reportId",
+      "recipientEmail",
+      "status",
+      "provider",
+      "providerMessageId",
+      "attemptCount",
+      "lastAttemptAt",
+      "sentAt",
+      "failureReason",
+      "createdAt",
+      "updatedAt",
+    )
+    .all();
+}
+
+async function getDeliveryEvents(deliveryIds: string[]) {
+  if (deliveryIds.length === 0) {
+    return [];
+  }
+
+  return db.orm.public.ProgressReportDeliveryEvent
+    .where((event) => event.deliveryId.in(deliveryIds))
+    .select(
+      "id",
+      "deliveryId",
+      "eventType",
+      "occurredAt",
+      "providerEventId",
+      "providerMessageId",
+      "message",
+      "failureReason",
+      "actorUserId",
+    )
+    .orderBy("occurredAt", "asc")
+    .all();
+}
+
+function getDeliveryStatusCounts(
+  deliveries: { status: string }[],
+): Record<DeliveryStatus, number> {
+  const counts: Record<DeliveryStatus, number> = {
+    pending: 0,
+    sending: 0,
+    sent: 0,
+    failed: 0,
+  };
+
+  for (const delivery of deliveries) {
+    if (
+      Object.prototype.hasOwnProperty.call(
+        counts,
+        delivery.status,
+      )
+    ) {
+      counts[delivery.status as DeliveryStatus] += 1;
+    }
+  }
+
+  return counts;
+}
+
+async function getBatchAndReportIds(batchId: string) {
+  const batch = await db.orm.public.ProgressReportBatch
+    .where({ id: batchId })
+    .select("id")
+    .first();
+
+  if (!batch) {
+    return null;
+  }
+
+  const reports = await db.orm.public.ProgressReport
+    .where({ batchId })
+    .select("id")
+    .all();
+
+  return {
+    batch,
+    reportIds: reports.map((report) => report.id),
+  };
+}
+
+/**
+ * Read delivery records and their complete audit history.
+ * This endpoint does not modify delivery records.
+ */
+export async function GET(
+  _request: NextRequest,
+  { params }: RouteContext,
+) {
+  try {
+    const admin = await getCurrentAdmin();
+
+    if (!admin) {
+      return errorResponse("Unauthorized.", 401);
+    }
+
+    const { batchId } = await params;
+
+    if (!batchId?.trim()) {
+      return errorResponse(
+        "A report batch ID is required.",
+        400,
+      );
+    }
+
+    const batchData = await getBatchAndReportIds(batchId);
+
+    if (!batchData) {
+      return errorResponse(
+        "Progress report batch not found.",
+        404,
+      );
+    }
+
+    const { reportIds } = batchData;
+
+    const deliveries = await getDeliveriesForReports(reportIds);
+
+    const deliveryIds = deliveries.map(
+      (delivery) => delivery.id,
+    );
+
+    const events = await getDeliveryEvents(deliveryIds);
+
+    const eventsByDeliveryId = new Map<
+      string,
+      typeof events
+    >();
+
+    for (const event of events) {
+      const existingEvents =
+        eventsByDeliveryId.get(event.deliveryId) ?? [];
+
+      existingEvents.push(event);
+
+      eventsByDeliveryId.set(
+        event.deliveryId,
+        existingEvents,
+      );
+    }
+
+    const statusCounts = getDeliveryStatusCounts(deliveries);
+
+    const deliveryReportIds = new Set(
+      deliveries.map((delivery) => delivery.reportId),
+    );
+
+    const missingDeliveryCount = reportIds.filter(
+      (reportId) => !deliveryReportIds.has(reportId),
+    ).length;
+
+    return NextResponse.json({
+      message:
+        "Progress report delivery records and event history retrieved successfully.",
+      batchId,
+      totalReports: reportIds.length,
+      deliveryCount: deliveries.length,
+      missingDeliveryCount,
+      statusCounts,
+      deliveries: deliveries.map((delivery) => ({
+        id: delivery.id,
+        reportId: delivery.reportId,
+        recipientEmail: delivery.recipientEmail,
+        status: delivery.status,
+        provider: delivery.provider,
+        providerMessageId: delivery.providerMessageId,
+        attemptCount: delivery.attemptCount,
+        lastAttemptAt: delivery.lastAttemptAt
+          ? new Date(delivery.lastAttemptAt).toISOString()
+          : null,
+        sentAt: delivery.sentAt
+          ? new Date(delivery.sentAt).toISOString()
+          : null,
+        failureReason: delivery.failureReason,
+        createdAt: new Date(delivery.createdAt).toISOString(),
+        updatedAt: new Date(delivery.updatedAt).toISOString(),
+        events: (eventsByDeliveryId.get(delivery.id) ?? []).map(
+          (event) => ({
+            id: event.id,
+            eventType: event.eventType,
+            occurredAt: new Date(
+              event.occurredAt,
+            ).toISOString(),
+            providerEventId: event.providerEventId,
+            providerMessageId: event.providerMessageId,
+            message: event.message,
+            failureReason: event.failureReason,
+            actorUserId: event.actorUserId,
+          }),
+        ),
+      })),
+      eventCount: events.length,
+    });
+  } catch (error) {
+    console.error(
+      "Progress report delivery retrieval error:",
+      error,
+    );
+
+    return errorResponse(
+      "Unable to retrieve progress report deliveries.",
+      500,
+    );
+  }
+}
+
+/**
+ * Prepare missing delivery records.
+ */
 export async function POST(
   request: NextRequest,
   { params }: RouteContext,
@@ -73,7 +298,6 @@ export async function POST(
       );
     }
 
-    // Verify that the report batch exists.
     const batch = await db.orm.public.ProgressReportBatch
       .where({ id: batchId })
       .select("id")
@@ -86,7 +310,6 @@ export async function POST(
       );
     }
 
-    // Retrieve report IDs and their immutable learner snapshots.
     const reports = await db.orm.public.ProgressReport
       .where({ batchId })
       .select("id", "reportData")
@@ -99,7 +322,7 @@ export async function POST(
       );
     }
 
-    // Resolve and validate every recipient before writing anything.
+    // Validate every recipient before creating any delivery records.
     const reportRecipients = reports.map((report) => ({
       reportId: report.id,
       recipientEmail: getRecipientEmail(report.reportData),
@@ -125,10 +348,9 @@ export async function POST(
 
     const reportIds = reports.map((report) => report.id);
 
-    // Find delivery records that have already been prepared.
     const existingDeliveries = await db.orm.public.ProgressReportDelivery
       .where((delivery) => delivery.reportId.in(reportIds))
-      .select("id", "reportId", "status")
+      .select("reportId")
       .all();
 
     const existingReportIds = new Set(
@@ -142,78 +364,72 @@ export async function POST(
     let createdCount = 0;
 
     if (missingDeliveries.length > 0) {
-      // Create delivery records and their initial audit events
-      // in one transaction.
-      await db.transaction(async (tx) => {
-        await tx.orm.public.ProgressReportDelivery.createAll(
-          missingDeliveries.map((item) => ({
-            reportId: item.reportId,
-            recipientEmail: item.recipientEmail!,
-            idempotencyKey: `progress-report:${item.reportId}`,
-            requestedById: admin.id,
-          })),
+      try {
+        await db.transaction(async (tx) => {
+          await tx.orm.public.ProgressReportDelivery.createAll(
+            missingDeliveries.map((item) => ({
+              reportId: item.reportId,
+              recipientEmail: item.recipientEmail!,
+              idempotencyKey: `progress-report:${item.reportId}`,
+              requestedById: admin.id,
+            })),
+          );
+
+          const createdDeliveries =
+            await tx.orm.public.ProgressReportDelivery
+              .where((delivery) =>
+                delivery.reportId.in(
+                  missingDeliveries.map((item) => item.reportId),
+                ),
+              )
+              .select("id", "reportId")
+              .all();
+
+          if (
+            createdDeliveries.length !== missingDeliveries.length
+          ) {
+            throw new Error(
+              "Unable to verify all newly prepared delivery records.",
+            );
+          }
+
+          await tx.orm.public.ProgressReportDeliveryEvent.createAll(
+            createdDeliveries.map((delivery) => ({
+              deliveryId: delivery.id,
+              eventType: "pending",
+              message: "Progress report delivery prepared.",
+              actorUserId: admin.id,
+            })),
+          );
+
+          createdCount = createdDeliveries.length;
+        });
+      } catch (transactionError) {
+        // A concurrent request may have created the same records.
+        // Check the database before treating this as a genuine failure.
+        const reconciledDeliveries =
+          await getDeliveriesForReports(reportIds);
+
+        const reconciledReportIds = new Set(
+          reconciledDeliveries.map((delivery) => delivery.reportId),
         );
 
-        // Retrieve the newly created records so their generated IDs
-        // can be used for the corresponding audit events.
-        const createdDeliveries = await tx.orm.public.ProgressReportDelivery
-          .where((delivery) =>
-            delivery.reportId.in(
-              missingDeliveries.map((item) => item.reportId),
-            ),
-          )
-          .select("id", "reportId")
-          .all();
+        const allDeliveriesExist = reportIds.every((reportId) =>
+          reconciledReportIds.has(reportId),
+        );
 
-        if (createdDeliveries.length !== missingDeliveries.length) {
-          throw new Error(
-            "Unable to verify all newly prepared delivery records.",
-          );
+        if (!allDeliveriesExist) {
+          throw transactionError;
         }
 
-        await tx.orm.public.ProgressReportDeliveryEvent.createAll(
-          createdDeliveries.map((delivery) => ({
-            deliveryId: delivery.id,
-            eventType: "pending",
-            message: "Progress report delivery prepared.",
-            actorUserId: admin.id,
-          })),
-        );
-
-        createdCount = createdDeliveries.length;
-      });
-    }
-
-    // Retrieve the final delivery state, including records that
-    // existed before this request.
-    const deliveries = await db.orm.public.ProgressReportDelivery
-      .where((delivery) => delivery.reportId.in(reportIds))
-      .select("id", "reportId", "recipientEmail", "status", "attemptCount")
-      .all();
-
-    const statusCounts = {
-      pending: 0,
-      sending: 0,
-      sent: 0,
-      failed: 0,
-    };
-
-    for (const delivery of deliveries) {
-      switch (delivery.status) {
-        case "pending":
-          statusCounts.pending += 1;
-          break;
-        case "sending":
-          statusCounts.sending += 1;
-          break;
-        case "sent":
-          statusCounts.sent += 1;
-          break;
-        case "failed":
-          statusCounts.failed += 1;
-          break;
+        // Another request successfully prepared the missing records.
+        // Its transaction also created their initial audit events.
+        createdCount = 0;
       }
     }
+
+    const deliveries = await getDeliveriesForReports(reportIds);
+    const statusCounts = getDeliveryStatusCounts(deliveries);
 
     return NextResponse.json({
       message:

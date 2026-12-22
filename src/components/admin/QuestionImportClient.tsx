@@ -116,7 +116,10 @@ export default function QuestionImportClient() {
 
   // Load subjects when the component first mounts.
   useEffect(() => {
-    void loadSubjects();
+    const fetchSubjects = async () => {
+      await loadSubjects();
+    };
+    fetchSubjects();
   }, []);
 
   function resetImport() {

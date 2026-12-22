@@ -113,11 +113,13 @@ export default function QuizClient({
   useEffect(() => {
     if (durationSeconds === undefined || result) return;
 
-    if (remainingSeconds <= 0) {
-      void handleSubmit(true);
-      return;
-    }
-
+    const submitAttempt = async () => {
+        if (remainingSeconds <= 0) {
+          await handleSubmit(true);
+          return;
+        }
+        }
+        submitAttempt();
     const timer = window.setTimeout(() => {
       setRemainingSeconds((previous) => Math.max(0, previous - 1));
     }, 1000);

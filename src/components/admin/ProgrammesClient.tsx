@@ -209,7 +209,10 @@ export default function ProgrammesClient() {
   }, []);
 
   useEffect(() => {
-    void loadProgrammes();
+    const fetchProgrammes = async () => {
+      await loadProgrammes();
+    };
+    fetchProgrammes();
   }, [loadProgrammes]);
 
   const filteredProgrammes = useMemo(() => {
@@ -865,7 +868,7 @@ export default function ProgrammesClient() {
               />
 
               <span className="mt-1 block text-xs text-gray-400">
-                Used as the programme's unique URL identifier.
+                Used as the programme&apos;s unique URL identifier.
               </span>
             </label>
 

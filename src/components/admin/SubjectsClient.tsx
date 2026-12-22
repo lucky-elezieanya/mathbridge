@@ -22,7 +22,6 @@ import {
   AlertCircle,
   Save,
   Trash2,
-  AlertTriangle,
 } from "lucide-react";
 import DeleteConfirmationModal from "./shared/DeleteConfirmationModal";
 
@@ -79,7 +78,13 @@ export default function SubjectsClient() {
   }, []);
 
   useEffect(() => {
-    void loadSubjects();
+    const controller = new AbortController();
+   const fetchSubjects = async () => {
+      await loadSubjects();
+    };
+    
+    void fetchSubjects();
+    return () => controller.abort();
   }, [loadSubjects]);
 
   const filteredSubjects = useMemo(() => {

@@ -149,9 +149,10 @@ export default function AttemptClient({
     };
   }, [attemptId, loadResult]);
 
+  const noTime = remainingSeconds === null;
+  
   useEffect(() => {
     if (remainingSeconds === null || result || submitting) return;
-
     const timer = window.setInterval(() => {
       setRemainingSeconds((previous) => {
         if (previous === null || previous <= 0) return 0;
@@ -160,12 +161,16 @@ export default function AttemptClient({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [remainingSeconds === null, result, submitting]);
+   
+  }, [noTime, result, submitting, remainingSeconds]);
 
   useEffect(() => {
-    if (remainingSeconds === 0 && !result && !loading) {
-      void submitAttempt();
+      const automaticSubmit = async () => {
+          if (remainingSeconds === 0 && !result && !loading) {
+      await submitAttempt();
     }
+  }
+  automaticSubmit();
   }, [remainingSeconds, result, loading, submitAttempt]);
 
   async function saveAnswer(
