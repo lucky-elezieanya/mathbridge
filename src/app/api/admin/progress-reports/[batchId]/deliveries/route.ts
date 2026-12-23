@@ -95,7 +95,9 @@ async function getDeliveryEvents(deliveryIds: string[]) {
       "failureReason",
       "actorUserId",
     )
-    .orderBy((event) => event.occurredAt.asc())
+    .include("actor", (actor) =>
+      actor.select("id", "fullName"),
+    )
     .all();
 }
 
@@ -142,6 +144,23 @@ async function getBatchAndReportIds(batchId: string) {
     batch,
     reportIds: reports.map((report) => report.id),
   };
+}
+
+function sortEvents<T extends {
+  occurredAt: Date;
+  id: string;
+}>(events: T[]): T[] {
+  return [...events].sort((a, b) => {
+    const timeDifference =
+      new Date(a.occurredAt).getTime() -
+      new Date(b.occurredAt).getTime();
+
+    if (timeDifference !== 0) {
+      return timeDifference;
+    }
+
+    return a.id.localeCompare(b.id);
+  });
 }
 
 /**
@@ -239,20 +258,26 @@ export async function GET(
         failureReason: delivery.failureReason,
         createdAt: new Date(delivery.createdAt).toISOString(),
         updatedAt: new Date(delivery.updatedAt).toISOString(),
-        events: (eventsByDeliveryId.get(delivery.id) ?? []).map(
-          (event) => ({
-            id: event.id,
-            eventType: event.eventType,
-            occurredAt: new Date(
-              event.occurredAt,
-            ).toISOString(),
-            providerEventId: event.providerEventId,
-            providerMessageId: event.providerMessageId,
-            message: event.message,
-            failureReason: event.failureReason,
-            actorUserId: event.actorUserId,
-          }),
-        ),
+        events: sortEvents(
+          eventsByDeliveryId.get(delivery.id) ?? [],
+        ).map((event) => ({
+          id: event.id,
+          eventType: event.eventType,
+          occurredAt: new Date(
+            event.occurredAt,
+          ).toISOString(),
+          providerEventId: event.providerEventId,
+          providerMessageId: event.providerMessageId,
+          message: event.message,
+          failureReason: event.failureReason,
+          actorUserId: event.actorUserId,
+          actor: event.actor
+            ? {
+                id: event.actor.id,
+                fullName: event.actor.fullName,
+              }
+            : null,
+        })),
       })),
       eventCount: events.length,
     });
@@ -348,10 +373,11 @@ export async function POST(
 
     const reportIds = reports.map((report) => report.id);
 
-    const existingDeliveries = await db.orm.public.ProgressReportDelivery
-      .where((delivery) => delivery.reportId.in(reportIds))
-      .select("reportId")
-      .all();
+    const existingDeliveries =
+      await db.orm.public.ProgressReportDelivery
+        .where((delivery) => delivery.reportId.in(reportIds))
+        .select("reportId")
+        .all();
 
     const existingReportIds = new Set(
       existingDeliveries.map((delivery) => delivery.reportId),
