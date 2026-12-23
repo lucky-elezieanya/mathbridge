@@ -1,14 +1,16 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Award, BookOpen,
+  Award,
+  BookOpen,
   CheckCircle2,
   FileQuestion,
   XCircle,
 } from "lucide-react";
+import RichContent from "@/components/shared/RichContent";
 
 type ResultOption = {
   id: string;
@@ -66,46 +68,52 @@ export default function ResultsClient({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    let cancelled = false;
+  const loadResults = useCallback(async (signal?: AbortSignal) => {
+    try {
+      setLoading(true);
+      setError("");
 
-    async function loadResults() {
-      try {
-        const response = await fetch(
-          `/api/learner/attempts/${attemptId}/result`,
-          { cache: "no-store" },
+      const response = await fetch(
+        `/api/learner/attempts/${attemptId}/result`,
+        {
+          cache: "no-store",
+          signal,
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to retrieve your results.",
         );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.message || "Unable to retrieve your results.",
-          );
-        }
-
-        if (!cancelled) {
-          setResult(data.result);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to retrieve your results.",
-          );
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
       }
+
+      setResult(data.result);
+    } catch (err) {
+      if (signal?.aborted) return;
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to retrieve your results.",
+      );
+    } finally {
+      if (!signal?.aborted) setLoading(false);
     }
-
-    void loadResults();
-
-    return () => {
-      cancelled = true;
-    };
   }, [attemptId]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchResults = async () => {
+      await loadResults(controller.signal);
+    };
+
+    void fetchResults();
+
+    return () => controller.abort();
+  }, [loadResults]);
 
   if (loading) {
     return (
@@ -319,9 +327,10 @@ export default function ResultsClient({
                   </span>
                 </div>
 
-                <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-800">
-                  {question.prompt}
-                </p>
+                <RichContent
+                  content={question.prompt}
+                  className="mt-4 text-sm leading-7 text-slate-800"
+                />
 
                 <div className="mt-5 space-y-3">
                   {question.options.map((option, index) => {
@@ -343,9 +352,9 @@ export default function ResultsClient({
                           {String.fromCharCode(65 + index)}.
                         </span>
 
-                        <span className="flex-1 text-slate-800">
-                          {option.label}
-                        </span>
+                        <div className="min-w-0 flex-1 text-slate-800">
+                          <RichContent content={option.label} />
+                        </div>
 
                         {option.isCorrect && (
                           <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" />
@@ -380,9 +389,10 @@ export default function ResultsClient({
                       Explanation
                     </p>
 
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-blue-900">
-                      {question.explanation}
-                    </p>
+                    <RichContent
+                      content={question.explanation}
+                      className="mt-2 text-sm leading-6 text-blue-900"
+                    />
                   </div>
                 )}
               </article>

@@ -76,6 +76,33 @@ const difficultyStyles: Record<Difficulty, string> = {
   advanced: "bg-purple-50 text-purple-700",
 };
 
+function getQuestionPreview(value: string, maxLength = 320): string {
+  const plainText = value
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/(p|div|li|h[1-6])>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, code: string) =>
+      String.fromCharCode(Number(code)),
+    )
+    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) =>
+      String.fromCharCode(parseInt(code, 16)),
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (plainText.length <= maxLength) return plainText;
+
+  return `${plainText.slice(0, maxLength).trimEnd()}…`;
+}
+
 export default function QuestionsClient() {
   const [data, setData] = useState<QuestionResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -694,9 +721,9 @@ const selectedPublishedIds = selectedIds.filter(
                             </span>
                           </div>
 
-                          <p className="line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-slate-800">
-                            {question.prompt}
-                          </p>
+                        <p className="line-clamp-3 text-sm leading-6 text-slate-800">
+                          {getQuestionPreview(question.prompt)}
+                        </p>
 
                           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
                             <span>{question.marks} mark(s)</span>

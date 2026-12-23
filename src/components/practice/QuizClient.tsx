@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import RichContent from "../shared/RichContent";
 
 type QuizOption = {
   id: string;
@@ -213,7 +214,10 @@ export default function QuizClient({
             </div>
 
             <h2 className="text-lg font-semibold text-gray-900">
-              {question.prompt}
+             <RichContent
+                content={question.prompt}
+                className="text-lg font-semibold text-gray-900"
+              />
             </h2>
 
             <div className="mt-5 space-y-3">
@@ -254,7 +258,9 @@ export default function QuizClient({
                         {String.fromCharCode(64 + option.position)}.
                       </span>
 
-                      {option.label}
+                      <span className="min-w-0 flex-1">
+                      <RichContent content={option.label} />
+                    </span>
 
                       {result && correct && showSolutions && (
                         <span className="ml-auto text-sm font-semibold text-green-700">
@@ -287,15 +293,24 @@ export default function QuizClient({
                 </p>
 
                 <p className="mt-2 text-sm text-gray-700">
-                  Correct answer: {questionResult.correctOptionLabel}
-                </p>
+  <strong>Correct answer:</strong>{" "}
+  {questionResult.correctOptionLabel && (
+    <RichContent
+      content={questionResult.correctOptionLabel}
+      className="mt-1"
+    />
+  )}
+</p>
 
-                {questionResult.explanation && (
-                  <p className="mt-3 text-sm leading-6 text-gray-600">
-                    <strong>Explanation:</strong>{" "}
-                    {questionResult.explanation}
-                  </p>
-                )}
+              {questionResult.explanation && (
+  <div className="mt-3 text-sm leading-6 text-gray-600">
+    <strong>Explanation:</strong>
+    <RichContent
+      content={questionResult.explanation}
+      className="mt-1"
+    />
+  </div>
+)}
               </div>
             )}
           </section>

@@ -1,8 +1,17 @@
+
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Save } from "lucide-react";
+
+import MathRichTextEditor from "@/components/admin/questions/MathRichTextEditor";
 
 type Difficulty = "beginner" | "intermediate" | "advanced";
 
@@ -97,6 +106,33 @@ const inputClass =
 
 const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
+/**
+ * Checks whether rich-text HTML contains meaningful content.
+ *
+ * Empty editor values such as <p></p> and <p><br></p>
+ * are rejected, while mathematical expressions are accepted
+ * through their data-latex attributes.
+ */
+function isEditorContentEmpty(value: string): boolean {
+  if (!value.trim()) {
+    return true;
+  }
+
+  const withMathPlaceholders = value.replace(
+    /<[^>]*data-latex=(["'])(.*?)\1[^>]*>/gi,
+    (_match, _quote: string, latex: string) =>
+      latex.trim() ? " MATHEMATICAL_CONTENT " : "",
+  );
+
+  const visibleText = withMathPlaceholders
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
+    .replace(/[\u00a0\u200b\u200c\u200d\uFEFF]/g, " ")
+    .trim();
+
+  return visibleText.length === 0;
+}
+
 interface QuestionFormProps {
   questionId?: string;
 }
@@ -107,9 +143,10 @@ export default function QuestionForm({
   const isEditing = Boolean(questionId);
 
   const [formData, setFormData] = useState<FormOptions | null>(null);
- const [loadingOptions, setLoadingOptions] = useState(true);
-const [loadingQuestion, setLoadingQuestion] = useState(Boolean(questionId));
-const [submitting, setSubmitting] = useState(false);
+  const [loadingOptions, setLoadingOptions] = useState(true);
+  const [loadingQuestion, setLoadingQuestion] = useState(Boolean(questionId));
+  const [submitting, setSubmitting] = useState(false);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -123,74 +160,100 @@ const [submitting, setSubmitting] = useState(false);
   const [explanation, setExplanation] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("intermediate");
   const [marks, setMarks] = useState("1");
+
   const [sourceLabel, setSourceLabel] = useState("");
   const [sourceYear, setSourceYear] = useState("");
   const [sourceReference, setSourceReference] = useState("");
+
   const [options, setOptions] = useState<QuestionOption[]>(initialOptions);
 
-  useEffect(() => {
-    async function loadOptions() {
-      try {
-        const response = await fetch("/api/admin/questions/options", {
-          cache: "no-store",
-        });
+  // Load subjects, topics, class levels, examination bodies and mappings.
+  const loadOptions = useCallback(async (signal?: AbortSignal) => {
+    try {
+      setLoadingOptions(true);
+      setError("");
 
-        const result: FormOptionsResponse = await response.json();
+      const response = await fetch("/api/admin/questions/options", {
+        cache: "no-store",
+        signal,
+      });
 
-        if (!response.ok) {
-          throw new Error(result.message ?? "Unable to load form data.");
-        }
+      const result: FormOptionsResponse = await response.json();
 
-        if (
-          !result.subjects ||
-          !result.topics ||
-          !result.classLevels ||
-          !result.examBodies ||
-          !result.curriculumTopics
-        ) {
-          throw new Error("The question form data is incomplete.");
-        }
+      if (!response.ok) {
+        throw new Error(result.message ?? "Unable to load form data.");
+      }
 
-        setFormData({
-          subjects: result.subjects,
-          topics: result.topics,
-          classLevels: result.classLevels,
-          examBodies: result.examBodies,
-          curriculumTopics: result.curriculumTopics,
-        });
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Unable to load form data.",
-        );
-      } finally {
+      if (
+        !result.subjects ||
+        !result.topics ||
+        !result.classLevels ||
+        !result.examBodies ||
+        !result.curriculumTopics
+      ) {
+        throw new Error("The question form data is incomplete.");
+      }
+
+      setFormData({
+        subjects: result.subjects,
+        topics: result.topics,
+        classLevels: result.classLevels,
+        examBodies: result.examBodies,
+        curriculumTopics: result.curriculumTopics,
+      });
+    } catch (err) {
+      if (signal?.aborted) return;
+
+      setError(
+        err instanceof Error ? err.message : "Unable to load form data.",
+      );
+    } finally {
+      if (!signal?.aborted) {
         setLoadingOptions(false);
       }
     }
-
-    void loadOptions();
   }, []);
 
   useEffect(() => {
-    if (!questionId || !formData) return;
+    const controller = new AbortController();
 
-    async function loadQuestion() {
+    const fetchOptions = async () => {
+      await loadOptions(controller.signal);
+    };
+
+    void fetchOptions();
+
+    return () => {
+      controller.abort();
+    };
+  }, [loadOptions]);
+
+  // Load the existing question after the form options are available.
+  const loadQuestion = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!questionId || !formData) return;
+
       try {
+        setLoadingQuestion(true);
+        setError("");
+
         const response = await fetch(
           `/api/admin/questions/${questionId}`,
-          { cache: "no-store" },
+          {
+            cache: "no-store",
+            signal,
+          },
         );
 
         const result: ExistingQuestionResponse = await response.json();
 
         if (!response.ok || !result.question) {
-          throw new Error(
-            result.message ?? "Unable to load question.",
-          );
+          throw new Error(result.message ?? "Unable to load question.");
         }
 
         const question = result.question;
 
-        const matchingTopic = formData?.topics.find(
+        const matchingTopic = formData.topics.find(
           (topic) => topic.id === question.topicId,
         );
 
@@ -198,21 +261,22 @@ const [submitting, setSubmitting] = useState(false);
           setSubjectId(matchingTopic.subjectId);
         }
 
-       setTopicId(question.topicId);
+        setTopicId(question.topicId);
 
-        const firstMapping = formData && formData.curriculumTopics.find(
-            (mapping) => question.curriculumTopicIds.includes(mapping.id),
-          );
+        const firstMapping = formData.curriculumTopics.find((mapping) =>
+          question.curriculumTopicIds.includes(mapping.id),
+        );
 
-          if (firstMapping) {
-            setClassLevelId(firstMapping.classLevelId);
-            setExamBodyId(firstMapping.examBodyId);
-          }
+        if (firstMapping) {
+          setClassLevelId(firstMapping.classLevelId);
+          setExamBodyId(firstMapping.examBodyId);
+        }
 
-          setPrompt(question.prompt);
+        setPrompt(question.prompt);
         setExplanation(question.explanation ?? "");
         setDifficulty(question.difficulty);
         setMarks(String(question.marks));
+
         setSourceLabel(question.sourceLabel ?? "");
         setSourceYear(
           question.sourceYear === null
@@ -220,21 +284,41 @@ const [submitting, setSubmitting] = useState(false);
             : String(question.sourceYear),
         );
         setSourceReference(question.sourceReference ?? "");
+
         setOptions(question.options);
         setCurriculumTopicIds(question.curriculumTopicIds);
-     } catch (err) {
-  setError(
-    err instanceof Error
-      ? err.message
-      : "Unable to load question.",
-  );
-} finally {
-  setLoadingQuestion(false);
-}
-    }
+      } catch (err) {
+        if (signal?.aborted) return;
 
-    void loadQuestion();
-  }, [questionId, formData]);
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load question.",
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setLoadingQuestion(false);
+        }
+      }
+    },
+    [questionId, formData],
+  );
+
+  useEffect(() => {
+    if (!questionId || !formData) return;
+
+    const controller = new AbortController();
+
+    const fetchQuestion = async () => {
+      await loadQuestion(controller.signal);
+    };
+
+    void fetchQuestion();
+
+    return () => {
+      controller.abort();
+    };
+  }, [questionId, formData, loadQuestion]);
 
   const availableTopics = useMemo(() => {
     if (!formData || !subjectId) return [];
@@ -245,7 +329,9 @@ const [submitting, setSubmitting] = useState(false);
   }, [formData, subjectId]);
 
   const availableMappings = useMemo(() => {
-    if (!formData || !topicId || !classLevelId || !examBodyId) return [];
+    if (!formData || !topicId || !classLevelId || !examBodyId) {
+      return [];
+    }
 
     return formData.curriculumTopics
       .filter(
@@ -257,10 +343,12 @@ const [submitting, setSubmitting] = useState(false);
       .sort((a, b) => a.sequence - b.sequence);
   }, [formData, topicId, classLevelId, examBodyId]);
 
-  function updateOption(index: number, label: string) {
+  function updateOption(index: number, value: string) {
     setOptions((current) =>
       current.map((option, optionIndex) =>
-        optionIndex === index ? { ...option, label } : option,
+        optionIndex === index
+          ? { ...option, label: value }
+          : option,
       ),
     );
   }
@@ -284,8 +372,14 @@ const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     setError("");
     setSuccess("");
+
+    if (isEditorContentEmpty(prompt)) {
+      setError("Please enter the question.");
+      return;
+    }
 
     if (!topicId) {
       setError("Please select a topic.");
@@ -297,7 +391,7 @@ const [submitting, setSubmitting] = useState(false);
       return;
     }
 
-    if (options.some((option) => !option.label.trim())) {
+    if (options.some((option) => isEditorContentEmpty(option.label))) {
       setError("Please fill in all four answer options.");
       return;
     }
@@ -335,30 +429,31 @@ const [submitting, setSubmitting] = useState(false);
           : "/api/admin/questions",
         {
           method: isEditing ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prompt: prompt.trim(),
-          explanation: explanation.trim() || null,
-          topicId,
-          difficulty,
-          marks: numericMarks,
-          sourceLabel: sourceLabel.trim() || null,
-          sourceYear: numericYear,
-          sourceReference: sourceReference.trim() || null,
-          options: options.map((option) => ({
-            ...(option.id ? { id: option.id } : {}),
-            label: option.label.trim(),
-            isCorrect: option.isCorrect,
-          })),
-          curriculumTopicIds,
-        }),
-      });
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: prompt.trim(),
+            explanation: explanation.trim() || null,
+            topicId,
+            difficulty,
+            marks: numericMarks,
+            sourceLabel: sourceLabel.trim() || null,
+            sourceYear: numericYear,
+            sourceReference: sourceReference.trim() || null,
+            options: options.map((option) => ({
+              ...(option.id ? { id: option.id } : {}),
+              label: option.label.trim(),
+              isCorrect: option.isCorrect,
+            })),
+            curriculumTopicIds,
+          }),
+        },
+      );
 
       const result: { id?: string; message?: string } =
         await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message ?? "Unable to create question.");
+        throw new Error(result.message ?? "Unable to save question.");
       }
 
       setSuccess(
@@ -372,9 +467,11 @@ const [submitting, setSubmitting] = useState(false);
         setExplanation("");
         setDifficulty("intermediate");
         setMarks("1");
+
         setSourceLabel("");
         setSourceYear("");
         setSourceReference("");
+
         setOptions(initialOptions);
         setCurriculumTopicIds([]);
       }
@@ -399,7 +496,10 @@ const [submitting, setSubmitting] = useState(false);
             Back to question bank
           </Link>
 
-          {isEditing ? "Edit question" : "Add a question"}
+          <h1 className="text-xl font-semibold text-slate-900">
+            {isEditing ? "Edit question" : "Add a question"}
+          </h1>
+
           <p className="mt-1 text-sm text-slate-500">
             Create a mathematics question and assign it to the appropriate
             curriculum.
@@ -430,6 +530,7 @@ const [submitting, setSubmitting] = useState(false);
                 className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800"
               >
                 <p className="font-medium">{success}</p>
+
                 <Link
                   href="/admin/questions"
                   className="mt-2 inline-block font-semibold underline"
@@ -439,6 +540,7 @@ const [submitting, setSubmitting] = useState(false);
               </div>
             )}
 
+            {/* Question details */}
             <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
               <h2 className="mb-5 font-semibold text-slate-900">
                 1. Question details
@@ -449,10 +551,12 @@ const [submitting, setSubmitting] = useState(false);
                   <label htmlFor="subject" className={labelClass}>
                     Subject
                   </label>
+
                   <select
                     id="subject"
                     required
                     value={subjectId}
+                    disabled={submitting}
                     onChange={(event) => {
                       setSubjectId(event.target.value);
                       setTopicId("");
@@ -461,6 +565,7 @@ const [submitting, setSubmitting] = useState(false);
                     className={inputClass}
                   >
                     <option value="">Select subject</option>
+
                     {formData?.subjects.map((subject) => (
                       <option key={subject.id} value={subject.id}>
                         {subject.name}
@@ -473,11 +578,12 @@ const [submitting, setSubmitting] = useState(false);
                   <label htmlFor="topic" className={labelClass}>
                     Topic
                   </label>
+
                   <select
                     id="topic"
                     required
                     value={topicId}
-                    disabled={!subjectId}
+                    disabled={!subjectId || submitting}
                     onChange={(event) => {
                       setTopicId(event.target.value);
                       setCurriculumTopicIds([]);
@@ -485,12 +591,14 @@ const [submitting, setSubmitting] = useState(false);
                     className={inputClass}
                   >
                     <option value="">Select topic</option>
+
                     {availableTopics.map((topic) => (
                       <option key={topic.id} value={topic.id}>
                         {topic.name}
                       </option>
                     ))}
                   </select>
+
                   {subjectId && availableTopics.length === 0 && (
                     <p className="mt-1 text-xs text-amber-700">
                       No topics are currently available for this subject.
@@ -502,10 +610,12 @@ const [submitting, setSubmitting] = useState(false);
                   <label htmlFor="classLevel" className={labelClass}>
                     Class level
                   </label>
+
                   <select
                     id="classLevel"
                     required
                     value={classLevelId}
+                    disabled={submitting}
                     onChange={(event) => {
                       setClassLevelId(event.target.value);
                       setCurriculumTopicIds([]);
@@ -513,6 +623,7 @@ const [submitting, setSubmitting] = useState(false);
                     className={inputClass}
                   >
                     <option value="">Select class level</option>
+
                     {formData?.classLevels
                       .slice()
                       .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -528,10 +639,12 @@ const [submitting, setSubmitting] = useState(false);
                   <label htmlFor="examBody" className={labelClass}>
                     Examination body
                   </label>
+
                   <select
                     id="examBody"
                     required
                     value={examBodyId}
+                    disabled={submitting}
                     onChange={(event) => {
                       setExamBodyId(event.target.value);
                       setCurriculumTopicIds([]);
@@ -539,6 +652,7 @@ const [submitting, setSubmitting] = useState(false);
                     className={inputClass}
                   >
                     <option value="">Select examination body</option>
+
                     {formData?.examBodies.map((body) => (
                       <option key={body.id} value={body.id}>
                         {body.name}
@@ -552,6 +666,7 @@ const [submitting, setSubmitting] = useState(false);
                 <h3 className="mb-2 text-sm font-semibold text-slate-800">
                   Curriculum mappings
                 </h3>
+
                 <p className="mb-4 text-xs leading-5 text-slate-500">
                   Select the curriculum topic or topics this question belongs
                   to. Available mappings depend on your selections above.
@@ -578,15 +693,18 @@ const [submitting, setSubmitting] = useState(false);
                         <input
                           type="checkbox"
                           checked={curriculumTopicIds.includes(mapping.id)}
+                          disabled={submitting}
                           onChange={() =>
                             toggleCurriculumMapping(mapping.id)
                           }
                           className="mt-1 h-4 w-4 accent-blue-600"
                         />
+
                         <span className="text-sm text-slate-700">
                           <span className="font-medium">
                             {mapping.topicName}
                           </span>
+
                           <span className="mt-1 block text-xs text-slate-500">
                             {mapping.classLevelName} · {mapping.examBodyName}
                             {mapping.isCore ? " · Core topic" : ""}
@@ -603,38 +721,38 @@ const [submitting, setSubmitting] = useState(false);
               </div>
             </section>
 
+            {/* Question content */}
             <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
               <h2 className="mb-5 font-semibold text-slate-900">
                 2. Question content
               </h2>
 
-              <div className="space-y-5">
+              <div className="space-y-6">
                 <div>
-                  <label htmlFor="prompt" className={labelClass}>
+                  <label className={labelClass}>
                     Question
                   </label>
-                  <textarea
-                    id="prompt"
-                    required
-                    rows={5}
+
+                  <MathRichTextEditor
                     value={prompt}
-                    onChange={(event) => setPrompt(event.target.value)}
-                    placeholder="Enter the question. Mathematical notation can be included."
-                    className={inputClass}
+                    onChange={setPrompt}
+                    placeholder="Write your mathematics question. Use the equation tools to insert fractions, roots, powers and other symbols."
+                    minHeight={190}
+                    disabled={submitting}
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="explanation" className={labelClass}>
+                  <label className={labelClass}>
                     Explanation or solution (optional)
                   </label>
-                  <textarea
-                    id="explanation"
-                    rows={4}
+
+                  <MathRichTextEditor
                     value={explanation}
-                    onChange={(event) => setExplanation(event.target.value)}
-                    placeholder="Enter the correct answer explanation or working."
-                    className={inputClass}
+                    onChange={setExplanation}
+                    placeholder="Explain the solution step by step. You can include mathematical expressions and working."
+                    minHeight={150}
+                    disabled={submitting}
                   />
                 </div>
 
@@ -643,9 +761,11 @@ const [submitting, setSubmitting] = useState(false);
                     <label htmlFor="difficulty" className={labelClass}>
                       Difficulty
                     </label>
+
                     <select
                       id="difficulty"
                       value={difficulty}
+                      disabled={submitting}
                       onChange={(event) =>
                         setDifficulty(event.target.value as Difficulty)
                       }
@@ -661,6 +781,7 @@ const [submitting, setSubmitting] = useState(false);
                     <label htmlFor="marks" className={labelClass}>
                       Marks
                     </label>
+
                     <input
                       id="marks"
                       type="number"
@@ -669,6 +790,7 @@ const [submitting, setSubmitting] = useState(false);
                       step="0.01"
                       required
                       value={marks}
+                      disabled={submitting}
                       onChange={(event) => setMarks(event.target.value)}
                       className={inputClass}
                     />
@@ -677,55 +799,63 @@ const [submitting, setSubmitting] = useState(false);
               </div>
             </section>
 
+            {/* Answer options */}
             <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
               <h2 className="mb-2 font-semibold text-slate-900">
                 3. Answer options
               </h2>
+
               <p className="mb-5 text-sm text-slate-500">
                 Enter four options and select the radio button beside the
-                correct answer.
+                correct answer. Each option supports text formatting and
+                mathematical expressions.
               </p>
 
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {options.map((option, index) => (
-                  <div key={index}>
-                    <label
-                      htmlFor={`option-${index}`}
-                      className={labelClass}
-                    >
-                      Option {index + 1}
-                    </label>
-                    <div className="flex items-center gap-3">
+                  <div
+                    key={option.id ?? index}
+                    className="rounded-lg border border-slate-200 p-3 sm:p-4"
+                  >
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <label className="text-sm font-medium text-slate-700">
+                        Option {index + 1}
+                      </label>
+
+                      {option.isCorrect && (
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                          Correct answer
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-start gap-3">
                       <input
                         type="radio"
                         name="correctOption"
                         checked={option.isCorrect}
+                        disabled={submitting}
                         onChange={() => selectCorrectOption(index)}
                         aria-label={`Mark option ${index + 1} as correct`}
-                        className="h-4 w-4 shrink-0 accent-emerald-600"
+                        className="mt-3 h-4 w-4 shrink-0 accent-emerald-600"
                       />
-                      <input
-                        id={`option-${index}`}
-                        type="text"
-                        required
-                        value={option.label}
-                        onChange={(event) =>
-                          updateOption(index, event.target.value)
-                        }
-                        placeholder={`Enter option ${index + 1}`}
-                        className={inputClass}
-                      />
-                      {option.isCorrect && (
-                        <span className="shrink-0 text-xs font-medium text-emerald-700">
-                          Correct
-                        </span>
-                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <MathRichTextEditor
+                          value={option.label}
+                          onChange={(value) => updateOption(index, value)}
+                          placeholder={`Enter answer option ${index + 1}`}
+                          minHeight={90}
+                          disabled={submitting}
+                        />
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
             </section>
 
+            {/* Source information */}
             <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
               <h2 className="mb-5 font-semibold text-slate-900">
                 4. Source information (optional)
@@ -736,10 +866,12 @@ const [submitting, setSubmitting] = useState(false);
                   <label htmlFor="sourceLabel" className={labelClass}>
                     Source name
                   </label>
+
                   <input
                     id="sourceLabel"
                     type="text"
                     value={sourceLabel}
+                    disabled={submitting}
                     onChange={(event) => setSourceLabel(event.target.value)}
                     placeholder="e.g. WAEC"
                     className={inputClass}
@@ -750,12 +882,14 @@ const [submitting, setSubmitting] = useState(false);
                   <label htmlFor="sourceYear" className={labelClass}>
                     Source year
                   </label>
+
                   <input
                     id="sourceYear"
                     type="number"
                     min="1900"
                     max="2100"
                     value={sourceYear}
+                    disabled={submitting}
                     onChange={(event) => setSourceYear(event.target.value)}
                     placeholder="e.g. 2024"
                     className={inputClass}
@@ -766,10 +900,12 @@ const [submitting, setSubmitting] = useState(false);
                   <label htmlFor="sourceReference" className={labelClass}>
                     Question reference
                   </label>
+
                   <input
                     id="sourceReference"
                     type="text"
                     value={sourceReference}
+                    disabled={submitting}
                     onChange={(event) =>
                       setSourceReference(event.target.value)
                     }
@@ -780,6 +916,7 @@ const [submitting, setSubmitting] = useState(false);
               </div>
             </section>
 
+            {/* Form actions */}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Link
                 href="/admin/questions"
@@ -803,13 +940,14 @@ const [submitting, setSubmitting] = useState(false);
                 ) : (
                   <Save size={17} />
                 )}
-                    {submitting
-                    ? isEditing
-                      ? "Updating question..."
-                      : "Saving question..."
-                    : isEditing
-                      ? "Update question"
-                      : "Save as draft"}
+
+                {submitting
+                  ? isEditing
+                    ? "Updating question..."
+                    : "Saving question..."
+                  : isEditing
+                    ? "Update question"
+                    : "Save as draft"}
               </button>
             </div>
           </form>

@@ -368,8 +368,7 @@ export default function ProgressReportsClient() {
       pagination.page,
       batchClassFilter,
       batchPeriodFilter,
-      batchStatusFilter,
-      refreshKey,
+      batchStatusFilter
     ],
   );
 

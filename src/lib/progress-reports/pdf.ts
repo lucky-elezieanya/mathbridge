@@ -656,6 +656,8 @@ function drawSummaryCards(
   data: ProgressReportData,
   fonts: Fonts,
 ): void {
+  ensureSpace(layout, 135, fonts);
+
   drawSectionHeading(
     layout,
     fonts,
@@ -760,6 +762,8 @@ function drawPerformanceTrend(
     return;
   }
 
+  ensureSpace(layout, 155, fonts);
+
   drawSectionHeading(
     layout,
     fonts,
@@ -767,10 +771,7 @@ function drawPerformanceTrend(
     "Assessment scores in chronological order.",
   );
 
-  const chartHeight = 112;
   const chartTop = layout.y;
-
-  ensureSpace(layout, chartHeight + 8, fonts);
 
   const chartLeft = MARGIN + 34;
   const chartRight = PAGE_WIDTH - MARGIN - 15;
@@ -806,7 +807,9 @@ function drawPerformanceTrend(
 
   const points = assessments.map((assessment, index) => ({
     x: chartLeft + index * step,
-    y: chartBottom + (Math.max(0, Math.min(100, assessment.percentage)) / 100) * 66,
+    y:
+      chartBottom +
+      (Math.max(0, Math.min(100, assessment.percentage)) / 100) * 66,
     percentage: assessment.percentage,
   }));
 
@@ -955,6 +958,10 @@ function drawHighlights(
   data: ProgressReportData,
   fonts: Fonts,
 ): void {
+  const hasPerformanceChange = data.summary.performanceChange !== null;
+
+  ensureSpace(layout, hasPerformanceChange ? 170 : 125, fonts);
+
   drawSectionHeading(
     layout,
     fonts,
@@ -1031,7 +1038,6 @@ function drawHighlights(
     layout.y -= 45;
   }
 }
-
 function drawTableHeader(
   layout: Layout,
   columns: TableColumn[],
@@ -1180,6 +1186,7 @@ function drawAssessmentsTable(
   data: ProgressReportData,
   fonts: Fonts,
 ): void {
+  ensureSpace(layout, 100, fonts);
   drawSectionHeading(
     layout,
     fonts,
@@ -1240,6 +1247,7 @@ function drawTopicTable(
   topics: ProgressReportData["topics"]["strengths"],
   accent: ReturnType<typeof rgb>,
 ): void {
+  ensureSpace(layout, 100, fonts);
   drawSectionHeading(layout, fonts, title);
 
   if (topics.length === 0) {

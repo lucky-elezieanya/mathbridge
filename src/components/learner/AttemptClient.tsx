@@ -1,6 +1,6 @@
 
 "use client";
-
+import RichContent from "@/components/shared/RichContent";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -422,7 +422,10 @@ export default function AttemptClient({
 
             <div className="mt-8">
               <h2 className="whitespace-pre-wrap text-lg font-semibold leading-8 text-slate-900 sm:text-xl">
-                {currentQuestion.prompt}
+                <RichContent
+                    content={currentQuestion.prompt}
+                    className="text-lg font-semibold leading-8 text-slate-900 sm:text-xl"
+                  />
               </h2>
 
               <div className="mt-7 space-y-3">
@@ -451,9 +454,9 @@ export default function AttemptClient({
                         {String.fromCharCode(65 + index)}
                       </span>
 
-                      <span className="pt-1 text-sm leading-6 text-slate-800">
-                        {option.label}
-                      </span>
+                     <span className="min-w-0 flex-1 pt-1 text-sm leading-6 text-slate-800">
+                    <RichContent content={option.label} />
+                  </span>
                     </button>
                   );
                 })}
