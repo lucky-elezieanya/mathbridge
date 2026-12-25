@@ -1,8 +1,8 @@
+
 import { or } from "@prisma/orm-postgres/orm-client";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/auth";
 import { db } from "@/prisma/db";
-
 
 export async function GET(request: NextRequest) {
   try {
@@ -22,7 +22,6 @@ export async function GET(request: NextRequest) {
     const topicId = searchParams.get("topicId")?.trim() || undefined;
     const search = searchParams.get("search")?.trim() ?? "";
 
-    // Pagination limits.
     const requestedPage = Number(searchParams.get("page") ?? 1);
     const requestedPageSize = Number(
       searchParams.get("pageSize") ?? 20,
@@ -66,25 +65,23 @@ export async function GET(request: NextRequest) {
       ? (difficultyParam as (typeof validDifficulties)[number])
       : undefined;
 
-    // Apply filters directly in PostgreSQL.
     const filteredQuestions = db.orm.public.Question.where({
       status,
       difficulty,
       topicId,
     });
 
-const searchFilteredQuestions = search
-  ? filteredQuestions.where((q) =>
-      or(
-        q.prompt.ilike(`%${search}%`),
-        q.topic.some((t) =>
-          t.name.ilike(`%${search}%`),
-        ),
-      ),
-    )
-  : filteredQuestions;
+    const searchFilteredQuestions = search
+      ? filteredQuestions.where((q) =>
+          or(
+            q.prompt.ilike(`%${search}%`),
+            q.topic.some((t) =>
+              t.name.ilike(`%${search}%`),
+            ),
+          ),
+        )
+      : filteredQuestions;
 
-    // Fetch only the current page and required fields.
     const questionsQuery = searchFilteredQuestions
       .select(
         "id",
@@ -150,7 +147,6 @@ const searchFilteredQuestions = search
 
     return NextResponse.json({
       stats,
-
       pagination: {
         page,
         pageSize,
@@ -159,10 +155,8 @@ const searchFilteredQuestions = search
         hasNextPage: page < totalPages,
         hasPreviousPage: page > 1,
       },
-
       topics,
-
-      questions: questions && questions.length > 0 ? questions.map((question) => ({
+      questions: questions.map((question) => ({
         id: question.id,
         prompt: question.prompt,
         explanation: question.explanation,
@@ -170,13 +164,13 @@ const searchFilteredQuestions = search
         status: question.status,
         marks: Number(question.marks),
         topicId: question.topicId,
-        topicName: question.topic && question.topic.name,
+        topicName: question.topic?.name ?? null,
         optionCount: question.options.length,
         correctOptionCount: question.options.filter(
           (option) => option.isCorrect,
         ).length,
         createdAt: question.createdAt,
-      })) : []
+      })),
     });
   } catch (error) {
     console.error("Admin question listing error:", error);
@@ -187,7 +181,6 @@ const searchFilteredQuestions = search
     );
   }
 }
-
 
 type QuestionDifficulty = "beginner" | "intermediate" | "advanced";
 
@@ -402,7 +395,9 @@ export async function POST(request: NextRequest) {
         .where({ topicId: topic.id })
         .all();
 
-      const validMappingIds = new Set(mappings.map((item) => item.id));
+      const validMappingIds = new Set(
+        mappings.map((item) => item.id),
+      );
 
       if (
         curriculumTopicIds.some((id) => !validMappingIds.has(id))
@@ -444,6 +439,13 @@ export async function POST(request: NextRequest) {
         })),
       );
 
+      // Retrieve the generated option IDs for subsequent media uploads.
+      const createdOptions = await tx.orm.public.QuestionOption
+        .where({ questionId: question.id })
+        .select("id", "position")
+        .orderBy((option) => option.position.asc())
+        .all();
+
       for (const curriculumTopicId of curriculumTopicIds) {
         await tx.orm.public.QuestionCurriculum.create({
           questionId: question.id,
@@ -451,17 +453,18 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      return question;
+      return {
+        id: question.id,
+        prompt: question.prompt,
+        status: question.status,
+        options: createdOptions,
+      };
     });
 
     return NextResponse.json(
       {
         message: "Question created successfully as a draft.",
-        question: {
-          id: result.id,
-          prompt: result.prompt,
-          status: result.status,
-        },
+        question: result,
       },
       { status: 201 },
     );
@@ -485,6 +488,100 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       { message: "Unable to create question." },
+      { status: 500 },
+    );
+  }
+}
+
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const admin = await getCurrentAdmin();
+
+    if (!admin) {
+      return NextResponse.json(
+        { message: "Unauthorized." },
+        { status: 401 },
+      );
+    }
+
+    const origin = request.headers.get("origin");
+
+    if (origin && origin !== new URL(request.url).origin) {
+      return NextResponse.json(
+        { message: "Invalid request origin." },
+        { status: 403 },
+      );
+    }
+
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { message: "Invalid deletion request." },
+        { status: 400 },
+      );
+    }
+
+    if (!isRecord(body) || body.all !== true) {
+      return NextResponse.json(
+        { message: "Confirm that you want to delete all eligible questions." },
+        { status: 400 },
+      );
+    }
+
+    const result = await db.transaction(async (tx) => {
+      // Deliberately fetch the entire question bank.
+      // Do not apply the current page, search, or filter criteria.
+      const questions = await tx.orm.public.Question
+        .select("id")
+        .include("assessmentLinks")
+        .include("attemptQuestions")
+        .all();
+
+      const eligibleIds: string[] = [];
+      let protectedCount = 0;
+
+      for (const question of questions) {
+        const isProtected =
+          question.assessmentLinks.length > 0 ||
+          question.attemptQuestions.length > 0;
+
+        if (isProtected) {
+          protectedCount++;
+        } else {
+          eligibleIds.push(question.id);
+        }
+      }
+
+      // Delete eligible questions within the same transaction.
+      for (const id of eligibleIds) {
+        await tx.orm.public.Question
+          .where({ id })
+          .deleteAll();
+      }
+
+      return {
+        deletedCount: eligibleIds.length,
+        protectedCount,
+      };
+    });
+
+    return NextResponse.json({
+      message:
+        result.deletedCount > 0
+          ? "Eligible questions deleted successfully."
+          : "No eligible questions were found to delete.",
+      deletedCount: result.deletedCount,
+      protectedCount: result.protectedCount,
+    });
+  } catch (error) {
+    console.error("Admin bulk question deletion error:", error);
+
+    return NextResponse.json(
+      { message: "Unable to delete questions." },
       { status: 500 },
     );
   }

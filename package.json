@@ -16,6 +16,7 @@
     "@prisma/orm-postgres": "^8.0.0-rc.28",
     "@prisma/orm-target-postgres": "^8.0.0-rc.28",
     "@prisma/orm-toolchain": "^8.0.0-rc.28",
+    "@tiptap/extension-image": "^3.35.3",
     "@tiptap/extension-mathematics": "^3.35.3",
     "@tiptap/extension-subscript": "^3.35.3",
     "@tiptap/extension-superscript": "^3.35.3",

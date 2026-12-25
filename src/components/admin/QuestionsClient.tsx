@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import DeleteConfirmationModal from "@/components/admin/shared/DeleteConfirmationModal";
 import {
   Search,
   RefreshCw,
@@ -17,6 +18,7 @@ import {
   ArrowDown,
   Send,
   X,
+  Trash2,
 } from "lucide-react";
 
 type QuestionStatus = "draft" | "review" | "published" | "archived";
@@ -103,6 +105,10 @@ function getQuestionPreview(value: string, maxLength = 320): string {
   return `${plainText.slice(0, maxLength).trimEnd()}…`;
 }
 
+type DeleteTarget =
+  | { kind: "single"; question: Question }
+  | { kind: "all" };
+
 export default function QuestionsClient() {
   const [data, setData] = useState<QuestionResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -119,6 +125,8 @@ export default function QuestionsClient() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const [selectedStatuses, setSelectedStatuses] = useState<
   Record<string, QuestionStatus>
@@ -193,6 +201,77 @@ const toggleQuestion = (id: string) => {
   setPageSize(value);
   setPage(1);
 };
+
+  const closeDeleteModal = () => {
+    if (!isDeleting) setDeleteTarget(null);
+  };
+
+  const deleteQuestionOrBank = async () => {
+    if (!deleteTarget || isDeleting || loading || updatingStatus) return;
+
+    const target = deleteTarget;
+    setIsDeleting(true);
+    setError("");
+    setActionMessage("");
+
+    try {
+      const response = await fetch(
+        target.kind === "single"
+          ? `/api/admin/questions/${target.question.id}`
+          : "/api/admin/questions",
+        {
+          method: "DELETE",
+          ...(target.kind === "all"
+            ? {
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ all: true }),
+              }
+            : {}),
+        },
+      );
+
+      const result: {
+        message?: string;
+        deletedCount?: number;
+        protectedCount?: number;
+        deleted?: boolean;
+      } = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message ?? "Unable to delete question(s).");
+      }
+
+      setDeleteTarget(null);
+      setSelectedIds([]);
+      setSelectedStatuses({});
+
+      const deletedCount =
+        result.deletedCount ?? (result.deleted ? 1 : target.kind === "single" ? 1 : 0);
+      const protectedCount = result.protectedCount ?? 0;
+
+      setActionMessage(
+        target.kind === "single"
+          ? result.message ?? "Question deleted successfully."
+          : `${deletedCount.toLocaleString()} question(s) deleted successfully.${
+              protectedCount > 0
+                ? ` ${protectedCount.toLocaleString()} question(s) were preserved because they are linked to assessments or learner attempts.`
+                : ""
+            }`,
+      );
+
+      if (target.kind === "single" && data?.questions.length === 1 && page > 1) {
+        setPage((current) => Math.max(1, current - 1));
+      } else {
+        await loadQuestions();
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to delete question(s).",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const updateQuestionStatus = async (
     targetStatus: QuestionStatus,
@@ -624,6 +703,16 @@ const selectedPublishedIds = selectedIds.filter(
 
                   <button
                     type="button"
+                    disabled={updatingStatus || isDeleting || loading || !data.stats.total}
+                    onClick={() => setDeleteTarget({ kind: "all" })}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Trash2 size={14} />
+                    Delete all questions
+                  </button>
+
+                  <button
+                    type="button"
                     disabled={updatingStatus || loading}
                     onClick={() =>
                       void updateQuestionStatus("published", [], true)
@@ -788,7 +877,7 @@ const selectedPublishedIds = selectedIds.filter(
                         {question.status !== "archived" && (
                           <button
                             type="button"
-                            disabled={updatingStatus || loading}
+                            disabled={updatingStatus || isDeleting || loading}
                             onClick={() =>
                               void updateQuestionStatus("archived", [
                                 question.id,
@@ -799,6 +888,18 @@ const selectedPublishedIds = selectedIds.filter(
                             Archive
                           </button>
                         )}
+
+                        <button
+                          type="button"
+                          disabled={updatingStatus || isDeleting || loading}
+                          onClick={() =>
+                            setDeleteTarget({ kind: "single", question })
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <Trash2 size={14} />
+                          Delete
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -896,6 +997,45 @@ const selectedPublishedIds = selectedIds.filter(
           </div>
         </section>
       </div>
+
+      <DeleteConfirmationModal
+        isOpen={deleteTarget !== null}
+        title={
+          deleteTarget?.kind === "all"
+            ? "Delete all eligible questions?"
+            : "Delete this question?"
+        }
+        description={
+          deleteTarget?.kind === "all"
+            ? "This permanently deletes every question in the question bank that has never been assigned to an assessment or used in a learner attempt. It is not limited by the current search, filters, or page."
+            : "This permanently deletes the selected question and its answer options and curriculum links."
+        }
+        itemName={
+          deleteTarget?.kind === "single"
+            ? getQuestionPreview(deleteTarget.question.prompt, 180)
+            : deleteTarget?.kind === "all"
+              ? `${data?.stats.total.toLocaleString() ?? "All"} questions in the question bank`
+              : undefined
+        }
+        itemDetails={
+          deleteTarget?.kind === "single"
+            ? `${deleteTarget.question.topicName} · ${deleteTarget.question.status} · ${deleteTarget.question.id}`
+            : deleteTarget?.kind === "all"
+              ? "Questions with assessment or learner-attempt history will be preserved."
+              : undefined
+        }
+        warningMessage={
+          deleteTarget?.kind === "all"
+            ? "This action cannot be undone. Questions referenced by assessments or learner attempts will be skipped to protect assessment records and historical results. Media files still referenced elsewhere will be preserved."
+            : "Questions already used in an assessment or learner attempt cannot be deleted. Media files referenced by other questions or historical attempts will be preserved."
+        }
+        confirmLabel={
+          deleteTarget?.kind === "all" ? "Delete all eligible" : "Delete question"
+        }
+        isDeleting={isDeleting}
+        onConfirm={() => void deleteQuestionOrBank()}
+        onClose={closeDeleteModal}
+      />
 
       {/* Floating page navigation */}
       <div className="fixed bottom-6 right-5 z-50 flex flex-col gap-2 sm:right-7">

@@ -25,7 +25,32 @@ export async function GET(
 
     const question = await db.orm.public.Question
       .where({ id })
-      .include("options")
+      .include("options", (options) =>
+        options.include("media", (media) =>
+          media.include("mediaAsset", (asset) =>
+            asset.select(
+              "id",
+              "originalFileName",
+              "mimeType",
+              "fileSizeBytes",
+              "width",
+              "height",
+            ),
+          ),
+        ),
+      )
+      .include("media", (media) =>
+        media.include("mediaAsset", (asset) =>
+          asset.select(
+            "id",
+            "originalFileName",
+            "mimeType",
+            "fileSizeBytes",
+            "width",
+            "height",
+          ),
+        ),
+      )
       .include("curriculumLinks")
       .include("topic")
       .first();
@@ -51,6 +76,21 @@ export async function GET(
         sourceYear: question.sourceYear,
         sourceReference: question.sourceReference,
 
+        media: question.media
+          .sort((a, b) => a.position - b.position)
+          .map((item) => ({
+            id: item.id,
+            mediaAssetId: item.mediaAssetId,
+            position: item.position,
+            altText: item.altText,
+            caption: item.caption,
+            originalFileName: item.mediaAsset?.originalFileName,
+            mimeType: item.mediaAsset?.mimeType,
+            fileSizeBytes: item.mediaAsset?.fileSizeBytes,
+            width: item.mediaAsset?.width,
+            height: item.mediaAsset?.height,
+          })),
+
         options: question.options
           .sort((a, b) => a.position - b.position)
           .map((option) => ({
@@ -58,6 +98,21 @@ export async function GET(
             label: option.label,
             position: option.position,
             isCorrect: option.isCorrect,
+
+            media: option.media
+              .sort((a, b) => a.position - b.position)
+              .map((item) => ({
+                id: item.id,
+                mediaAssetId: item.mediaAssetId,
+                position: item.position,
+                altText: item.altText,
+                caption: item.caption,
+                originalFileName: item.mediaAsset?.originalFileName,
+                mimeType: item.mediaAsset?.mimeType,
+                fileSizeBytes: item.mediaAsset?.fileSizeBytes,
+                width: item.mediaAsset?.width,
+                height: item.mediaAsset?.height,
+              })),
           })),
 
         curriculumTopicIds: question.curriculumLinks.map(
@@ -74,7 +129,6 @@ export async function GET(
     );
   }
 }
-
 
 type UpdateQuestionBody = {
   prompt?: unknown;
@@ -385,7 +439,7 @@ export async function PUT(
         });
       }
 
-      return { id, prompt};
+      return { id, prompt };
     });
 
     return NextResponse.json({
@@ -427,6 +481,102 @@ export async function PUT(
 
     return NextResponse.json(
       { message: "Unable to update question." },
+      { status: 500 },
+    );
+  }
+}
+
+
+export async function DELETE(
+  request: NextRequest,
+  context: RouteContext,
+) {
+  try {
+    const admin = await getCurrentAdmin();
+
+    if (!admin) {
+      return NextResponse.json(
+        { message: "Unauthorized." },
+        { status: 401 },
+      );
+    }
+
+    const origin = request.headers.get("origin");
+
+    if (origin && origin !== new URL(request.url).origin) {
+      return NextResponse.json(
+        { message: "Invalid request origin." },
+        { status: 403 },
+      );
+    }
+
+    const { id } = await context.params;
+
+    const result = await db.transaction(async (tx) => {
+      const question = await tx.orm.public.Question
+        .where({ id })
+        .include("assessmentLinks")
+        .include("attemptQuestions")
+        .first();
+
+      if (!question) {
+        throw new Error("QUESTION_NOT_FOUND");
+      }
+
+      const isProtected =
+        question.assessmentLinks.length > 0 ||
+        question.attemptQuestions.length > 0;
+
+      if (isProtected) {
+        return {
+          deleted: false,
+          protected: true,
+        };
+      }
+
+      await tx.orm.public.Question
+        .where({ id })
+        .deleteAll();
+
+      return {
+        deleted: true,
+        protected: false,
+      };
+    });
+
+    if (result.protected) {
+      return NextResponse.json(
+        {
+          message:
+            "This question cannot be deleted because it is linked to an assessment or has learner attempt history.",
+          deleted: false,
+          protected: true,
+        },
+        { status: 409 },
+      );
+    }
+
+    return NextResponse.json({
+      message: "Question deleted successfully.",
+      deleted: true,
+      deletedCount: 1,
+      protectedCount: 0,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "";
+
+    if (message === "QUESTION_NOT_FOUND") {
+      return NextResponse.json(
+        { message: "Question not found." },
+        { status: 404 },
+      );
+    }
+
+    console.error("Admin question deletion error:", error);
+
+    return NextResponse.json(
+      { message: "Unable to delete question." },
       { status: 500 },
     );
   }

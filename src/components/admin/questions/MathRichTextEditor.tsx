@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Mathematics } from "@tiptap/extension-mathematics";
+import Image from "@tiptap/extension-image";
 import Subscript from "@tiptap/extension-subscript";
 import Superscript from "@tiptap/extension-superscript";
 import {
@@ -21,10 +22,16 @@ import {
   Check,
   RotateCcw,
   Keyboard,
+  Image as ImageIcon,
 } from "lucide-react";
 
 import "katex/dist/katex.min.css";
 import "mathlive";
+
+interface PendingImageSelection {
+  id: string;
+  previewUrl: string;
+}
 
 interface MathRichTextEditorProps {
   value: string;
@@ -32,6 +39,7 @@ interface MathRichTextEditorProps {
   placeholder?: string;
   minHeight?: number;
   disabled?: boolean;
+  onImageSelected?: (file: File) => PendingImageSelection;
 }
 
 interface MathFieldElement extends HTMLElement {
@@ -49,6 +57,47 @@ interface MathFieldElement extends HTMLElement {
 }
 
 type EquationMode = "inline" | "block";
+
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+
+const QuestionImage = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+
+      mediaAssetId: {
+        default: null,
+        parseHTML: (element) =>
+          element.getAttribute("data-media-asset-id"),
+        renderHTML: (attributes) =>
+          attributes.mediaAssetId
+            ? {
+                "data-media-asset-id": attributes.mediaAssetId,
+              }
+            : {},
+      },
+
+      pendingImageId: {
+        default: null,
+        parseHTML: (element) =>
+          element.getAttribute("data-pending-image-id"),
+        renderHTML: (attributes) =>
+          attributes.pendingImageId
+            ? {
+                "data-pending-image-id": attributes.pendingImageId,
+              }
+            : {},
+      },
+    };
+  },
+});
 
 const MATH_TEMPLATES = [
   // Basic structures
@@ -137,7 +186,11 @@ const MATH_TEMPLATES = [
   { label: "Not", symbol: "̸", template: "\\not" },
   { label: "Overline", symbol: "x̅", template: "\\overline{}" },
   { label: "Vector", symbol: "v⃗", template: "\\vec{}" },
-  { label: "Matrix", symbol: "[ ]", template: "\\begin{pmatrix} & \\\\ & \\end{pmatrix}" },
+  {
+    label: "Matrix",
+    symbol: "[ ]",
+    template: "\\begin{pmatrix} & \\\\ & \\end{pmatrix}",
+  },
 ] as const;
 
 export default function MathRichTextEditor({
@@ -146,14 +199,17 @@ export default function MathRichTextEditor({
   placeholder = "Enter your content...",
   minHeight = 150,
   disabled = false,
+  onImageSelected,
 }: MathRichTextEditorProps) {
   const onChangeRef = useRef(onChange);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const mathFieldContainerRef = useRef<HTMLDivElement>(null);
   const mathFieldRef = useRef<MathFieldElement | null>(null);
 
   const [isMathDialogOpen, setIsMathDialogOpen] = useState(false);
   const [equationMode, setEquationMode] =
     useState<EquationMode>("inline");
+  const [imageError, setImageError] = useState("");
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -167,6 +223,14 @@ export default function MathRichTextEditor({
         StarterKit,
         Subscript,
         Superscript,
+        QuestionImage.configure({
+          inline: true,
+          allowBase64: false,
+          HTMLAttributes: {
+            class:
+              "my-2 inline-block max-w-full rounded-lg object-contain",
+          },
+        }),
         Mathematics.configure({
           katexOptions: {
             throwOnError: false,
@@ -321,6 +385,62 @@ export default function MathRichTextEditor({
 
   function closeEquationEditor() {
     setIsMathDialogOpen(false);
+  }
+
+  function handleImageSelection(
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    const file = event.target.files?.[0];
+
+    // Allow selecting the same file again later.
+    event.target.value = "";
+
+    if (!file || !editor || !onImageSelected) return;
+
+    setImageError("");
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      setImageError(
+        "Choose a JPEG, PNG, WebP or GIF image.",
+      );
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setImageError("Images must not exceed 10 MB.");
+      return;
+    }
+
+    try {
+      const pendingImage = onImageSelected(file);
+
+      if (
+        !pendingImage.id ||
+        !pendingImage.previewUrl
+      ) {
+        throw new Error("Unable to prepare the selected image.");
+      }
+
+      editor
+        .chain()
+        .focus()
+        .insertContent({
+          type: "image",
+          attrs: {
+            src: pendingImage.previewUrl,
+            alt: file.name,
+            title: file.name,
+            pendingImageId: pendingImage.id,
+          },
+        })
+        .run();
+    } catch (err) {
+      setImageError(
+        err instanceof Error
+          ? err.message
+          : "Unable to insert this image.",
+      );
+    }
   }
 
   return (
@@ -486,6 +606,34 @@ export default function MathRichTextEditor({
             <span className="ml-1 text-xs">Block</span>
           </button>
 
+          {onImageSelected && (
+            <>
+              <span className="mx-1 h-6 w-px bg-slate-200" />
+
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                disabled={disabled}
+                onChange={handleImageSelection}
+                className="hidden"
+                aria-label="Choose an image"
+              />
+
+              <button
+                type="button"
+                title="Insert image"
+                aria-label="Insert image"
+                disabled={disabled}
+                onClick={() => imageInputRef.current?.click()}
+                className={toolbarButtonClass(false, disabled)}
+              >
+                <ImageIcon size={17} />
+                <span className="ml-1 text-xs">Image</span>
+              </button>
+            </>
+          )}
+
           <span className="mx-1 h-6 w-px bg-slate-200" />
 
           <button
@@ -524,10 +672,22 @@ export default function MathRichTextEditor({
           style={{ minHeight }}
         />
 
+        {imageError && (
+          <p
+            role="alert"
+            className="border-t border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700"
+          >
+            {imageError}
+          </p>
+        )}
+
         <div className="border-t border-slate-100 bg-slate-50 px-3 py-2">
           <p className="text-xs text-slate-500">
             Format your text using the toolbar. Use the equation
             buttons to build mathematical expressions visually.
+            {onImageSelected
+              ? " Use Image to insert a picture at the cursor."
+              : ""}
           </p>
         </div>
       </div>
@@ -619,9 +779,9 @@ export default function MathRichTextEditor({
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
-                  {MATH_TEMPLATES.map((item) => (
+                  {MATH_TEMPLATES.map((item, index) => (
                     <button
-                      key={item.label}
+                      key={index}
                       type="button"
                       onClick={() =>
                         insertMathTemplate(item.template)

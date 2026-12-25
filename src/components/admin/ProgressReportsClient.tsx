@@ -187,7 +187,6 @@ export default function ProgressReportsClient() {
 
   const [batchesLoading, setBatchesLoading] = useState(true);
   const [batchesError, setBatchesError] = useState("");
-  const [refreshKey, setRefreshKey] = useState(0);
 
   // Load the teaching classes available for report generation
   // and for the batch-history class filter.
@@ -384,6 +383,13 @@ export default function ProgressReportsClient() {
     return () => controller.abort();
   }, [loadBatches]);
 
+  const handleRefresh = useCallback(async () => {
+  await Promise.all([
+    loadTeachingClasses(),
+    loadBatches(),
+  ]);
+}, [loadTeachingClasses, loadBatches]);
+
   async function handleGenerateReports(
     event: React.FormEvent<HTMLFormElement>,
   ) {
@@ -462,7 +468,6 @@ export default function ProgressReportsClient() {
         page: 1,
       }));
 
-      setRefreshKey((current) => current + 1);
     } catch (error) {
       setGenerationError(
         error instanceof Error
@@ -526,18 +531,18 @@ export default function ProgressReportsClient() {
           </div>
 
           <button
-            type="button"
-            onClick={() => setRefreshKey((current) => current + 1)}
-            disabled={batchesLoading}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${
-                batchesLoading ? "animate-spin" : ""
-              }`}
-            />
-            Refresh
-          </button>
+          type="button"
+          onClick={() => void handleRefresh()}
+          disabled={batchesLoading || classesLoading}
+          className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${
+              batchesLoading || classesLoading ? "animate-spin" : ""
+            }`}
+          />
+          Refresh
+        </button>
         </div>
       </div>
 

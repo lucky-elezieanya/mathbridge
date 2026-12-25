@@ -91,7 +91,10 @@ function getStorageClient(): S3Client {
   return storageClient;
 }
 
-function getBucketName(): string {
+/**
+ * Returns the configured private Neon storage bucket name.
+ */
+export function getStorageBucketName(): string {
   return getStorageConfig().bucket;
 }
 
@@ -123,7 +126,7 @@ export async function uploadStorageObject(
   }
 
   const client = getStorageClient();
-  const bucket = getBucketName();
+  const bucket = getStorageBucketName();
 
   await client.send(
     new PutObjectCommand({
@@ -158,7 +161,7 @@ export async function createStorageDownloadUrl(
   }
 
   const client = getStorageClient();
-  const bucket = getBucketName();
+  const bucket = getStorageBucketName();
 
   const command = new GetObjectCommand({
     Bucket: bucket,
@@ -179,7 +182,7 @@ export async function deleteStorageObject(
   validateObjectKey(key);
 
   const client = getStorageClient();
-  const bucket = getBucketName();
+  const bucket = getStorageBucketName();
 
   await client.send(
     new DeleteObjectCommand({
@@ -198,7 +201,7 @@ export async function downloadStorageObject(
   validateObjectKey(key);
 
   const client = getStorageClient();
-  const bucket = getBucketName();
+  const bucket = getStorageBucketName();
 
   const response = await client.send(
     new GetObjectCommand({
