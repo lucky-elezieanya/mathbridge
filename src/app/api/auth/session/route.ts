@@ -10,6 +10,7 @@ export async function GET() {
       return NextResponse.json({
         authenticated: true,
         role: "admin",
+        name: admin.fullName
       });
     }
 
@@ -19,6 +20,7 @@ export async function GET() {
       return NextResponse.json({
         authenticated: true,
         role: "learner",
+        name: learner.fullName
       });
     }
 

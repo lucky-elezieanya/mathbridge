@@ -1,19 +1,19 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   GraduationCap,
   Menu,
   X,
-  LogOut,
   Loader2,
 } from "lucide-react";
 
-type UserRole = "admin" | "learner" | null;
+import LogoutButton, {
+  type UserRole,
+} from "@/components/admin/LogoutButton";
 
 const navigation = [
   { label: "Home", href: "/#home" },
@@ -23,83 +23,96 @@ const navigation = [
   { label: "Contact", href: "/#contact" },
 ];
 
-export default function Navbar() {
-  const router = useRouter();
+const SESSION_CHECK_INTERVAL = 10_000;
 
+export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [userRole, setUserRole] = useState<UserRole>(null);
+  const [userRole, setUserRole] = useState<UserRole | null>(null);
+  const [userName, setUserName] = useState<string>("");
   const [sessionChecked, setSessionChecked] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
 
   const closeMenu = () => setMenuOpen(false);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function checkSession() {
-      try {
-        const response = await fetch("/api/auth/session", {
-          method: "GET",
-          cache: "no-store",
-        });
-
-        if (!response.ok) {
-          throw new Error("Unable to verify session.");
-        }
-
-        const data = await response.json();
-
-        if (!cancelled) {
-          setUserRole(data.authenticated ? data.role : null);
-        }
-      } catch {
-        if (!cancelled) {
-          setUserRole(null);
-        }
-      } finally {
-        if (!cancelled) {
-          setSessionChecked(true);
-        }
-      }
-    }
-
-    checkSession();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  async function handleLogout() {
-    if (!userRole || loggingOut) return;
-
-    setLoggingOut(true);
-    setLogoutError("");
-
+  const checkSession = useCallback(async () => {
     try {
-      const logoutEndpoint =
-        userRole === "learner"
-          ? "/api/learner/auth/logout"
-          : "/api/admin/auth/logout";
-
-      const response = await fetch(logoutEndpoint, {
-        method: "POST",
+      const response = await fetch("/api/auth/session", {
+        method: "GET",
+        cache: "no-store",
       });
 
       if (!response.ok) {
-        throw new Error("Logout failed. Please try again.");
+        throw new Error("Unable to verify session.");
       }
 
-      setUserRole(null);
-      closeMenu();
+      const data: {
+        authenticated: boolean;
+        role: UserRole | null;
+        name?: string;
+      } = await response.json();
 
-      router.refresh();
+      setUserRole(
+        data.authenticated &&
+          (data.role === "admin" || data.role === "learner")
+          ? data.role
+          : null,
+      );
+      setUserName(data.name || "");
     } catch {
-      setLogoutError("Unable to log out. Please try again.");
+      // Keep the last known state if a temporary network error occurs.
     } finally {
-      setLoggingOut(false);
+      setSessionChecked(true);
     }
+  }, []);
+
+  useEffect(() => {
+    void checkSession();
+
+    const interval = window.setInterval(() => {
+      void checkSession();
+    }, SESSION_CHECK_INTERVAL);
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        void checkSession();
+      }
+    }
+
+    function handleAuthChange() {
+      void checkSession();
+    }
+
+    window.addEventListener("focus", handleAuthChange);
+    window.addEventListener("pageshow", handleAuthChange);
+    window.addEventListener(
+      "mathbridge:auth-changed",
+      handleAuthChange,
+    );
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange,
+    );
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", handleAuthChange);
+      window.removeEventListener("pageshow", handleAuthChange);
+      window.removeEventListener(
+        "mathbridge:auth-changed",
+        handleAuthChange,
+      );
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange,
+      );
+    };
+  }, [checkSession]);
+
+  function handleLoggedOut() {
+    setUserRole(null);
+    closeMenu();
+
+    // Refresh server-rendered content after the session cookie is cleared.
+    window.dispatchEvent(new Event("mathbridge:auth-changed"));
   }
 
   const authAction = (
@@ -110,19 +123,11 @@ export default function Navbar() {
           Checking...
         </span>
       ) : userRole ? (
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={loggingOut}
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {loggingOut ? (
-            <Loader2 size={16} className="animate-spin" />
-          ) : (
-            <LogOut size={16} />
-          )}
-          {loggingOut ? "Signing out..." : "Log out"}
-        </button>
+        <LogoutButton
+          role={userRole}
+          name={userName}
+          onLoggedOut={handleLoggedOut}
+        />
       ) : (
         <Link
           href="/learner/login"
@@ -224,26 +229,8 @@ export default function Navbar() {
             <div className="mt-2">
               {authAction}
             </div>
-
-            {logoutError && (
-              <p
-                role="alert"
-                className="mt-2 text-center text-xs text-red-600"
-              >
-                {logoutError}
-              </p>
-            )}
           </div>
         </nav>
-      )}
-
-      {logoutError && !menuOpen && (
-        <p
-          role="alert"
-          className="border-t border-red-100 bg-red-50 px-5 py-2 text-center text-xs text-red-600"
-        >
-          {logoutError}
-        </p>
       )}
     </header>
   );

@@ -89,78 +89,60 @@ function ProgrammeSkeleton() {
   );
 }
 
+
 async function ProgrammeContent({ params }: PageProps) {
   await connection();
 
   const { slug } = await params;
 
-  const [
-    programme,
-    programmeClassLevels,
-    programmeExamBodies,
-    classLevels,
-    examBodies,
-  ] = await Promise.all([
-    db.orm.public.Programme
-      .select(
-        "id",
-        "name",
-        "shortName",
-        "slug",
-        "category",
-        "description",
-        "introduction",
-        "objectives",
-        "learningFeatures",
-        "assessmentFeatures",
-        "subjectId"
+  const programme = await db.orm.public.Programme
+    .select(
+      "id",
+      "name",
+      "shortName",
+      "category",
+      "description",
+      "introduction",
+      "objectives",
+      "learningFeatures",
+      "assessmentFeatures"
+    )
+    .where({ slug, isActive: true })
+    .include("classLevels", (assignment) =>
+      assignment.include("classLevel", (classLevel) =>
+        classLevel.select("id", "name", "sortOrder")
       )
-      .where({ slug, isActive: true })
-      .include("subject", (subject) =>
-        subject.select("id", "name", "code")
+    )
+    .include("examBodies", (assignment) =>
+      assignment.include("examBody", (examBody) =>
+        examBody.select("id", "name")
       )
-      .first(),
-
-    db.orm.public.ProgrammeClassLevel
-      .select("programmeId", "classLevelId")
-      .all(),
-
-    db.orm.public.ProgrammeExamBody
-      .select("programmeId", "examBodyId")
-      .all(),
-
-    db.orm.public.ClassLevel
-      .select("id", "name", "sortOrder")
-      .orderBy((classLevel) => classLevel.sortOrder.asc())
-      .all(),
-
-    db.orm.public.ExamBody
-      .select("id", "name")
-      .orderBy((examBody) => examBody.name.asc())
-      .all(),
-  ]);
+    )
+    .first();
 
   if (!programme) {
     notFound();
   }
 
-  const classLevelMap = new Map(
-    classLevels.map((level) => [level.id, level.name])
-  );
+  // Remove missing class-level relations before accessing their properties.
+  const assignedClassLevels = programme.classLevels
+    .flatMap((assignment) =>
+      assignment.classLevel ? [assignment.classLevel] : []
+    )
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((level) => ({
+      id: level.id,
+      name: level.name,
+      practiceUrl: `/practice/quiz?classLevel=${encodeURIComponent(level.id)}`,
+    }));
 
-  const examBodyMap = new Map(
-    examBodies.map((body) => [body.id, body.name])
-  );
-
-  const assignedClassLevels = programmeClassLevels
-    .filter((item) => item.programmeId === programme.id)
-    .map((item) => classLevelMap.get(item.classLevelId))
-    .filter((name): name is string => Boolean(name));
-
-  const assignedExamBodies = programmeExamBodies
-    .filter((item) => item.programmeId === programme.id)
-    .map((item) => examBodyMap.get(item.examBodyId))
-    .filter((name): name is string => Boolean(name));
+  // Remove missing exam-body relations and retain only valid names.
+  const assignedExamBodies = programme.examBodies
+    .flatMap((assignment) =>
+      assignment.examBody?.name
+        ? [assignment.examBody.name]
+        : []
+    );
 
   return (
     <ProgrammePage
@@ -174,7 +156,9 @@ async function ProgrammeContent({ params }: PageProps) {
         learningFeatures: programme.learningFeatures ?? [],
         assessmentFeatures: programme.assessmentFeatures ?? [],
         classLevel:
-          assignedClassLevels.join(", ") || "Mathematics Programme",
+          assignedClassLevels.map((level) => level.name).join(", ") ||
+          "Mathematics Programme",
+        classLevels: assignedClassLevels,
         examination: assignedExamBodies,
       }}
     />

@@ -22,6 +22,11 @@ export type ProgrammePageData = {
   assessmentFeatures: readonly string[];
   classLevel: string;
   examination: string[];
+  classLevels: {
+    id: string;
+    name: string;
+    practiceUrl: string;
+  }[];
 };
 
 type ProgrammePageProps = {
@@ -123,6 +128,7 @@ export default function ProgrammePage({
               {description}
             </p>
 
+                        
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/#contact">
                 Enquire About This Programme
@@ -136,6 +142,27 @@ export default function ProgrammePage({
                 Explore Practice Centre
               </ButtonLink>
             </div>
+
+            {programme.classLevels.length > 0 && (
+              <div className="mt-8">
+                <p className="mb-3 text-sm font-bold text-navy">
+                  Try a free practice quiz
+                </p>
+
+                <div className="flex flex-wrap gap-3">
+                  {programme.classLevels.map((level) => (
+                    <Link
+                      key={level.id}
+                      href={level.practiceUrl}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#d9bd85] bg-white px-5 py-3 text-sm font-bold text-navy transition hover:border-gold hover:bg-[#f8f1e4]"
+                    >
+                      Practice {level.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
           </div>
 
           <div className="rounded-3xl bg-navy p-7 text-white shadow-xl shadow-navy/10 sm:p-9">

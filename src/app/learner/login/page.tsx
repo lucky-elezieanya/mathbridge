@@ -1,3 +1,4 @@
+
 "use client";
 
 import { FormEvent, useState } from "react";
@@ -38,6 +39,9 @@ export default function LearnerLoginPage() {
         setError(data.message || "Unable to sign in.");
         return;
       }
+
+      // Notify the Navbar that the learner has successfully signed in.
+      window.dispatchEvent(new Event("mathbridge:auth-changed"));
 
       router.replace("/learner");
       router.refresh();
