@@ -36,8 +36,6 @@ async function AdminHeaderContent() {
   if (hour < 17) return 'Good afternoon'
   return 'Good evening'
 }
-
-
   const greeting = await getTimeGreeting()
   const firstName = admin && admin.fullName?.trim().split(/\s+/)[0] || 'Admin'
 
@@ -68,9 +66,7 @@ async function AdminHeaderContent() {
               </p>
               <p className="truncate text-xs text-slate-500">{admin? admin.email: ""}</p>
             </div>
-            <div className="shrink-0">
-              <LogoutButton />
-            </div>
+           
           </div>
         </div>
       </header>
