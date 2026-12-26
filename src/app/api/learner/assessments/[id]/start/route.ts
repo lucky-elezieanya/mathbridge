@@ -526,103 +526,191 @@ const orderedQuestionsWithOptions = orderedQuestions.map(
           )
         : null;
 
-    const attemptId = await db.transaction(async (tx) => {
-      // Recheck attempts inside the transaction.
-      const transactionAttempts =
-        await tx.orm.public.Attempt
-          .where({
-            learnerId: learner.id,
-            assessmentId,
-          })
-          .all();
+  const attemptId = await db.transaction(async (tx) => {
+  // Recheck attempts inside the transaction.
+  const transactionAttempts = await tx.orm.public.Attempt
+    .where({
+      learnerId: learner.id,
+      assessmentId,
+    })
+    .all();
 
-      const transactionCountedAttempts =
-        transactionAttempts.filter(
-          (attempt) => attempt.status !== "abandoned",
-        );
+  const transactionCountedAttempts = transactionAttempts.filter(
+    (attempt) => attempt.status !== "abandoned",
+  );
 
-      const activeAttempt = transactionAttempts.find(
-        (attempt) => attempt.status === "in_progress",
-      );
+  const activeAttempt = transactionAttempts.find(
+    (attempt) => attempt.status === "in_progress",
+  );
 
-      if (activeAttempt) {
-        throw new Error("ACTIVE_ATTEMPT_EXISTS");
+  if (activeAttempt) {
+    throw new Error("ACTIVE_ATTEMPT_EXISTS");
+  }
+
+  if (
+    !assessment.allowRetake &&
+    transactionCountedAttempts.length > 0
+  ) {
+    throw new Error("RETAKES_NOT_ALLOWED");
+  }
+
+  if (
+    assessment.maxAttempts !== null &&
+    transactionCountedAttempts.length >= assessment.maxAttempts
+  ) {
+    throw new Error("MAX_ATTEMPTS_REACHED");
+  }
+
+  const attempt = await tx.orm.public.Attempt.create({
+    learnerId: learner.id,
+    assessmentId,
+    status: "in_progress",
+    expiresAt,
+  });
+
+  // Create question snapshots.
+  await tx.orm.public.AttemptQuestion.createAll(
+    orderedQuestionsWithOptions.map((question, index) => ({
+      attemptId: attempt.id,
+      questionId: question.id,
+      position: index + 1,
+      promptSnapshot: question.prompt,
+      explanationSnapshot: question.explanation,
+      marksSnapshot: String(question.marks),
+      topicIdSnapshot: question.topicId,
+      topicNameSnapshot: topicNameMap.get(question.topicId) ?? null,
+    })),
+  );
+
+  const attemptQuestions = await tx.orm.public.AttemptQuestion
+    .where({ attemptId: attempt.id })
+    .select("id", "questionId")
+    .all();
+
+  const attemptQuestionMap = new Map(
+    attemptQuestions.map((item) => [item.questionId, item.id]),
+  );
+
+  const attemptQuestionIds = attemptQuestions.map((item) => item.id);
+
+  const optionSnapshots = orderedQuestionsWithOptions.flatMap(
+    (question) => {
+      const attemptQuestionId = attemptQuestionMap.get(question.id);
+
+      if (!attemptQuestionId) {
+        throw new Error("ATTEMPT_QUESTION_SNAPSHOT_FAILED");
       }
 
-      if (
-        !assessment.allowRetake &&
-        transactionCountedAttempts.length > 0
-      ) {
-        throw new Error("RETAKES_NOT_ALLOWED");
-      }
+      return question.options.map((option, index) => ({
+        attemptQuestionId,
+        originalOptionId: option.id,
+        labelSnapshot: option.label,
+        position: index + 1,
+        isCorrectSnapshot: option.isCorrect,
+      }));
+    },
+  );
 
-      if (
-        assessment.maxAttempts !== null &&
-        transactionCountedAttempts.length >=
-          assessment.maxAttempts
-      ) {
-        throw new Error("MAX_ATTEMPTS_REACHED");
-      }
+  // Create option snapshots.
+  await tx.orm.public.AttemptQuestionOption.createAll(optionSnapshots);
 
-      const attempt = await tx.orm.public.Attempt.create({
-        learnerId: learner.id,
-        assessmentId,
-        status: "in_progress",
-        expiresAt,
-      });
+  // Retrieve the created option snapshots so their IDs can be linked to media.
+  const attemptOptions = await tx.orm.public.AttemptQuestionOption
+    .where((item) => item.attemptQuestionId.in(attemptQuestionIds))
+    .select("id", "originalOptionId")
+    .all();
 
-      await tx.orm.public.AttemptQuestion.createAll(
-        orderedQuestionsWithOptions.map((question, index) => ({
-          attemptId: attempt.id,
-          questionId: question.id,
-          position: index + 1,
-          promptSnapshot: question.prompt,
-          explanationSnapshot: question.explanation,
-          marksSnapshot: String(question.marks),
-          topicIdSnapshot: question.topicId,
-          topicNameSnapshot:
-            topicNameMap.get(question.topicId) ?? null,
-        })),
-      );
+  const attemptOptionMap = new Map<string, string>();
 
-      const attemptQuestions =
-        await tx.orm.public.AttemptQuestion
-          .where({ attemptId: attempt.id })
-          .all();
+  for (const option of attemptOptions) {
+    if (option.originalOptionId) {
+      attemptOptionMap.set(option.originalOptionId, option.id);
+    }
+  }
 
-      const attemptQuestionMap = new Map(
-        attemptQuestions.map((item) => [
-          item.questionId,
-          item.id,
-        ]),
-      );
+  // Fetch all original question and option media in batches.
+  const originalQuestionIds = orderedQuestionsWithOptions.map(
+    (question) => question.id,
+  );
 
-      const optionSnapshots =
-        orderedQuestionsWithOptions.flatMap((question) => {
-          const attemptQuestionId =
-            attemptQuestionMap.get(question.id);
+  const originalOptionIds = orderedQuestionsWithOptions.flatMap(
+    (question) => question.options.map((option) => option.id),
+  );
 
-          if (!attemptQuestionId) {
-            throw new Error(
-              "ATTEMPT_QUESTION_SNAPSHOT_FAILED",
-            );
-          }
+  const [questionMedia, optionMedia] = await Promise.all([
+    originalQuestionIds.length > 0
+      ? tx.orm.public.QuestionMedia
+          .where((item) => item.questionId.in(originalQuestionIds))
+          .select(
+            "questionId",
+            "mediaAssetId",
+            "position",
+            "altText",
+            "caption",
+          )
+          .all()
+      : Promise.resolve([]),
 
-          return question.options.map((option, index) => ({
-            attemptQuestionId,
-            originalOptionId: option.id,
-            labelSnapshot: option.label,
-            position: index + 1,
-            isCorrectSnapshot: option.isCorrect,
-          }));
-        });
+    originalOptionIds.length > 0
+      ? tx.orm.public.QuestionOptionMedia
+          .where((item) => item.questionOptionId.in(originalOptionIds))
+          .select(
+            "questionOptionId",
+            "mediaAssetId",
+            "position",
+            "altText",
+            "caption",
+          )
+          .all()
+      : Promise.resolve([]),
+  ]);
 
-      await tx.orm.public.AttemptQuestionOption.createAll(
-        optionSnapshots,
-      );
+  // Copy question media into the attempt snapshot.
+  const questionMediaSnapshots = questionMedia.flatMap((item) => {
+    const attemptQuestionId = attemptQuestionMap.get(item.questionId);
 
-      return attempt.id;
-    });
+    if (!attemptQuestionId) return [];
+
+    return [{
+      attemptQuestionId,
+      mediaAssetId: item.mediaAssetId,
+      position: item.position,
+      altTextSnapshot: item.altText,
+      captionSnapshot: item.caption,
+    }];
+  });
+
+  if (questionMediaSnapshots.length > 0) {
+    await tx.orm.public.AttemptQuestionMedia.createAll(
+      questionMediaSnapshots,
+    );
+  }
+
+  // Copy option media into the attempt snapshot.
+  const optionMediaSnapshots = optionMedia.flatMap((item) => {
+    const attemptQuestionOptionId = attemptOptionMap.get(
+      item.questionOptionId,
+    );
+
+    if (!attemptQuestionOptionId) return [];
+
+    return [{
+      attemptQuestionOptionId,
+      mediaAssetId: item.mediaAssetId,
+      position: item.position,
+      altTextSnapshot: item.altText,
+      captionSnapshot: item.caption,
+    }];
+  });
+
+  if (optionMediaSnapshots.length > 0) {
+    await tx.orm.public.AttemptQuestionOptionMedia.createAll(
+      optionMediaSnapshots,
+    );
+  }
+
+  return attempt.id;
+});
 
     return NextResponse.json(
       {
