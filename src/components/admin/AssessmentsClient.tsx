@@ -13,9 +13,11 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Trash2,
   Users,
 } from "lucide-react";
 import Pagination from "@/components/admin/shared/Pagination";
+import DeleteConfirmationModal from "./shared/DeleteConfirmationModal";
 
 type AssessmentStatus = "draft" | "published" | "archived";
 
@@ -146,6 +148,11 @@ export default function AssessmentsClient() {
   const [subjectId, setSubjectId] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [assessmentToDelete, setAssessmentToDelete] =
+  useState<Assessment | null>(null);
+
+const [deletingAssessmentId, setDeletingAssessmentId] =
+  useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -196,6 +203,52 @@ export default function AssessmentsClient() {
 
     return () => clearTimeout(timeout);
   }, [loadAssessments, search]);
+
+  const handleDeleteAssessment = async () => {
+  if (!assessmentToDelete || deletingAssessmentId) return;
+
+  const assessment = assessmentToDelete;
+
+  setDeletingAssessmentId(assessment.id);
+  setError("");
+
+  try {
+    const response = await fetch(
+      `/api/admin/assessments/${assessment.id}`,
+      {
+        method: "DELETE",
+      },
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || "Unable to delete assessment.",
+      );
+    }
+
+    setAssessmentToDelete(null);
+
+    // Move back one page if the deleted assessment was
+    // the only item on the current page.
+    if (data?.assessments.length === 1 && page > 1) {
+      setPage((previous) => previous - 1);
+    } else {
+      await loadAssessments();
+    }
+  } catch (err) {
+    setAssessmentToDelete(null);
+
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to delete assessment.",
+    );
+  } finally {
+    setDeletingAssessmentId(null);
+  }
+};
 
   const resetFilters = () => {
     setSearch("");
@@ -491,7 +544,6 @@ export default function AssessmentsClient() {
                         )}
                       </p>
                     </div>
-
                     <div className="flex shrink-0 flex-wrap gap-2">
                       <Link
                         href={`/admin/assessments/${assessment.id}/edit`}
@@ -501,6 +553,14 @@ export default function AssessmentsClient() {
                         Manage
                       </Link>
 
+                      <button
+                        type="button"
+                        onClick={() => setAssessmentToDelete(assessment)}
+                        className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                      >
+                        <Trash2 size={15} />
+                        Delete
+                      </button>
                     </div>
                   </div>
 
@@ -593,6 +653,26 @@ export default function AssessmentsClient() {
         )}
         </section>
       </div>
+      <DeleteConfirmationModal
+        isOpen={assessmentToDelete !== null}
+        title="Delete assessment?"
+        description="Are you sure you want to permanently delete this assessment? Its configuration and question/topic associations will be removed."
+        itemName={assessmentToDelete?.title}
+        itemDetails={
+          assessmentToDelete
+            ? `${assessmentToDelete.classLevelName ?? "No class"} · ${assessmentToDelete.subjectName ?? "No subject"}`
+            : undefined
+        }
+        warningMessage="Learner attempts and results are protected. Assessments that learners have already attempted cannot be deleted; archive them instead."
+        confirmLabel="Delete assessment"
+        isDeleting={deletingAssessmentId !== null}
+        onConfirm={() => void handleDeleteAssessment()}
+        onClose={() => {
+          if (!deletingAssessmentId) {
+            setAssessmentToDelete(null);
+          }
+        }}
+      />
     </main>
   );
 }

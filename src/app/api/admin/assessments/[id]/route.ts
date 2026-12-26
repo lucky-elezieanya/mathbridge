@@ -447,3 +447,106 @@ export async function PATCH(
     );
   }
 }
+
+
+export async function DELETE(
+  request: Request,
+  { params }: RouteContext,
+) {
+  try {
+    const admin = await getCurrentAdmin();
+
+    if (!admin) {
+      return NextResponse.json(
+        { message: "Unauthorized." },
+        { status: 401 },
+      );
+    }
+
+    const origin = request.headers.get("origin");
+
+    if (origin && origin !== new URL(request.url).origin) {
+      return NextResponse.json(
+        { message: "Invalid request origin." },
+        { status: 403 },
+      );
+    }
+
+    const { id } = await params;
+
+    if (!id || id.length > 100) {
+      return NextResponse.json(
+        { message: "Invalid assessment ID." },
+        { status: 400 },
+      );
+    }
+
+    const outcome = await db.transaction(async (tx) => {
+      const assessment = await tx.orm.public.Assessment
+        .where({ id })
+        .select("id", "title")
+        .first();
+
+      if (!assessment) {
+        return { status: "not_found" as const };
+      }
+
+      // Preserve all learner attempt history and results.
+      const existingAttempt = await tx.orm.public.Attempt
+        .where({ assessmentId: id })
+        .select("id")
+        .first();
+
+      if (existingAttempt) {
+        return {
+          status: "has_attempts" as const,
+          title: assessment.title,
+        };
+      }
+
+      await tx.orm.public.Assessment
+        .where({ id })
+        .delete();
+
+      return {
+        status: "deleted" as const,
+        title: assessment.title,
+      };
+    });
+
+    if (outcome.status === "not_found") {
+      return NextResponse.json(
+        { message: "Assessment not found." },
+        { status: 404 },
+      );
+    }
+
+    if (outcome.status === "has_attempts") {
+      return NextResponse.json(
+        {
+          message:
+            "This assessment cannot be deleted because learners have already attempted it. Archive it instead to preserve learner records.",
+        },
+        { status: 409 },
+      );
+    }
+
+    return NextResponse.json({
+      message: "Assessment deleted successfully.",
+      assessment: {
+        id,
+        title: outcome.title,
+      },
+    });
+  } catch (error) {
+    console.error("DELETE assessment error:", error);
+
+    return NextResponse.json(
+      {
+        message:
+          "Unable to delete assessment. It may have related records that prevent deletion.",
+      },
+      { status: 500 },
+    );
+  }
+}

@@ -13,8 +13,10 @@ import {
   Search,
   Users,
   UserPlus,
+  Trash2,
   X,
 } from "lucide-react";
+import DeleteConfirmationModal from "./shared/DeleteConfirmationModal";
 
 interface Learner {
   id: string;
@@ -66,6 +68,11 @@ export default function LearnersClient() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [classLevelId, setClassLevelId] = useState("");
+  const [learnerToDelete, setLearnerToDelete] =
+  useState<Learner | null>(null);
+
+const [deletingLearnerId, setDeletingLearnerId] =
+  useState<string | null>(null);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -185,6 +192,57 @@ export default function LearnersClient() {
       setCreating(false);
     }
   };
+
+  const handleDeleteLearner = async () => {
+  if (!learnerToDelete || deletingLearnerId) return;
+
+  const learner = learnerToDelete;
+
+  setDeletingLearnerId(learner.id);
+  setError("");
+  setSuccess("");
+
+  try {
+    const response = await fetch(
+      `/api/admin/learners/${learner.id}`,
+      {
+        method: "DELETE",
+      },
+    );
+
+    const data = (await response.json()) as ApiError & {
+      storageCleanupPending?: number;
+    };
+
+    if (!response.ok) {
+      throw new Error(
+        data.message ?? "Unable to delete learner.",
+      );
+    }
+
+    setLearnerToDelete(null);
+
+    setSuccess(
+      data.message ?? "Learner deleted successfully.",
+    );
+
+    // If this was the only learner on the current page,
+    // move back one page when possible.
+    if (learners.length === 1 && page > 1) {
+      setPage((current) => current - 1);
+    } else {
+      await loadLearners();
+    }
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to delete learner.",
+    );
+  } finally {
+    setDeletingLearnerId(null);
+  }
+};
 
   const handleSearch = (value: string) => {
     setSearch(value);
@@ -492,6 +550,9 @@ export default function LearnersClient() {
                   <th className="px-6 py-4 font-semibold">Learner</th>
                   <th className="px-6 py-4 font-semibold">Class</th>
                   <th className="px-6 py-4 font-semibold">Status</th>
+                  <th className="px-6 py-4 text-right font-semibold">
+                  Actions
+                </th>
                 </tr>
               </thead>
 
@@ -556,6 +617,26 @@ export default function LearnersClient() {
                           {learner.isActive ? "Active" : "Inactive"}
                         </span>
                       </td>
+                      <td className="px-6 py-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError("");
+                        setSuccess("");
+                        setLearnerToDelete(learner);
+                      }}
+                      disabled={deletingLearnerId === learner.id}
+                      aria-label={`Delete ${learner.fullName}`}
+                      title="Delete learner"
+                      className="inline-flex items-center justify-center rounded-lg border border-red-200 p-2 text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {deletingLearnerId === learner.id ? (
+                        <Loader2 size={16} className="animate-spin" />
+                      ) : (
+                        <Trash2 size={16} />
+                      )}
+                    </button>
+                  </td>
                     </tr>
                   ))
                 )}
@@ -615,6 +696,35 @@ export default function LearnersClient() {
           </div>
         </section>
       </div>
+        <DeleteConfirmationModal
+                isOpen={learnerToDelete !== null}
+                title="Delete learner permanently?"
+                description="You are about to permanently delete this learner account and its associated academic records."
+                itemName={learnerToDelete?.fullName}
+                itemDetails={
+                  learnerToDelete ? (
+                    <div className="space-y-1 text-sm">
+                      <p>
+                        <span className="font-medium">Email:</span>{" "}
+                        {learnerToDelete.email}
+                      </p>
+                      <p>
+                        <span className="font-medium">Class:</span>{" "}
+                        {learnerToDelete.classLevel ?? "Not assigned"}
+                      </p>
+                    </div>
+                  ) : null
+                }
+                warningMessage="This permanently removes the learner's enrolments, class membership history, assessment attempts and results, generated progress reports, and report delivery history. This action cannot be undone."
+                confirmLabel="Delete learner permanently"
+                isDeleting={deletingLearnerId !== null}
+                onConfirm={handleDeleteLearner}
+                onClose={() => {
+                  if (!deletingLearnerId) {
+                    setLearnerToDelete(null);
+                  }
+                }}
+              />
     </main>
   );
 }

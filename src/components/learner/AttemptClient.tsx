@@ -54,16 +54,35 @@ type ResultData = {
   showSolutions: boolean;
 };
 
+
 function QuestionMedia({
   media,
+  content,
 }: {
   media: AttemptMedia[];
+  content?: string;
 }) {
   if (!media.length) return null;
 
+  // Extract media asset IDs already displayed by RichContent.
+  const inlineMediaIds = new Set(
+    Array.from(
+      content?.matchAll(
+        /data-media-asset-id=["']([^"']+)["']/g,
+      ) ?? [],
+    ).map((match) => match[1]),
+  );
+
+  // Avoid displaying an attachment again if it is already inline.
+  const uniqueMedia = media.filter(
+    (item) => !inlineMediaIds.has(item.id),
+  );
+
+  if (!uniqueMedia.length) return null;
+
   return (
     <div className="mt-5 space-y-4">
-      {media.map((item) => (
+      {uniqueMedia.map((item) => (
         <figure
           key={item.id}
           className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
@@ -91,6 +110,7 @@ function QuestionMedia({
     </div>
   );
 }
+
 
 export default function AttemptClient({
   attemptId,
@@ -496,7 +516,10 @@ export default function AttemptClient({
                 />
               </div>
 
-              <QuestionMedia media={currentQuestion.media ?? []} />
+             <QuestionMedia
+              media={currentQuestion.media ?? []}
+              content={currentQuestion.prompt}
+            />
                 {/* question otions */}
               <div className="mt-7 space-y-3">
                 {currentQuestion.options.map((option, index) => {
@@ -529,7 +552,10 @@ export default function AttemptClient({
                       <span className="min-w-0 flex-1 pt-1 text-sm leading-6 text-slate-800">
                         <RichContent content={option.label} />
 
-                        <QuestionMedia media={option.media ?? []} />
+                        <QuestionMedia
+                        media={option.media ?? []}
+                        content={option.label}
+                      />
                       </span>
                     </button>
                   );
