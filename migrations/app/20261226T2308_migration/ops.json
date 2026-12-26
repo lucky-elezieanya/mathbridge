@@ -1,0 +1,291 @@
+[
+  {
+    "id": "table.ContactEnquiry",
+    "label": "Create table \"ContactEnquiry\"",
+    "summary": "Creates table \"ContactEnquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ContactEnquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ContactEnquiry\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ContactEnquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ContactEnquiry\"",
+        "sql": "CREATE TABLE \"public\".\"ContactEnquiry\" (\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"email\" text NOT NULL,\n  \"emailFailureReason\" text,\n  \"emailProviderId\" text,\n  \"emailSentAt\" timestamptz(3),\n  \"emailStatus\" text DEFAULT 'pending' NOT NULL,\n  \"examinationGoal\" text,\n  \"id\" uuid NOT NULL,\n  \"learnerClass\" text NOT NULL,\n  \"marketingConsent\" bool DEFAULT false NOT NULL,\n  \"marketingConsentAt\" timestamptz(3),\n  \"message\" text NOT NULL,\n  \"parentName\" text NOT NULL,\n  \"phone\" text,\n  \"sheetsFailureReason\" text,\n  \"sheetsStatus\" text DEFAULT 'pending' NOT NULL,\n  \"sheetsSyncedAt\" timestamptz(3),\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ContactEnquiry\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ContactEnquiry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.ContactEnquiry.ContactEnquiry_createdAt_idx_9575dbd7",
+    "label": "Create index \"ContactEnquiry_createdAt_idx_9575dbd7\" on \"ContactEnquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ContactEnquiry_createdAt_idx_9575dbd7",
+        "table": "ContactEnquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ContactEnquiry_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ContactEnquiry_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ContactEnquiry_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"ContactEnquiry_createdAt_idx_9575dbd7\" ON \"public\".\"ContactEnquiry\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ContactEnquiry_createdAt_idx_9575dbd7\" exists on \"ContactEnquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"ContactEnquiry\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ContactEnquiry.ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a",
+    "label": "Create index \"ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a\" on \"ContactEnquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a",
+        "table": "ContactEnquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a\"",
+        "sql": "CREATE INDEX \"ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a\" ON \"public\".\"ContactEnquiry\" (\"emailStatus\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a\" exists on \"ContactEnquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a\"",
+          "i",
+          "I",
+          "\"public\".\"ContactEnquiry\"",
+          "btree",
+          "[\"emailStatus\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ContactEnquiry.ContactEnquiry_email_createdAt_idx_6e3c0d8a",
+    "label": "Create index \"ContactEnquiry_email_createdAt_idx_6e3c0d8a\" on \"ContactEnquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ContactEnquiry_email_createdAt_idx_6e3c0d8a",
+        "table": "ContactEnquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ContactEnquiry_email_createdAt_idx_6e3c0d8a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry_email_createdAt_idx_6e3c0d8a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ContactEnquiry_email_createdAt_idx_6e3c0d8a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ContactEnquiry_email_createdAt_idx_6e3c0d8a\"",
+        "sql": "CREATE INDEX \"ContactEnquiry_email_createdAt_idx_6e3c0d8a\" ON \"public\".\"ContactEnquiry\" (\"email\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ContactEnquiry_email_createdAt_idx_6e3c0d8a\" exists on \"ContactEnquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry_email_createdAt_idx_6e3c0d8a\"",
+          "i",
+          "I",
+          "\"public\".\"ContactEnquiry\"",
+          "btree",
+          "[\"email\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ContactEnquiry.ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305",
+    "label": "Create index \"ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305\" on \"ContactEnquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305",
+        "table": "ContactEnquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305\"",
+        "sql": "CREATE INDEX \"ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305\" ON \"public\".\"ContactEnquiry\" (\"marketingConsent\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305\" exists on \"ContactEnquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305\"",
+          "i",
+          "I",
+          "\"public\".\"ContactEnquiry\"",
+          "btree",
+          "[\"marketingConsent\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ContactEnquiry.ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933",
+    "label": "Create index \"ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933\" on \"ContactEnquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933",
+        "table": "ContactEnquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933\"",
+        "sql": "CREATE INDEX \"ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933\" ON \"public\".\"ContactEnquiry\" (\"sheetsStatus\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933\" exists on \"ContactEnquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933\"",
+          "i",
+          "I",
+          "\"public\".\"ContactEnquiry\"",
+          "btree",
+          "[\"sheetsStatus\",\"createdAt\"]"
+        ]
+      }
+    ]
+  }
+]

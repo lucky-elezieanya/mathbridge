@@ -52,6 +52,10 @@
       "model": "ClassMembershipEvent",
       "namespace": "public"
     },
+    "ContactEnquiry": {
+      "model": "ContactEnquiry",
+      "namespace": "public"
+    },
     "CurriculumTopic": {
       "model": "CurriculumTopic",
       "namespace": "public"
@@ -2090,6 +2094,212 @@
               },
               "namespaceId": "public",
               "table": "ClassMembershipEvent"
+            }
+          },
+          "ContactEnquiry": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "emailFailureReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "emailProviderId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "emailSentAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "emailStatus": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "examinationGoal": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "learnerClass": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "marketingConsent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "marketingConsentAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "message": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "parentName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sheetsFailureReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sheetsStatus": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sheetsSyncedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "emailFailureReason": {
+                  "column": "emailFailureReason"
+                },
+                "emailProviderId": {
+                  "column": "emailProviderId"
+                },
+                "emailSentAt": {
+                  "column": "emailSentAt"
+                },
+                "emailStatus": {
+                  "column": "emailStatus"
+                },
+                "examinationGoal": {
+                  "column": "examinationGoal"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "learnerClass": {
+                  "column": "learnerClass"
+                },
+                "marketingConsent": {
+                  "column": "marketingConsent"
+                },
+                "marketingConsentAt": {
+                  "column": "marketingConsentAt"
+                },
+                "message": {
+                  "column": "message"
+                },
+                "parentName": {
+                  "column": "parentName"
+                },
+                "phone": {
+                  "column": "phone"
+                },
+                "sheetsFailureReason": {
+                  "column": "sheetsFailureReason"
+                },
+                "sheetsStatus": {
+                  "column": "sheetsStatus"
+                },
+                "sheetsSyncedAt": {
+                  "column": "sheetsSyncedAt"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ContactEnquiry"
             }
           },
           "CurriculumTopic": {
@@ -7543,6 +7753,180 @@
               },
               "uniques": []
             },
+            "ContactEnquiry": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "emailFailureReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "emailProviderId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "emailSentAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "emailStatus": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending"
+                  },
+                  "nullable": false
+                },
+                "examinationGoal": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "learnerClass": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "marketingConsent": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "marketingConsentAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "message": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "parentName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sheetsFailureReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sheetsStatus": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending"
+                  },
+                  "nullable": false
+                },
+                "sheetsSyncedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "ContactEnquiry_createdAt_idx_9575dbd7",
+                  "prefix": "ContactEnquiry_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "emailStatus",
+                    "createdAt"
+                  ],
+                  "name": "ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a",
+                  "prefix": "ContactEnquiry_emailStatus_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "email",
+                    "createdAt"
+                  ],
+                  "name": "ContactEnquiry_email_createdAt_idx_6e3c0d8a",
+                  "prefix": "ContactEnquiry_email_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "marketingConsent",
+                    "createdAt"
+                  ],
+                  "name": "ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305",
+                  "prefix": "ContactEnquiry_marketingConsent_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sheetsStatus",
+                    "createdAt"
+                  ],
+                  "name": "ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933",
+                  "prefix": "ContactEnquiry_sheetsStatus_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "CurriculumTopic": {
               "columns": {
                 "classLevelId": {
@@ -10826,10 +11210,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8232c14438e2d477daa1d6deaa7dad2be1991b6027c40731ee7f065ee644e731"
+    "storageHash": "fb74010aa96b528964cddb7be2a886de78591c9a7a3f943229373c911efc9ee1"
   },
   "execution": {
-    "executionHash": "42da8244c72985f0f7146b9b407ec6a8072982ac3d7f93dc9b81f843a93aed87",
+    "executionHash": "2f4b7165b0930140250e7134d88de937bc2d5a945d7c85d10af7ee711e015b5c",
     "mutations": {
       "defaults": [
         {
@@ -11068,6 +11452,52 @@
           "ref": {
             "entry": "ClassMembershipEvent",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ContactEnquiry",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ContactEnquiry",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ContactEnquiry",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },

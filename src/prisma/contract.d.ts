@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8232c14438e2d477daa1d6deaa7dad2be1991b6027c40731ee7f065ee644e731'>;
+  StorageHashBase<'fb74010aa96b528964cddb7be2a886de78591c9a7a3f943229373c911efc9ee1'>;
 export type ExecutionHash =
-  ExecutionHashBase<'42da8244c72985f0f7146b9b407ec6a8072982ac3d7f93dc9b81f843a93aed87'>;
+  ExecutionHashBase<'2f4b7165b0930140250e7134d88de937bc2d5a945d7c85d10af7ee711e015b5c'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -596,6 +596,27 @@ export namespace Models {
     membership: public_ClassMembership;
     readonly [RelationKeys]?: 'membership';
   };
+  export type public_ContactEnquiry = {
+    createdAt: FieldOutputTypes['public']['ContactEnquiry']['createdAt'];
+    email: FieldOutputTypes['public']['ContactEnquiry']['email'];
+    emailFailureReason: FieldOutputTypes['public']['ContactEnquiry']['emailFailureReason'];
+    emailProviderId: FieldOutputTypes['public']['ContactEnquiry']['emailProviderId'];
+    emailSentAt: FieldOutputTypes['public']['ContactEnquiry']['emailSentAt'];
+    emailStatus: FieldOutputTypes['public']['ContactEnquiry']['emailStatus'];
+    examinationGoal: FieldOutputTypes['public']['ContactEnquiry']['examinationGoal'];
+    id: FieldOutputTypes['public']['ContactEnquiry']['id'];
+    learnerClass: FieldOutputTypes['public']['ContactEnquiry']['learnerClass'];
+    marketingConsent: FieldOutputTypes['public']['ContactEnquiry']['marketingConsent'];
+    marketingConsentAt: FieldOutputTypes['public']['ContactEnquiry']['marketingConsentAt'];
+    message: FieldOutputTypes['public']['ContactEnquiry']['message'];
+    parentName: FieldOutputTypes['public']['ContactEnquiry']['parentName'];
+    phone: FieldOutputTypes['public']['ContactEnquiry']['phone'];
+    sheetsFailureReason: FieldOutputTypes['public']['ContactEnquiry']['sheetsFailureReason'];
+    sheetsStatus: FieldOutputTypes['public']['ContactEnquiry']['sheetsStatus'];
+    sheetsSyncedAt: FieldOutputTypes['public']['ContactEnquiry']['sheetsSyncedAt'];
+    updatedAt: FieldOutputTypes['public']['ContactEnquiry']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_CurriculumTopic = {
     classLevelId: FieldOutputTypes['public']['CurriculumTopic']['classLevelId'];
     createdAt: FieldOutputTypes['public']['CurriculumTopic']['createdAt'];
@@ -1006,6 +1027,7 @@ export declare const models: {
     ClassLevel: Models.public_ClassLevel;
     ClassMembership: Models.public_ClassMembership;
     ClassMembershipEvent: Models.public_ClassMembershipEvent;
+    ContactEnquiry: Models.public_ContactEnquiry;
     CurriculumTopic: Models.public_CurriculumTopic;
     Enrollment: Models.public_Enrollment;
     EnrollmentEvent: Models.public_EnrollmentEvent;
@@ -2218,6 +2240,170 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly ContactEnquiry: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly emailFailureReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly emailProviderId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly emailSentAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly emailStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
+                readonly examinationGoal: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly learnerClass: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly marketingConsent: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly marketingConsentAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly message: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly parentName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sheetsFailureReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sheetsStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
+                readonly sheetsSyncedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ContactEnquiry_createdAt_idx_9575dbd7';
+                  readonly prefix: 'ContactEnquiry_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ContactEnquiry_emailStatus_createdAt_idx_d05e1c0a';
+                  readonly prefix: 'ContactEnquiry_emailStatus_createdAt_idx';
+                  readonly columns: readonly ['emailStatus', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ContactEnquiry_email_createdAt_idx_6e3c0d8a';
+                  readonly prefix: 'ContactEnquiry_email_createdAt_idx';
+                  readonly columns: readonly ['email', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ContactEnquiry_marketingConsent_createdAt_idx_fd0a0305';
+                  readonly prefix: 'ContactEnquiry_marketingConsent_createdAt_idx';
+                  readonly columns: readonly ['marketingConsent', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ContactEnquiry_sheetsStatus_createdAt_idx_8fa9e933';
+                  readonly prefix: 'ContactEnquiry_sheetsStatus_createdAt_idx';
+                  readonly columns: readonly ['sheetsStatus', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly CurriculumTopic: {
               columns: {
@@ -4873,6 +5059,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ClassMembershipEvent';
     };
+    readonly ContactEnquiry: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ContactEnquiry';
+    };
     readonly CurriculumTopic: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'CurriculumTopic';
@@ -6072,6 +6262,127 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly occurredAt: { readonly column: 'occurredAt' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly ContactEnquiry: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly emailFailureReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly emailProviderId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly emailSentAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly emailStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly examinationGoal: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly learnerClass: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly marketingConsent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly marketingConsentAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly message: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly parentName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sheetsFailureReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sheetsStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sheetsSyncedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'ContactEnquiry';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly email: { readonly column: 'email' };
+                readonly emailFailureReason: { readonly column: 'emailFailureReason' };
+                readonly emailProviderId: { readonly column: 'emailProviderId' };
+                readonly emailSentAt: { readonly column: 'emailSentAt' };
+                readonly emailStatus: { readonly column: 'emailStatus' };
+                readonly examinationGoal: { readonly column: 'examinationGoal' };
+                readonly id: { readonly column: 'id' };
+                readonly learnerClass: { readonly column: 'learnerClass' };
+                readonly marketingConsent: { readonly column: 'marketingConsent' };
+                readonly marketingConsentAt: { readonly column: 'marketingConsentAt' };
+                readonly message: { readonly column: 'message' };
+                readonly parentName: { readonly column: 'parentName' };
+                readonly phone: { readonly column: 'phone' };
+                readonly sheetsFailureReason: { readonly column: 'sheetsFailureReason' };
+                readonly sheetsStatus: { readonly column: 'sheetsStatus' };
+                readonly sheetsSyncedAt: { readonly column: 'sheetsSyncedAt' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -8922,6 +9233,43 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'ClassMembershipEvent';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ContactEnquiry';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ContactEnquiry';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ContactEnquiry';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

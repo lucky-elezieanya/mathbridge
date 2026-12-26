@@ -232,3 +232,180 @@ export async function sendProgressReportEmail(
     providerMessageId: data.id,
   };
 }
+
+
+type SendContactEnquiryEmailInput = {
+  enquiryId: string;
+  parentName: string;
+  email: string;
+  phone?: string | null;
+  learnerClass: string;
+  examinationGoal?: string | null;
+  message: string;
+};
+
+type SendContactEnquiryEmailResult = {
+  providerMessageId: string;
+};
+
+export async function sendContactEnquiryEmail(
+  input: SendContactEnquiryEmailInput,
+): Promise<SendContactEnquiryEmailResult> {
+  const from = process.env.RESEND_FROM_EMAIL;
+  const to = process.env.CONTACT_NOTIFICATION_EMAIL;
+
+  if (!from) {
+    throw new Error("RESEND_FROM_EMAIL is not configured.");
+  }
+
+  if (!to) {
+    throw new Error("CONTACT_NOTIFICATION_EMAIL is not configured.");
+  }
+
+  const enquiryId = input.enquiryId.trim();
+  const parentName = input.parentName.trim();
+  const email = input.email.trim();
+  const phone = input.phone?.trim() || "";
+  const learnerClass = input.learnerClass.trim();
+  const examinationGoal = input.examinationGoal?.trim() || "";
+  const message = input.message.trim();
+
+  if (
+    !enquiryId ||
+    !parentName ||
+    !email ||
+    !learnerClass ||
+    !message
+  ) {
+    throw new Error("Required contact enquiry email details are missing.");
+  }
+
+  if (enquiryId.length > 256) {
+    throw new Error("The enquiry ID is too long.");
+  }
+
+  const safeParentName = escapeHtml(parentName);
+  const safeEmail = escapeHtml(email);
+  const safePhone = escapeHtml(phone || "Not provided");
+  const safeClass = escapeHtml(learnerClass);
+  const safeGoal = escapeHtml(examinationGoal || "Not specified");
+  const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br />");
+
+  const subject = `New MathBridge enquiry from ${parentName}`;
+
+  const html = `
+    <!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>New Contact Enquiry</title>
+      </head>
+      <body style="margin:0;padding:24px;background:#f4f6fb;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
+        <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">
+          <div style="padding:24px 28px;background:#173b70;color:#ffffff;">
+            <h1 style="margin:0;font-size:22px;">MathBridge Academy</h1>
+            <p style="margin:8px 0 0;color:#dbeafe;font-size:14px;">
+              New website contact enquiry
+            </p>
+          </div>
+
+          <div style="padding:28px;">
+            <p style="font-size:15px;line-height:1.7;">
+              A visitor has submitted a new enquiry through the MathBridge website.
+            </p>
+
+            <table style="width:100%;border-collapse:collapse;font-size:14px;">
+              <tr>
+                <td style="padding:10px 0;color:#64748b;width:150px;">Parent's name</td>
+                <td style="padding:10px 0;font-weight:bold;">${safeParentName}</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 0;color:#64748b;">Email</td>
+                <td style="padding:10px 0;">
+                  <a href="mailto:${safeEmail}" style="color:#173b70;">${safeEmail}</a>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:10px 0;color:#64748b;">Phone</td>
+                <td style="padding:10px 0;">${safePhone}</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 0;color:#64748b;">Learner's class</td>
+                <td style="padding:10px 0;">${safeClass}</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 0;color:#64748b;">Examination goal</td>
+                <td style="padding:10px 0;">${safeGoal}</td>
+              </tr>
+            </table>
+
+            <div style="margin-top:24px;padding:18px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;">
+              <p style="margin:0 0 10px;font-size:13px;font-weight:bold;color:#64748b;">
+                MESSAGE
+              </p>
+              <p style="margin:0;font-size:14px;line-height:1.8;white-space:normal;">
+                ${safeMessage}
+              </p>
+            </div>
+
+            <p style="margin:24px 0 0;font-size:12px;color:#9ca3af;">
+              Enquiry reference: ${escapeHtml(enquiryId)}
+            </p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `;
+
+  const text = [
+    "New MathBridge Academy website enquiry",
+    "",
+    `Parent's name: ${parentName}`,
+    `Email: ${email}`,
+    `Phone: ${phone || "Not provided"}`,
+    `Learner's class: ${learnerClass}`,
+    `Examination goal: ${examinationGoal || "Not specified"}`,
+    "",
+    "Message:",
+    message,
+    "",
+    `Enquiry reference: ${enquiryId}`,
+  ].join("\n");
+
+  const { data, error } = await getResendClient().emails.send(
+    {
+      from,
+      to: [to],
+      replyTo: email,
+      subject,
+      html,
+      text,
+      tags: [
+        {
+          name: "enquiry_id",
+          value: enquiryId,
+        },
+      ],
+    },
+    {
+      idempotencyKey: `contact-enquiry-${enquiryId}`,
+    },
+  );
+
+  if (error) {
+    console.error("Resend contact enquiry email error:", error);
+
+    throw new Error(
+      error.message || "Unable to send contact enquiry notification.",
+    );
+  }
+
+  if (!data?.id) {
+    throw new Error("Resend did not return an email message ID.");
+  }
+
+  return {
+    providerMessageId: data.id,
+  };
+}

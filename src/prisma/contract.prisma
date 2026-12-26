@@ -990,3 +990,38 @@ model ProgressReportDeliveryEvent {
   @@index([actorUserId, occurredAt])
   @@index([eventType, occurredAt])
 }
+
+
+model ContactEnquiry {
+  id Uuid @id @onCreate(uuid(7))
+
+  parentName      String
+  email           String
+  phone           String?
+  learnerClass    String
+  examinationGoal String?
+  message         String
+
+  // Marketing consent must be explicit.
+  marketingConsent   Boolean  @default(false)
+  marketingConsentAt DateTime?
+
+  // Independent delivery tracking.
+  emailStatus       String @default("pending")
+  emailSentAt       DateTime?
+  emailProviderId   String?
+  emailFailureReason String?
+
+  sheetsStatus        String @default("pending")
+  sheetsSyncedAt      DateTime?
+  sheetsFailureReason String?
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([createdAt])
+  @@index([email, createdAt])
+  @@index([marketingConsent, createdAt])
+  @@index([emailStatus, createdAt])
+  @@index([sheetsStatus, createdAt])
+}

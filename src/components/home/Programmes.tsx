@@ -1,4 +1,3 @@
-
 import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -10,6 +9,14 @@ import {
   Target,
 } from "lucide-react";
 import { db } from "@/prisma/db";
+
+function truncateWords(text: string, maxWords: number): string {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) {
+    return words.join(" ");
+  }
+  return `${words.slice(0, maxWords).join(" ")}…`;
+}
 
 function ProgrammesSkeleton() {
   return (
@@ -123,10 +130,12 @@ async function ProgrammesContent() {
                 .map((level) => level.name)
                 .join(", ");
 
-              const introduction =
+              const rawIntroduction =
                 programme.introduction?.trim() ||
                 programme.description?.trim() ||
                 "A structured mathematics programme designed to strengthen understanding and develop confidence.";
+
+              const introduction = truncateWords(rawIntroduction, 200);
 
               const highlights = [
                 ...programme.learningFeatures,
@@ -204,9 +213,11 @@ async function ProgrammesContent() {
 
                   {/* Card content */}
                   <div className="flex flex-1 flex-col p-7">
-                    <p className="text-sm leading-7 text-slate-600">
-                      {introduction}
-                    </p>
+                    <div className="rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3.5">
+                      <p className="text-sm leading-7 text-slate-600 line-clamp-6">
+                        {introduction}
+                      </p>
+                    </div>
 
                     {objective && (
                       <div className="mt-6 rounded-2xl border border-[#eee3d0] bg-[#fcfaf6] p-4">
