@@ -198,13 +198,9 @@ async function PracticeClassSelection() {
   await connection();
 
   const [classLevels, settings] = await Promise.all([
-    db.orm.public.ClassLevel
-      .select({
-        id: true,
-        name: true,
-        sortOrder: true,
-      })
-      .all(),
+   db.orm.public.ClassLevel
+  .select("id", "name", "sortOrder")
+  .all(),
     db.orm.public.PlatformSettings.first(),
   ]);
 
