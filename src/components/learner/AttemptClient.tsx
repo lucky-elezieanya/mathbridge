@@ -3,6 +3,7 @@
 import RichContent from "@/components/shared/RichContent";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { QuestionMedia } from "../QuestionMedia";
 
 type AttemptMedia = {
   id: string;
@@ -53,64 +54,6 @@ type ResultData = {
   timeSpentSeconds: number | null;
   showSolutions: boolean;
 };
-
-
-function QuestionMedia({
-  media,
-  content,
-}: {
-  media: AttemptMedia[];
-  content?: string;
-}) {
-  if (!media.length) return null;
-
-  // Extract media asset IDs already displayed by RichContent.
-  const inlineMediaIds = new Set(
-    Array.from(
-      content?.matchAll(
-        /data-media-asset-id=["']([^"']+)["']/g,
-      ) ?? [],
-    ).map((match) => match[1]),
-  );
-
-  // Avoid displaying an attachment again if it is already inline.
-  const uniqueMedia = media.filter(
-    (item) => !inlineMediaIds.has(item.id),
-  );
-
-  if (!uniqueMedia.length) return null;
-
-  return (
-    <div className="mt-5 space-y-4">
-      {uniqueMedia.map((item) => (
-        <figure
-          key={item.id}
-          className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
-        >
-          <div className="flex justify-center p-3 sm:p-4">
-            <img
-              src={item.url}
-              alt={
-                item.altText ||
-                item.originalFileName ||
-                "Question illustration"
-              }
-              loading="lazy"
-              className="h-auto max-h-[520px] max-w-full rounded-lg object-contain"
-            />
-          </div>
-
-          {item.caption && (
-            <figcaption className="border-t border-slate-200 px-4 py-2 text-center text-sm text-slate-500">
-              {item.caption}
-            </figcaption>
-          )}
-        </figure>
-      ))}
-    </div>
-  );
-}
-
 
 export default function AttemptClient({
   attemptId,

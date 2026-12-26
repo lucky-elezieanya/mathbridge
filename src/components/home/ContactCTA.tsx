@@ -25,14 +25,15 @@ export default function ContactCTA() {
 
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
           <a
-            href="#programmes"
+            href="https://wa.me/message/7ONXXIDW2XPPN1"
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-7 py-4 text-sm font-bold text-white transition hover:bg-navy-dark"
+          target="_blank"
           >
             Contact MathBridge <ArrowRight size={17} />
           </a>
 
           <Link
-            href="#programmes"
+            href="programmes"
             className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-7 py-4 text-sm font-bold text-navy transition hover:border-gold"
           >
             View Programmes

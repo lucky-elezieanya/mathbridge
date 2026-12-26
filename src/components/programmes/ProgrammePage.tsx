@@ -129,62 +129,23 @@ export default function ProgrammePage({
 
                         
             
-<div className="mt-8 flex flex-wrap gap-3">
-  <ButtonLink href="/#contact">
-    Enquire About This Programme
-  </ButtonLink>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink href="/#contact">
+                  Enquire About This Programme
+                </ButtonLink>
 
-  <ButtonLink
-    href="/practice"
-    variant="secondary"
-    showArrow={false}
-  >
-    Explore Practice Centre
-  </ButtonLink>
-</div>
-
-{programme.classLevels.length > 0 && (
-  <div className="mt-8">
-    <p className="mb-3 text-sm font-bold text-navy">
-      Try a free practice quiz
-    </p>
-
-    <div className="flex flex-wrap gap-3">
-      {programme.classLevels.map((level) => (
-        <Link
-          key={level.id}
-          href={level.practiceUrl}
-          className="inline-flex items-center gap-2 rounded-lg border border-[#d9bd85] bg-white px-5 py-3 text-sm font-bold text-navy transition hover:border-gold hover:bg-[#f8f1e4]"
-        >
-          Practice {level.name}
-        </Link>
-      ))}
-    </div>
-  </div>
-)}
-
-
-            {programme.classLevels.length > 0 && (
-              <div className="mt-8">
-                <p className="mb-3 text-sm font-bold text-navy">
-                  Try a free practice quiz
-                </p>
-
-                <div className="flex flex-wrap gap-3">
-                  {programme.classLevels.map((level) => (
-                    <Link
-                      key={level.id}
-                      href={level.practiceUrl}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[#d9bd85] bg-white px-5 py-3 text-sm font-bold text-navy transition hover:border-gold hover:bg-[#f8f1e4]"
-                    >
-                      Practice {level.name}
-                    </Link>
-                  ))}
-                </div>
+                {programme.classLevels && programme.classLevels.length >0 && programme.classLevels.map((level) => (
+                      <ButtonLink
+                  href={level.practiceUrl}
+                   key={level.id}
+                  variant="secondary"
+                  showArrow={true}
+                >
+                 Take a Free {level.name} Practice Quiz
+                </ButtonLink>
+                    ))}
               </div>
-            )}
-
-          </div>
+            </div>
 
           <div className="rounded-3xl bg-navy p-7 text-white shadow-xl shadow-navy/10 sm:p-9">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-[#edc875]">

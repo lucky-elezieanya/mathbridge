@@ -1,7 +1,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
-import { io } from "next/cache";
+import { connection } from "next/server";
 
 import { db } from "@/prisma/db";
 import QuizClient from "@/components/practice/QuizClient";
@@ -23,10 +23,47 @@ type PageProps = {
   }>;
 };
 
-export default async function PracticeQuizPage({
+type MediaLinkInput = {
+  id: string;
+  position: number;
+  altText: string | null;
+  caption: string | null;
+  mediaAsset: {
+    id: string;
+    originalFileName: string | null;
+    mimeType: string;
+    width: number | null;
+    height: number | null;
+  } | null;
+};
+
+function PracticeQuizSkeleton() {
+  return (
+    <main className="mx-auto max-w-3xl px-6 py-16">
+      <div className="animate-pulse space-y-4">
+        <div className="h-9 w-64 rounded bg-gray-200" />
+        <div className="h-5 w-40 rounded bg-gray-200" />
+        <div className="h-4 w-full rounded bg-gray-200" />
+        <div className="mt-8 h-48 rounded-xl bg-gray-100" />
+      </div>
+    </main>
+  );
+}
+
+export default function PracticeQuizPage({
   searchParams,
 }: PageProps) {
-  await io();
+  return (
+    <Suspense fallback={<PracticeQuizSkeleton />}>
+      <PracticeQuizContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function PracticeQuizContent({
+  searchParams,
+}: PageProps) {
+  await connection();
 
   const { classLevel: classLevelId } = await searchParams;
 
@@ -58,7 +95,9 @@ export default async function PracticeQuizPage({
   if (!classLevel) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-20">
-        <h1 className="text-3xl font-bold">Invalid class selection</h1>
+        <h1 className="text-3xl font-bold">
+          Invalid class selection
+        </h1>
         <p className="mt-4 text-gray-600">
           The selected class could not be found. Please select your class again.
         </p>
@@ -83,20 +122,25 @@ export default async function PracticeQuizPage({
     );
   }
 
-  const questionCount = settings?.publicPracticeQuestionCount ?? 10;
+  const questionCount =
+    settings?.publicPracticeQuestionCount ?? 10;
+
   const shuffleQuestions =
     settings?.publicPracticeShuffleQuestions ?? true;
+
   const shuffleAnswerOptions =
     settings?.publicPracticeShuffleAnswerOptions ?? true;
 
   // Select only eligible question IDs in PostgreSQL.
-  // GROUP BY prevents duplicate questions when a question has
-  // multiple curriculum mappings for the selected class.
+  // GROUP BY prevents duplicates from multiple curriculum mappings.
   const questionIdsPlan = db.sql.public.Question
     .innerJoin(
       db.sql.public.QuestionCurriculum,
       (f, fns) =>
-        fns.eq(f.Question.id, f.QuestionCurriculum.questionId),
+        fns.eq(
+          f.Question.id,
+          f.QuestionCurriculum.questionId,
+        ),
     )
     .innerJoin(
       db.sql.public.CurriculumTopic,
@@ -112,7 +156,10 @@ export default async function PracticeQuizPage({
     .where((f, fns) =>
       fns.and(
         fns.eq(f.Question.status, "published"),
-        fns.eq(f.CurriculumTopic.classLevelId, classLevelId),
+        fns.eq(
+          f.CurriculumTopic.classLevelId,
+          classLevelId,
+        ),
       ),
     )
     .groupBy((f) => f.Question.id)
@@ -127,6 +174,7 @@ export default async function PracticeQuizPage({
     .build();
 
   const selectedQuestionRows = await db.query(questionIdsPlan);
+
   const selectedQuestionIds = selectedQuestionRows.map(
     (question) => question.id,
   );
@@ -149,8 +197,7 @@ export default async function PracticeQuizPage({
     );
   }
 
-  // Retrieve only the selected questions, with a second class-level
-  // eligibility check. Never load the entire published question bank.
+  // Retrieve only the selected questions and their required media.
   const questions = await db.orm.public.Question
     .where((question) =>
       question.id.in(selectedQuestionIds),
@@ -158,23 +205,50 @@ export default async function PracticeQuizPage({
     .where({ status: "published" })
     .where((question) =>
       question.curriculumLinks.some((link) =>
-        link.curriculumTopic.some({
-          classLevelId,
-        }),
+        link.curriculumTopic.some({ classLevelId }),
       ),
     )
-    .include("options")
     .include("topic")
+    .include("media", (media) =>
+      media.include("mediaAsset", (asset) =>
+        asset.select(
+          "id",
+          "originalFileName",
+          "mimeType",
+          "width",
+          "height",
+        ),
+      ),
+    )
+    .include("options", (option) =>
+      option.include("media", (media) =>
+        media.include("mediaAsset", (asset) =>
+          asset.select(
+            "id",
+            "originalFileName",
+            "mimeType",
+            "width",
+            "height",
+          ),
+        ),
+      ),
+    )
     .all();
 
-  // Restore the order selected by PostgreSQL.
+  // Restore the PostgreSQL-selected question order.
   const questionsById = new Map(
-    questions.map((question) => [question.id, question]),
+    questions.map((question) => [
+      question.id,
+      question,
+    ]),
   );
 
-  const orderedQuestions = selectedQuestionIds
-    .map((id) => questionsById.get(id))
-    .filter((question) => question !== undefined);
+  const orderedQuestions = selectedQuestionIds.flatMap(
+    (id) => {
+      const question = questionsById.get(id);
+      return question ? [question] : [];
+    },
+  );
 
   if (orderedQuestions.length === 0) {
     return (
@@ -187,25 +261,66 @@ export default async function PracticeQuizPage({
     );
   }
 
+  // Convert database media relations into the structure
+  // expected by QuizClient and QuestionMedia.
   const quizQuestions = orderedQuestions.map((question) => {
-    const options = shuffleAnswerOptions
-      ? shuffle(question.options)
-      : [...question.options].sort(
-          (a, b) => a.position - b.position,
-        );
+    const getMedia = (links: readonly MediaLinkInput[]) =>
+      [...links]
+        .sort((a, b) => a.position - b.position)
+        .flatMap((link) => {
+          if (!link.mediaAsset) {
+            return [];
+          }
+
+          const asset = link.mediaAsset;
+
+          return [
+            {
+              id: link.id,
+              url:
+                `/api/questions/media/${encodeURIComponent(asset.id)}` +
+                `?questionId=${encodeURIComponent(question.id)}` +
+                `&classLevelId=${encodeURIComponent(classLevelId)}`,
+              originalFileName: asset.originalFileName,
+              mimeType: asset.mimeType,
+              width: asset.width,
+              height: asset.height,
+              position: link.position,
+              altText: link.altText,
+              caption: link.caption,
+            },
+          ];
+        });
+
+    const sortedOptions = [...question.options].sort(
+      (a, b) => a.position - b.position,
+    );
+
+    const arrangedOptions = shuffleAnswerOptions
+      ? shuffle(sortedOptions)
+      : sortedOptions;
 
     return {
       id: question.id,
       prompt: question.prompt,
       difficulty: question.difficulty,
       marks: Number(question.marks),
+
       topic: {
         name: question.topic.name,
       },
-      options: options.map((option, index) => ({
+
+      media: getMedia(question.media),
+
+      options: arrangedOptions.map((option, index) => ({
         id: option.id,
         label: option.label,
+
+        // Reassign positions after shuffling so QuizClient
+        // displays the shuffled order correctly.
         position: index + 1,
+
+        media: getMedia(option.media),
       })),
     };
   });
@@ -230,19 +345,13 @@ export default async function PracticeQuizPage({
         {quizQuestions.length} questions
       </p>
 
-      <Suspense
-        fallback={
-          <p className="mt-4 mx-auto text-gray-600">
-            Loading quiz...
-          </p>
+      <QuizClient
+        questions={quizQuestions}
+        classLevelId={classLevelId}
+        allowRetake={
+          settings?.publicPracticeAllowRetakes ?? true
         }
-      >
-     <QuizClient
-      questions={quizQuestions}
-      classLevelId={classLevelId}
-      allowRetake={settings?.publicPracticeAllowRetakes ?? true}
-    />
-      </Suspense>
+      />
     </main>
   );
 }

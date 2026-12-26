@@ -3,11 +3,25 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import RichContent from "../shared/RichContent";
+import { QuestionMedia as QuestionMediaDisplay } from "../QuestionMedia";
+
+type QuizMedia = {
+  id: string;
+  url: string;
+  originalFileName: string | null;
+  mimeType: string;
+  width: number | null;
+  height: number | null;
+  position: number;
+  altText: string | null;
+  caption: string | null;
+};
 
 type QuizOption = {
   id: string;
   label: string;
   position: number;
+  media: QuizMedia[];
 };
 
 type QuizQuestion = {
@@ -19,8 +33,8 @@ type QuizQuestion = {
     name: string;
   };
   options: QuizOption[];
+  media: QuizMedia[];
 };
-
 type QuizResult = {
   questionId: string;
   prompt: string;
@@ -219,64 +233,81 @@ export default function QuizClient({
                 className="text-lg font-semibold text-gray-900"
               />
             </h2>
+            <QuestionMediaDisplay
+              media={question.media ?? []}
+              content={question.prompt}
+            />
 
-            <div className="mt-5 space-y-3">
-              {[...question.options]
-                .sort((a, b) => a.position - b.position)
-                .map((option) => {
-                  const selected = answers[question.id] === option.id;
-                  const correct =
-                    questionResult?.correctOptionId === option.id;
+           <div className="mt-5 space-y-3">
+  {[...question.options]
+    .sort((a, b) => a.position - b.position)
+    .map((option) => {
+      const selected = answers[question.id] === option.id;
+      const correct =
+        questionResult?.correctOptionId === option.id;
 
-                  let optionStyle =
-                    "border-gray-200 hover:border-blue-400";
+      let optionStyle =
+        "border-gray-200 hover:border-blue-400";
 
-                  if (selected && !result) {
-                    optionStyle = "border-blue-600 bg-blue-50";
-                  }
+      if (selected && !result) {
+        optionStyle = "border-blue-600 bg-blue-50";
+      }
 
-                  if (result && correct && showSolutions) {
-                    optionStyle = "border-green-600 bg-green-50";
-                  } else if (result && selected && !correct) {
-                    optionStyle = "border-red-500 bg-red-50";
-                  }
+      if (result && correct && showSolutions) {
+        optionStyle = "border-green-600 bg-green-50";
+      } else if (result && selected && !correct) {
+        optionStyle = "border-red-500 bg-red-50";
+      }
 
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      disabled={!!result || submitting}
-                      onClick={() =>
-                        setAnswers((previous) => ({
-                          ...previous,
-                          [question.id]: option.id,
-                        }))
-                      }
-                      className={`flex w-full items-center rounded-xl border p-4 text-left transition ${optionStyle} disabled:cursor-default`}
-                    >
-                      <span className="mr-3 font-semibold">
-                        {String.fromCharCode(64 + option.position)}.
-                      </span>
+      return (
+        <div
+          key={option.id}
+          className="space-y-2"
+        >
+          <button
+            type="button"
+            disabled={!!result || submitting}
+            onClick={() =>
+              setAnswers((previous) => ({
+                ...previous,
+                [question.id]: option.id,
+              }))
+            }
+            className={`flex w-full items-center rounded-xl border p-4 text-left transition ${optionStyle} disabled:cursor-default`}
+          >
+            <span className="mr-3 font-semibold">
+              {String.fromCharCode(64 + option.position)}.
+            </span>
 
-                      <span className="min-w-0 flex-1">
-                      <RichContent content={option.label} />
-                    </span>
+            <span className="min-w-0 flex-1">
+              <RichContent content={option.label} />
+            </span>
 
-                      {result && correct && showSolutions && (
-                        <span className="ml-auto text-sm font-semibold text-green-700">
-                          Correct
-                        </span>
-                      )}
+            {result && correct && showSolutions && (
+              <span className="ml-auto text-sm font-semibold text-green-700">
+                Correct
+              </span>
+            )}
 
-                      {result && selected && !correct && (
-                        <span className="ml-auto text-sm font-semibold text-red-600">
-                          Your answer
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+            {result && selected && !correct && (
+              <span className="ml-auto text-sm font-semibold text-red-600">
+                Your answer
+              </span>
+            )}
+          </button>
+
+          {option.media?.length > 0 && (
+            <div className="pl-8">
+              <QuestionMediaDisplay
+                media={option.media}
+                content={option.label}
+              />
             </div>
+          )}
+        </div>
+      );
+    })}
+</div>
 
             {questionResult && showSolutions && (
               <div className="mt-5 rounded-xl bg-gray-50 p-4">
