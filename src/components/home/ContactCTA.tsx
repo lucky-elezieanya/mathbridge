@@ -1,13 +1,22 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, GraduationCap, Loader2 } from "lucide-react";
+
+type ClassLevelOption = {
+  id: string;
+  name: string;
+  sortOrder: number;
+};
 
 export default function ContactCTA() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+const [classLevels, setClassLevels] = useState<ClassLevelOption[]>([]);
+const [isLoadingClassLevels, setIsLoadingClassLevels] = useState(true);
+const [classLevelsError, setClassLevelsError] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,6 +73,44 @@ export default function ContactCTA() {
       setIsSubmitting(false);
     }
   }
+
+  useEffect(() => {
+  let cancelled = false;
+
+  async function loadClassLevels() {
+    try {
+      const response = await fetch("/api/public/class-levels");
+
+      if (!response.ok) {
+        throw new Error("Unable to load available classes.");
+      }
+
+      const result = (await response.json()) as {
+        classLevels: ClassLevelOption[];
+      };
+
+      if (!cancelled) {
+        setClassLevels(result.classLevels);
+      }
+    } catch {
+      if (!cancelled) {
+        setClassLevelsError(
+          "We could not load the available classes. Please refresh the page and try again.",
+        );
+      }
+    } finally {
+      if (!cancelled) {
+        setIsLoadingClassLevels(false);
+      }
+    }
+  }
+
+  void loadClassLevels();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
   return (
     <section id="contact" className="scroll-mt-24 bg-white py-20 sm:py-24">
@@ -199,22 +246,42 @@ export default function ContactCTA() {
               </div>
 
               <div>
-                <label
-                  htmlFor="contact-learner-class"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Learner&apos;s Class *
-                </label>
-                <input
-                  id="contact-learner-class"
-                  name="learnerClass"
-                  type="text"
-                  required
-                  maxLength={80}
-                  placeholder="e.g. JSS3, SS3 or Primary 6"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-navy focus:ring-2 focus:ring-navy/10"
-                />
-              </div>
+  <label
+    htmlFor="contact-learner-class"
+    className="mb-2 block text-sm font-semibold text-slate-700"
+  >
+    Learner&apos;s Class *
+  </label>
+
+  <select
+    id="contact-learner-class"
+    name="learnerClass"
+    required
+    disabled={isLoadingClassLevels || classLevels.length === 0}
+    defaultValue=""
+    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10 disabled:cursor-not-allowed disabled:bg-slate-100"
+  >
+    <option value="" disabled>
+      {isLoadingClassLevels
+        ? "Loading available classes..."
+        : classLevels.length === 0
+          ? "No classes available"
+          : "Select learner's class"}
+    </option>
+
+    {classLevels.map((classLevel) => (
+      <option key={classLevel.id} value={classLevel.name}>
+        {classLevel.name}
+      </option>
+    ))}
+  </select>
+
+  {classLevelsError && (
+    <p className="mt-2 text-xs text-red-600" role="alert">
+      {classLevelsError}
+    </p>
+  )}
+</div>
             </div>
 
             <div>

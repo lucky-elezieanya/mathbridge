@@ -236,3 +236,10 @@ export function buildQuizQuestions(
     };
   });
 }
+
+export async function getAllClassLevels() {
+  return db.orm.public.ClassLevel
+    .include(
+      "programmeLevels")
+    .all();
+}
