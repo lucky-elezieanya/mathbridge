@@ -57,6 +57,136 @@ function sanitizeFilename(filename: string): string {
     : `${sanitized || "progress-report"}.pdf`;
 }
 
+const emailStyles = `
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    background-color: #f4f6fb;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1f2937;
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+  }
+
+  table {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  img {
+    border: 0;
+    display: block;
+    outline: none;
+  }
+
+  .email-wrapper {
+    width: 100%;
+    padding: 32px 16px;
+    box-sizing: border-box;
+  }
+
+  .email-container {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .email-header {
+    padding: 28px 32px;
+    background: #173b70;
+    color: #ffffff;
+  }
+
+  .email-content {
+    padding: 32px;
+  }
+
+  .email-footer {
+    padding: 20px 12px;
+    text-align: center;
+    color: #9ca3af;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .wrap-text {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .detail-row {
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .detail-label {
+    padding: 12px 0 4px;
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  .detail-value {
+    padding: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  @media only screen and (max-width: 480px) {
+    .email-wrapper {
+      padding: 12px 8px !important;
+    }
+
+    .email-container {
+      border-radius: 8px !important;
+    }
+
+    .email-header {
+      padding: 22px 18px !important;
+    }
+
+    .email-header h1 {
+      font-size: 20px !important;
+    }
+
+    .email-content {
+      padding: 22px 18px !important;
+    }
+
+    .email-footer {
+      padding: 16px 8px !important;
+      font-size: 11px !important;
+    }
+  }
+`;
+
+function buildEmailDocument(content: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="format-detection" content="telephone=no,email=no,address=no" />
+  <title>MathBridge Academy</title>
+  <style>${emailStyles}</style>
+</head>
+<body>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td align="center" class="email-wrapper">
+        ${content}
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 export async function sendProgressReportEmail(
   input: SendProgressReportEmailInput,
 ): Promise<SendProgressReportEmailResult> {
@@ -107,71 +237,85 @@ export async function sendProgressReportEmail(
 
   const subject = `Your MathBridge Academy Progress Report – ${periodLabel}`;
 
-  const html = `
-    <!DOCTYPE html>
-    <html lang="en">
-      <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Your Progress Report</title>
-      </head>
-      <body style="margin:0;padding:0;background-color:#f4f6fb;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
-        <div style="max-width:600px;margin:32px auto;padding:0 16px;">
-          <div style="background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
-            <div style="background-color:#173b70;padding:28px 32px;color:#ffffff;">
-              <h1 style="margin:0;font-size:23px;line-height:1.4;">MathBridge Academy</h1>
-              <p style="margin:8px 0 0;font-size:14px;color:#dbeafe;">
-                Learner Progress Report
-              </p>
-            </div>
+  const html = buildEmailDocument(`
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      class="email-container"
+    >
+      <tr>
+        <td class="email-header">
+          <h1 style="margin:0;font-size:23px;line-height:1.4;">
+            MathBridge Academy
+          </h1>
+          <p style="margin:8px 0 0;font-size:14px;line-height:1.5;color:#dbeafe;">
+            Learner Progress Report
+          </p>
+        </td>
+      </tr>
 
-            <div style="padding:32px;">
-              <p style="font-size:16px;line-height:1.7;margin:0 0 16px;">
-                Hello ${safeLearnerName},
-              </p>
+      <tr>
+        <td class="email-content">
+          <p style="font-size:16px;line-height:1.7;margin:0 0 16px;">
+            Hello ${safeLearnerName},
+          </p>
 
-              <p style="font-size:15px;line-height:1.8;color:#4b5563;margin:0 0 20px;">
-                Your academic progress report is ready. We have attached
-                your report as a PDF document to this email.
-              </p>
+          <p style="font-size:15px;line-height:1.8;color:#4b5563;margin:0 0 20px;">
+            Your academic progress report is ready. We have attached
+            your report as a PDF document to this email.
+          </p>
 
-              <div style="background-color:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;margin:24px 0;">
-                <p style="margin:0 0 10px;font-size:13px;color:#6b7280;">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;margin:24px 0;"
+          >
+            <tr>
+              <td style="padding:18px 20px;">
+                <p style="margin:0 0 14px;font-size:13px;color:#6b7280;font-weight:bold;">
                   REPORT DETAILS
                 </p>
-                <p style="margin:0 0 8px;font-size:14px;">
+
+                <p class="wrap-text" style="margin:0 0 10px;font-size:14px;line-height:1.6;">
                   <strong>Class:</strong> ${safeClassName}
                 </p>
-                <p style="margin:0;font-size:14px;">
+
+                <p class="wrap-text" style="margin:0;font-size:14px;line-height:1.6;">
                   <strong>Reporting period:</strong> ${safePeriodLabel}
                 </p>
-              </div>
+              </td>
+            </tr>
+          </table>
 
-              <p style="font-size:14px;line-height:1.8;color:#4b5563;">
-                Please review the attached report to see the assessment
-                results, areas of strength, and topics that may need
-                additional attention.
-              </p>
-
-              <p style="font-size:14px;line-height:1.8;color:#4b5563;margin-top:24px;">
-                Thank you for learning with MathBridge Academy.
-              </p>
-
-              <p style="font-size:14px;line-height:1.7;margin:24px 0 0;">
-                Best regards,<br />
-                <strong>MathBridge Academy</strong>
-              </p>
-            </div>
-          </div>
-
-          <p style="font-size:12px;line-height:1.6;text-align:center;color:#9ca3af;margin:20px 0;">
-            This is an automated academic progress report from MathBridge Academy.
-            Please do not reply directly to this email.
+          <p style="font-size:14px;line-height:1.8;color:#4b5563;margin:0;">
+            Please review the attached report to see the assessment
+            results, areas of strength, and topics that may need
+            additional attention.
           </p>
-        </div>
-      </body>
-    </html>
-  `;
+
+          <p style="font-size:14px;line-height:1.8;color:#4b5563;margin:24px 0 0;">
+            Thank you for learning with MathBridge Academy.
+          </p>
+
+          <p style="font-size:14px;line-height:1.7;margin:24px 0 0;">
+            Best regards,<br />
+            <strong>MathBridge Academy</strong>
+          </p>
+        </td>
+      </tr>
+    </table>
+
+    <div class="email-footer">
+      This is an automated academic progress report from MathBridge Academy.
+      Please do not reply directly to this email.
+    </div>
+  `);
 
   const text = [
     `Hello ${learnerName},`,
@@ -233,7 +377,6 @@ export async function sendProgressReportEmail(
   };
 }
 
-
 type SendContactEnquiryEmailInput = {
   enquiryId: string;
   parentName: string;
@@ -290,73 +433,115 @@ export async function sendContactEnquiryEmail(
   const safeClass = escapeHtml(learnerClass);
   const safeGoal = escapeHtml(examinationGoal || "Not specified");
   const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br />");
+  const safeEnquiryId = escapeHtml(enquiryId);
 
   const subject = `New MathBridge enquiry from ${parentName}`;
 
-  const html = `
-    <!DOCTYPE html>
-    <html lang="en">
-      <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>New Contact Enquiry</title>
-      </head>
-      <body style="margin:0;padding:24px;background:#f4f6fb;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
-        <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">
-          <div style="padding:24px 28px;background:#173b70;color:#ffffff;">
-            <h1 style="margin:0;font-size:22px;">MathBridge Academy</h1>
-            <p style="margin:8px 0 0;color:#dbeafe;font-size:14px;">
-              New website contact enquiry
-            </p>
-          </div>
+  const detailRows = [
+    { label: "Parent's name", value: safeParentName },
+    {
+      label: "Email",
+      value: `<a href="mailto:${safeEmail}" style="color:#173b70;text-decoration:none;overflow-wrap:anywhere;word-break:break-word;">${safeEmail}</a>`,
+    },
+    { label: "Phone", value: safePhone },
+    { label: "Learner's class", value: safeClass },
+    { label: "Examination goal", value: safeGoal },
+  ];
 
-          <div style="padding:28px;">
-            <p style="font-size:15px;line-height:1.7;">
-              A visitor has submitted a new enquiry through the MathBridge website.
-            </p>
-
-            <table style="width:100%;border-collapse:collapse;font-size:14px;">
+  const detailsHtml = detailRows
+    .map(
+      ({ label, value }) => `
+        <tr>
+          <td class="detail-row">
+            <table
+              role="presentation"
+              width="100%"
+              cellpadding="0"
+              cellspacing="0"
+              border="0"
+            >
               <tr>
-                <td style="padding:10px 0;color:#64748b;width:150px;">Parent's name</td>
-                <td style="padding:10px 0;font-weight:bold;">${safeParentName}</td>
-              </tr>
-              <tr>
-                <td style="padding:10px 0;color:#64748b;">Email</td>
-                <td style="padding:10px 0;">
-                  <a href="mailto:${safeEmail}" style="color:#173b70;">${safeEmail}</a>
+                <td class="detail-label">
+                  ${label}
                 </td>
               </tr>
               <tr>
-                <td style="padding:10px 0;color:#64748b;">Phone</td>
-                <td style="padding:10px 0;">${safePhone}</td>
-              </tr>
-              <tr>
-                <td style="padding:10px 0;color:#64748b;">Learner's class</td>
-                <td style="padding:10px 0;">${safeClass}</td>
-              </tr>
-              <tr>
-                <td style="padding:10px 0;color:#64748b;">Examination goal</td>
-                <td style="padding:10px 0;">${safeGoal}</td>
+                <td class="detail-value wrap-text">
+                  ${value}
+                </td>
               </tr>
             </table>
+          </td>
+        </tr>
+      `,
+    )
+    .join("");
 
-            <div style="margin-top:24px;padding:18px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;">
-              <p style="margin:0 0 10px;font-size:13px;font-weight:bold;color:#64748b;">
-                MESSAGE
-              </p>
-              <p style="margin:0;font-size:14px;line-height:1.8;white-space:normal;">
-                ${safeMessage}
-              </p>
-            </div>
+  const html = buildEmailDocument(`
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      class="email-container"
+    >
+      <tr>
+        <td class="email-header">
+          <h1 style="margin:0;font-size:22px;line-height:1.4;">
+            MathBridge Academy
+          </h1>
+          <p style="margin:8px 0 0;color:#dbeafe;font-size:14px;line-height:1.5;">
+            New website contact enquiry
+          </p>
+        </td>
+      </tr>
 
-            <p style="margin:24px 0 0;font-size:12px;color:#9ca3af;">
-              Enquiry reference: ${escapeHtml(enquiryId)}
-            </p>
-          </div>
-        </div>
-      </body>
-    </html>
-  `;
+      <tr>
+        <td class="email-content">
+          <p style="font-size:15px;line-height:1.7;margin:0 0 20px;">
+            A visitor has submitted a new enquiry through the MathBridge website.
+          </p>
+
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="font-size:14px;"
+          >
+            ${detailsHtml}
+          </table>
+
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="margin-top:24px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;"
+          >
+            <tr>
+              <td style="padding:18px;">
+                <p style="margin:0 0 10px;font-size:13px;font-weight:bold;color:#64748b;">
+                  MESSAGE
+                </p>
+
+                <p class="wrap-text" style="margin:0;font-size:14px;line-height:1.8;">
+                  ${safeMessage}
+                </p>
+              </td>
+            </tr>
+          </table>
+
+          <p class="wrap-text" style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#9ca3af;">
+            Enquiry reference: ${safeEnquiryId}
+          </p>
+        </td>
+      </tr>
+    </table>
+  `);
 
   const text = [
     "New MathBridge Academy website enquiry",
