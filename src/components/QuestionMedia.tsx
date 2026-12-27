@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 type AttemptMedia = {
   id: string;
   url: string;
@@ -45,7 +47,7 @@ export function QuestionMedia({
           className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
         >
           <div className="flex justify-center p-3 sm:p-4">
-            <img
+            <Image
               src={item.url}
               alt={
                 item.altText ||
@@ -53,6 +55,7 @@ export function QuestionMedia({
                 "Question illustration"
               }
               loading="lazy"
+              unoptimized
               className="h-auto max-h-[280px] max-w-full rounded-lg object-contain"
             />
           </div>

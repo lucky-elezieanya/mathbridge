@@ -64,48 +64,51 @@ export default function Navbar() {
     }
   }, []);
 
-  useEffect(() => {
+useEffect(() => {
+  const initialCheck = window.setTimeout(() => {
     void checkSession();
+  }, 0);
 
-    const interval = window.setInterval(() => {
-      void checkSession();
-    }, SESSION_CHECK_INTERVAL);
+  const interval = window.setInterval(() => {
+    void checkSession();
+  }, SESSION_CHECK_INTERVAL);
 
-    function handleVisibilityChange() {
-      if (document.visibilityState === "visible") {
-        void checkSession();
-      }
-    }
-
-    function handleAuthChange() {
+  function handleVisibilityChange() {
+    if (document.visibilityState === "visible") {
       void checkSession();
     }
+  }
 
-    window.addEventListener("focus", handleAuthChange);
-    window.addEventListener("pageshow", handleAuthChange);
-    window.addEventListener(
+  function handleAuthChange() {
+    void checkSession();
+  }
+
+  window.addEventListener("focus", handleAuthChange);
+  window.addEventListener("pageshow", handleAuthChange);
+  window.addEventListener(
+    "mathbridge:auth-changed",
+    handleAuthChange,
+  );
+  document.addEventListener(
+    "visibilitychange",
+    handleVisibilityChange,
+  );
+
+  return () => {
+    window.clearTimeout(initialCheck);
+    window.clearInterval(interval);
+    window.removeEventListener("focus", handleAuthChange);
+    window.removeEventListener("pageshow", handleAuthChange);
+    window.removeEventListener(
       "mathbridge:auth-changed",
       handleAuthChange,
     );
-    document.addEventListener(
+    document.removeEventListener(
       "visibilitychange",
       handleVisibilityChange,
     );
-
-    return () => {
-      window.clearInterval(interval);
-      window.removeEventListener("focus", handleAuthChange);
-      window.removeEventListener("pageshow", handleAuthChange);
-      window.removeEventListener(
-        "mathbridge:auth-changed",
-        handleAuthChange,
-      );
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibilityChange,
-      );
-    };
-  }, [checkSession]);
+  };
+}, [checkSession]);
 
   function handleLoggedOut() {
     setUserRole(null);

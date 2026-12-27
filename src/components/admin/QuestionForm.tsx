@@ -330,16 +330,18 @@ export default function QuestionForm({
   const effectiveQuestionId = questionId ?? savedQuestionId;
   const effectiveIsEditing = Boolean(effectiveQuestionId);
 
-  // Revoke local preview URLs when the component unmounts.
-  useEffect(() => {
-    return () => {
-      for (const url of previewUrlsRef.current) {
-        URL.revokeObjectURL(url);
-      }
+// Revoke local preview URLs when the component unmounts.
+useEffect(() => {
+  const previewUrls = previewUrlsRef.current;
 
-      previewUrlsRef.current.clear();
-    };
-  }, []);
+  return () => {
+    for (const url of previewUrls) {
+      URL.revokeObjectURL(url);
+    }
+
+    previewUrls.clear();
+  };
+}, []);
 
   const addPendingImage = useCallback(
     (

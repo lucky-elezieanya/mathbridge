@@ -1,6 +1,5 @@
-import React, { Suspense } from 'react'
+import { Suspense } from 'react'
 import { LayoutDashboard } from 'lucide-react'
-import LogoutButton from '@/components/admin/LogoutButton'
 import BackButton from './BackButton'
 import { getCurrentAdmin } from '@/lib/auth'
 import Link from 'next/link'

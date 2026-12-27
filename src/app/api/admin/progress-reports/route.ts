@@ -1,4 +1,4 @@
-
+import { connection } from "next/server";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/auth";
 import { db } from "@/prisma/db";
@@ -40,6 +40,7 @@ function parsePositiveInteger(
 }
 
 export async function GET(request: NextRequest) {
+  await connection()
   try {
     const admin = await getCurrentAdmin();
 

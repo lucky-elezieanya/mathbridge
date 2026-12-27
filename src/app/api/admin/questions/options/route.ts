@@ -1,9 +1,10 @@
-
+import { connection } from "next/server";
 import { NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/auth";
 import { db } from "@/prisma/db";
 
 export async function GET() {
+  await connection()
   try {
     const admin = await getCurrentAdmin();
 

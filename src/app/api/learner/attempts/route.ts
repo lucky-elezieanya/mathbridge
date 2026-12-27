@@ -1,9 +1,10 @@
-
+import { connection } from "next/server";
 import { NextResponse } from "next/server";
 import { getCurrentLearner } from "@/lib/auth";
 import { db } from "@/prisma/db";
 
 export async function GET(request: Request) {
+  await connection()
   try {
     const learner = await getCurrentLearner();
 

@@ -1,24 +1,20 @@
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowLeft, BookOpen } from "lucide-react";
 
 import { getCurrentLearner } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import QuizClient from "@/components/practice/QuizClient";
+import {
+  buildQuizQuestions,
+  getSelectedQuestionIds,
+  getSelectedQuestions,
+} from "@/lib/shared/helpers";
 
 const SETTINGS_ID = "00000000-0000-7000-8000-000000000001";
-
-function shuffle<T>(items: T[]): T[] {
-  const shuffled = [...items];
-
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled;
-}
 
 interface PageProps {
   params: Promise<{
@@ -26,7 +22,9 @@ interface PageProps {
   }>;
 }
 
-export default function LearnerTopicQuizPage({ params }: PageProps) {
+export default function LearnerTopicQuizPage({
+  params,
+}: PageProps) {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-6">
@@ -47,6 +45,8 @@ export default function LearnerTopicQuizPage({ params }: PageProps) {
 }
 
 async function TopicQuizContent({ params }: PageProps) {
+  await connection();
+
   const learner = await getCurrentLearner();
 
   if (!learner) {
@@ -57,88 +57,58 @@ async function TopicQuizContent({ params }: PageProps) {
     redirect("/learner/practice/topic");
   }
 
+  const classLevelId = learner.currentClassLevelId;
   const { topicId } = await params;
 
-  // Verify that the selected topic belongs to the learner's curriculum.
-  const curriculumTopic = await db.orm.public.CurriculumTopic
-    .where({
-      classLevelId: learner.currentClassLevelId,
-      topicId,
-    })
-    .include("topic")
-    .first();
+  const [
+    curriculumTopic,
+    settings,
+    learnerClass,
+  ] = await Promise.all([
+    db.orm.public.CurriculumTopic
+      .where({
+        classLevelId,
+        topicId,
+      })
+      .include("topic")
+      .first(),
+
+    db.orm.public.PlatformSettings
+      .where({ id: SETTINGS_ID })
+      .select(
+        "topicPracticeQuestionCount",
+        "shuffleQuestions",
+        "shuffleAnswerOptions",
+        "allowPracticeRetakes",
+        "showSolutionsAfterPractice",
+      )
+      .first(),
+
+    db.orm.public.ClassLevel
+      .where({ id: classLevelId })
+      .select("name")
+      .first(),
+  ]);
 
   if (!curriculumTopic) {
     notFound();
   }
 
-  const settings = await db.orm.public.PlatformSettings
-    .where({ id: SETTINGS_ID })
-    .select(
-      "topicPracticeQuestionCount",
-      "shuffleQuestions",
-      "shuffleAnswerOptions",
-      "allowPracticeRetakes",
-      "showSolutionsAfterPractice",
-    )
-    .first();
+  const questionCount =
+    settings?.topicPracticeQuestionCount ?? 10;
 
-  const questionCount = settings?.topicPracticeQuestionCount ?? 10;
-  const shuffleQuestions = settings?.shuffleQuestions ?? true;
-  const shuffleAnswerOptions = settings?.shuffleAnswerOptions ?? true;
+  const shuffleQuestions =
+    settings?.shuffleQuestions ?? true;
 
-  const learnerClass = await db.orm.public.ClassLevel
-    .where({ id: learner.currentClassLevelId })
-    .select("name")
-    .first();
+  const shuffleAnswerOptions =
+    settings?.shuffleAnswerOptions ?? true;
 
-  // Select only the required published question IDs in the database.
-  const questionIdsPlan = db.sql.public.Question
-    .innerJoin(
-      db.sql.public.QuestionCurriculum,
-      (f, fns) =>
-        fns.eq(
-          f.Question.id,
-          f.QuestionCurriculum.questionId,
-        ),
-    )
-    .innerJoin(
-      db.sql.public.CurriculumTopic,
-      (f, fns) =>
-        fns.eq(
-          f.QuestionCurriculum.curriculumTopicId,
-          f.CurriculumTopic.id,
-        ),
-    )
-    .select((f) => ({
-      id: f.Question.id,
-    }))
-    .where((f, fns) =>
-      fns.and(
-        fns.eq(f.Question.status, "published"),
-        fns.eq(f.Question.topicId, topicId),
-        fns.eq(
-          f.CurriculumTopic.classLevelId,
-          learner.currentClassLevelId!,
-        ),
-      ),
-    )
-    .groupBy((f) => f.Question.id)
-    .orderBy(
-      shuffleQuestions
-        ? (f, fns) =>
-            fns.raw`RANDOM()`.returns("pg/float8@1")
-        : (f) => f.Question.id,
-      { direction: "asc" },
-    )
-    .limit(questionCount)
-    .build();
-
-  const selectedQuestionRows = await db.query(questionIdsPlan);
-
-  const selectedQuestionIds = selectedQuestionRows.map(
-    (question) => question.id,
-  );
+  const selectedQuestionIds = await getSelectedQuestionIds({
+    classLevelId,
+    topicId,
+    questionCount,
+    shuffleQuestions,
+  });
 
   if (selectedQuestionIds.length === 0) {
     return (
@@ -168,52 +138,30 @@ async function TopicQuizContent({ params }: PageProps) {
     );
   }
 
-  // Fetch only the selected questions and their required relations.
-  const selectedQuestions = await db.orm.public.Question
-    .where((question) => question.id.in(selectedQuestionIds))
-    .where({ status: "published" })
-    .where((question) =>
-      question.curriculumLinks.some((link) =>
-        link.curriculumTopic.some({
-          classLevelId: learner.currentClassLevelId!,
-        }),
-      ),
-    )
-    .include("options")
-    .include("topic")
-    .all();
-
-  // Restore the selection order returned by the database.
-  const questionMap = new Map(
-    selectedQuestions.map((question) => [question.id, question]),
+  const selectedQuestions = await getSelectedQuestions(
+    selectedQuestionIds,
+    classLevelId,
   );
 
-  const orderedQuestions = selectedQuestionIds
-    .map((id) => questionMap.get(id))
-    .filter((question) => question !== undefined);
+  if (selectedQuestions.length === 0) {
+    return (
+      <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <h1 className="text-xl font-bold text-slate-900">
+          No eligible questions
+        </h1>
 
-  const questions = orderedQuestions.map((question) => {
-    const options = shuffleAnswerOptions
-      ? shuffle(question.options)
-      : [...question.options].sort(
-          (a, b) => a.position - b.position,
-        );
+        <p className="mt-2 text-sm text-slate-500">
+          Please check back later.
+        </p>
+      </div>
+    );
+  }
 
-    return {
-      id: question.id,
-      prompt: question.prompt,
-      difficulty: question.difficulty,
-      marks: Number(question.marks),
-      topic: {
-        name: question.topic.name,
-      },
-      options: options.map((option, index) => ({
-        id: option.id,
-        label: option.label,
-        position: index + 1,
-      })),
-    };
-  });
+  const questions = buildQuizQuestions(
+    selectedQuestions,
+    classLevelId,
+    shuffleAnswerOptions,
+  );
 
   return (
     <>
@@ -235,7 +183,9 @@ async function TopicQuizContent({ params }: PageProps) {
         </div>
 
         <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
-          <span>Class: {learnerClass?.name ?? "Assigned class"}</span>
+          <span>
+            Class: {learnerClass?.name ?? "Assigned class"}
+          </span>
           <span>{questions.length} questions</span>
         </div>
       </header>

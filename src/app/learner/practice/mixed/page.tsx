@@ -1,25 +1,20 @@
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { io } from "next/cache";
+import { connection } from "next/server";
 import { ArrowLeft, Shuffle } from "lucide-react";
 
 import { getCurrentLearner } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import QuizClient from "@/components/practice/QuizClient";
+import {
+  buildQuizQuestions,
+  getSelectedQuestionIds,
+  getSelectedQuestions,
+} from "@/lib/shared/helpers";
 
 const SETTINGS_ID = "00000000-0000-7000-8000-000000000001";
-
-function shuffle<T>(items: T[]): T[] {
-  const shuffled = [...items];
-
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled;
-}
 
 export default function LearnerMixedPracticePage() {
   return (
@@ -42,7 +37,7 @@ export default function LearnerMixedPracticePage() {
 }
 
 async function MixedPracticeContent() {
-  await io();
+  await connection();
 
   const learner = await getCurrentLearner();
 
@@ -87,53 +82,12 @@ async function MixedPracticeContent() {
   const shuffleAnswerOptions =
     settings?.shuffleAnswerOptions ?? true;
 
-  // Select published questions mapped to the learner's class,
-  // drawing from all topics in that class.
-  const questionIdsPlan = db.sql.public.Question
-    .innerJoin(
-      db.sql.public.QuestionCurriculum,
-      (f, fns) =>
-        fns.eq(
-          f.Question.id,
-          f.QuestionCurriculum.questionId,
-        ),
-    )
-    .innerJoin(
-      db.sql.public.CurriculumTopic,
-      (f, fns) =>
-        fns.eq(
-          f.QuestionCurriculum.curriculumTopicId,
-          f.CurriculumTopic.id,
-        ),
-    )
-    .select((f) => ({
-      id: f.Question.id,
-    }))
-    .where((f, fns) =>
-      fns.and(
-        fns.eq(f.Question.status, "published"),
-        fns.eq(
-          f.CurriculumTopic.classLevelId,
-          classLevelId,
-        ),
-      ),
-    )
-    .groupBy((f) => f.Question.id)
-    .orderBy(
-      shuffleQuestions
-        ? (f, fns) =>
-            fns.raw`RANDOM()`.returns("pg/float8@1")
-        : (f) => f.Question.id,
-      { direction: "asc" },
-    )
-    .limit(questionCount)
-    .build();
-
-  const selectedQuestionRows = await db.query(questionIdsPlan);
-
-  const selectedQuestionIds = selectedQuestionRows.map(
-    (question) => question.id,
-  );
+  // Select and order eligible question IDs in PostgreSQL.
+const selectedQuestionIds = await getSelectedQuestionIds({
+  classLevelId,
+  questionCount,
+  shuffleQuestions,
+});
 
   if (selectedQuestionIds.length === 0) {
     return (
@@ -163,36 +117,14 @@ async function MixedPracticeContent() {
     );
   }
 
-  // Fetch only the selected questions and verify class eligibility again.
-  const selectedQuestions = await db.orm.public.Question
-    .where((question) =>
-      question.id.in(selectedQuestionIds),
-    )
-    .where({ status: "published" })
-    .where((question) =>
-      question.curriculumLinks.some((link) =>
-        link.curriculumTopic.some({
-          classLevelId,
-        }),
-      ),
-    )
-    .include("options")
-    .include("topic")
-    .all();
-
-  // Restore the order selected by PostgreSQL.
-  const questionMap = new Map(
-    selectedQuestions.map((question) => [
-      question.id,
-      question,
-    ]),
+  // Fetch selected questions with media and preserve their
+  // original PostgreSQL selection order.
+  const selectedQuestions = await getSelectedQuestions(
+    selectedQuestionIds,
+    classLevelId,
   );
 
-  const orderedQuestions = selectedQuestionIds
-    .map((id) => questionMap.get(id))
-    .filter((question) => question !== undefined);
-
-  if (orderedQuestions.length === 0) {
+  if (selectedQuestions.length === 0) {
     return (
       <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-8 text-center">
         <h1 className="text-xl font-bold text-slate-900">
@@ -206,28 +138,13 @@ async function MixedPracticeContent() {
     );
   }
 
-  const questions = orderedQuestions.map((question) => {
-    const options = shuffleAnswerOptions
-      ? shuffle(question.options)
-      : [...question.options].sort(
-          (a, b) => a.position - b.position,
-        );
-
-    return {
-      id: question.id,
-      prompt: question.prompt,
-      difficulty: question.difficulty,
-      marks: Number(question.marks),
-      topic: {
-        name: question.topic.name,
-      },
-      options: options.map((option, index) => ({
-        id: option.id,
-        label: option.label,
-        position: index + 1,
-      })),
-    };
-  });
+  // Build QuizClient questions, including question and
+  // answer-option media, with optional answer shuffling.
+  const questions = buildQuizQuestions(
+    selectedQuestions,
+    classLevelId,
+    shuffleAnswerOptions,
+  );
 
   return (
     <>

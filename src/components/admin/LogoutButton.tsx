@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { LogOut, Loader2, LayoutDashboard } from "lucide-react";
+import { LogOut, Loader2 } from "lucide-react";
 
 export type UserRole = "admin" | "learner";
 

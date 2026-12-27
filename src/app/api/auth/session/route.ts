@@ -1,8 +1,9 @@
-
+import { connection } from "next/server";
 import { NextResponse } from "next/server";
 import { getCurrentAdmin, getCurrentLearner } from "@/lib/auth";
 
 export async function GET() {
+  await connection()
   try {
     const admin = await getCurrentAdmin();
 

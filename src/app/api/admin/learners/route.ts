@@ -1,4 +1,4 @@
-
+import { connection } from "next/server";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/prisma/db";
@@ -7,6 +7,7 @@ import { getCurrentAdmin } from "@/lib/auth";
 const allowedPageSizes = [10, 20, 50, 100];
 
 export async function GET(request: NextRequest) {
+  await connection()
   try {
     const admin = await getCurrentAdmin();
 
