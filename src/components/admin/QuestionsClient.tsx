@@ -18,9 +18,14 @@ import {
   X,
   Trash2,
 } from "lucide-react";
+import RichContent from "../shared/RichContent";
 
 type QuestionStatus = "draft" | "review" | "published" | "archived";
 type Difficulty = "beginner" | "intermediate" | "advanced";
+interface ClassLevel {
+  id: string;
+  name: string;
+}
 
 interface Question {
   id: string;
@@ -30,7 +35,7 @@ interface Question {
   status: QuestionStatus;
   marks: number;
   topicId: string;
-  topicName: string;
+  topicName: string | null;
   optionCount: number;
   correctOptionCount: number;
   createdAt: string;
@@ -61,6 +66,7 @@ interface QuestionResponse {
   topics: Topic[];
   questions: Question[];
   message?: string;
+  classLevels: ClassLevel[];
 }
 
 const statusStyles: Record<QuestionStatus, string> = {
@@ -116,6 +122,7 @@ export default function QuestionsClient() {
   const [status, setStatus] = useState("");
   const [difficulty, setDifficulty] = useState("");
   const [topicId, setTopicId] = useState("");
+  const [classLevelId, setClassLevelId] = useState("");
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -141,6 +148,7 @@ const loadQuestions = useCallback(async () => {
     if (status) params.set("status", status);
     if (difficulty) params.set("difficulty", difficulty);
     if (topicId) params.set("topicId", topicId);
+    if (classLevelId) params.set("classLevelId", classLevelId);
 
     params.set("page", String(page));
     params.set("pageSize", String(pageSize));
@@ -164,7 +172,7 @@ const loadQuestions = useCallback(async () => {
   } finally {
     setLoading(false);
   }
-}, [search, status, difficulty, topicId, page, pageSize]);
+}, [search, status, difficulty, classLevelId, topicId, page, pageSize]);
 
 
 const toggleQuestion = (id: string) => {
@@ -376,9 +384,10 @@ useEffect(() => {
   const updateSelectedIds = async () => {
   setSelectedIds([]); 
   setActionMessage(""); 
+  setSelectedStatuses({});
   }
   updateSelectedIds()
-}, [search, status, difficulty, topicId]);
+}, [search, status, difficulty, topicId, classLevelId]);
 
   const allVisibleSelected =
     (data?.questions.length ?? 0) > 0 &&
@@ -462,539 +471,555 @@ const selectedPublishedIds = selectedIds.filter(
       </header>
 
       <div className="mx-auto max-w-7xl px-5 py-8">
-        {/* Statistics */}
-        <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {statCards.map((stat) => {
-            const Icon = stat.icon;
+              {/* Statistics */}
+              <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                {statCards.map((stat) => {
+                  const Icon = stat.icon;
 
-            return (
-              <div
-                key={stat.label}
-                className="rounded-xl border border-slate-200 bg-white p-5"
-              >
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-slate-500">{stat.label}</p>
-                  <div className={`rounded-lg p-2 ${stat.color}`}>
-                    <Icon size={18} />
-                  </div>
-                </div>
-
-                <p className="mt-3 text-3xl font-bold text-slate-900">
-                  {stat.value.toLocaleString()}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        <section className="rounded-xl border border-slate-200 bg-white">
-          {/* Search and filters */}
-          <div className="border-b border-slate-200 p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 className="font-semibold text-slate-900">
-              All questions
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Search and filter your question bank.
-            </p>
-          </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/admin/questions/import"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
-          >
-            <FileEdit size={17} />
-            Import JSON
-          </Link>
-
-          <Link
-            href="/admin/questions/new"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-          >
-            <Plus size={17} />
-            Add question
-          </Link>
-        </div>
-      </div>
-
-            <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              <div className="relative">
-                <Search
-                  size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-
-                <input
-                  type="search"
-                  value={search}
-                 onChange={(event) => {
-                    setSearch(event.target.value);
-                    setPage(1);
-                  }}
-                  placeholder="Search questions or topics..."
-                  className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-blue-500"
-                />
-              </div>
-
-              <select
-                value={status}
-                onChange={(event) => {
-                  setStatus(event.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
-              >
-                <option value="">All statuses</option>
-                <option value="draft">Draft</option>
-                <option value="review">Under review</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
-
-              <select
-                value={difficulty}
-                onChange={(event) => {
-                  setDifficulty(event.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
-              >
-                <option value="">All difficulties</option>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-              </select>
-
-              <select
-                value={topicId}
-                onChange={(event) => {
-                  setTopicId(event.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
-              >
-                <option value="">All topics</option>
-
-                {data?.topics.map((topic) => (
-                  <option key={topic.id} value={topic.id}>
-                    {topic.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Sticky bulk-action toolbar */}
-          {data && (
-            <div className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-5 py-4 shadow-md backdrop-blur-md">
-              <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-bold text-slate-900">
-                      Question management
-                    </p>
-
-                    <p className="mt-1 text-xs text-slate-500">
-                      {selectedIds.length.toLocaleString()} question(s)
-                      selected
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={toggleAllVisible}
-                      disabled={
-                        loading ||
-                        updatingStatus ||
-                        data.questions.length === 0
-                      }
-                      className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:opacity-40"
+                  return (
+                    <div
+                      key={stat.label}
+                      className="rounded-xl border border-slate-200 bg-white p-5"
                     >
-                      {allVisibleSelected
-                        ? "Deselect visible"
-                        : "Select visible"}
-                    </button>
-
-                    {selectedIds.length > 0 && (
-                      <button
-                        type="button"
-                       onClick={() => {
-                          setSelectedIds([]);
-                          setSelectedStatuses({});
-                        }}
-                        disabled={updatingStatus}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100 disabled:opacity-40"
-                      >
-                        <X size={14} />
-                        Clear selection
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={
-                      selectedIds.length === 0 || updatingStatus || loading
-                    }
-                    onClick={() =>
-                      void updateQuestionStatus("review", selectedIds)
-                    }
-                    className="rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-50 disabled:opacity-40"
-                  >
-                    Send to review
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={
-                      selectedIds.length === 0 || updatingStatus || loading
-                    }
-                    onClick={() =>
-                      void updateQuestionStatus("published", selectedIds)
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-40"
-                  >
-                    <Send size={14} />
-                    Publish selected ({selectedIds.length})
-                  </button>
-                  <button
-                      type="button"
-                      disabled={
-                        selectedPublishedIds.length === 0 ||
-                        updatingStatus ||
-                        loading
-                      }
-                      onClick={() =>
-                        void updateQuestionStatus(
-                          "draft",
-                          selectedPublishedIds,
-                        )
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700 transition hover:bg-orange-100 disabled:opacity-40"
-                    >
-                      <Eye size={14} />
-                      Unpublish selected
-                      {selectedPublishedIds.length > 0 && (
-                        <span>
-                          ({selectedPublishedIds.length})
-                        </span>
-                      )}
-                    </button>
-
-                  <button
-                    type="button"
-                    disabled={
-                      selectedIds.length === 0 || updatingStatus || loading
-                    }
-                    onClick={() =>
-                      void updateQuestionStatus("archived", selectedIds)
-                    }
-                    className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-40"
-                  >
-                    Archive selected
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={updatingStatus || isDeleting || loading || !data.stats.total}
-                    onClick={() => setDeleteTarget({ kind: "all" })}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Trash2 size={14} />
-                    Delete all questions
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={updatingStatus || loading}
-                    onClick={() =>
-                      void updateQuestionStatus("published", [], true)
-                    }
-                    className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-40"
-                  >
-                    Publish all eligible
-                  </button>
-                </div>
-              </div>
-
-              {updatingStatus && (
-                <p className="mt-3 flex items-center gap-2 text-xs text-blue-600">
-                  <Loader2 size={14} className="animate-spin" />
-                  Updating question statuses. Please wait...
-                </p>
-              )}
-
-              {actionMessage && (
-                <div
-                  role="status"
-                  className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700"
-                >
-                  {actionMessage}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Question list */}
-          <div className="p-5">
-            {error && (
-              <div
-                role="alert"
-                className="mb-5 rounded-lg bg-red-50 p-4 text-sm text-red-700"
-              >
-                {error}
-              </div>
-            )}
-
-            {loading && !data ? (
-              <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
-                <Loader2 size={22} className="animate-spin" />
-                Loading question bank...
-              </div>
-            ) : !loading && data?.questions.length === 0 ? (
-              <div className="py-16 text-center">
-                <BookOpen
-                  size={35}
-                  className="mx-auto mb-3 text-slate-300"
-                />
-
-                <h3 className="font-semibold text-slate-800">
-                  No questions found
-                </h3>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  Try changing your search or filters.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {data?.questions.map((question) => (
-                  <article
-                    key={question.id}
-                    className="rounded-xl border border-slate-200 p-4 transition hover:border-blue-200"
-                  >
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="flex min-w-0 items-start gap-3">
-                        <input
-                          type="checkbox"
-                          checked={selectedIds.includes(question.id)}
-                          onChange={() => toggleQuestion(question.id)}
-                          disabled={updatingStatus || loading}
-                          aria-label={`Select question ${question.id}`}
-                          className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:cursor-not-allowed"
-                        />
-
-                        <div className="min-w-0 flex-1">
-                          <div className="mb-3 flex flex-wrap items-center gap-2">
-                            <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                              {question.topicName}
-                            </span>
-
-                            <span
-                              className={`rounded-md px-2.5 py-1 text-xs font-medium ${difficultyStyles[question.difficulty]}`}
-                            >
-                              {question.difficulty}
-                            </span>
-
-                            <span
-                              className={`rounded-md px-2.5 py-1 text-xs font-medium ${statusStyles[question.status]}`}
-                            >
-                              {question.status}
-                            </span>
-                          </div>
-
-                        <p className="line-clamp-3 text-sm leading-6 text-slate-800">
-                          {getQuestionPreview(question.prompt)}
-                        </p>
-
-                          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
-                            <span>{question.marks} mark(s)</span>
-                            <span>{question.optionCount} options</span>
-                            <span>
-                              {question.correctOptionCount} correct answer(s)
-                            </span>
-                            <span>
-                              {new Date(
-                                question.createdAt,
-                              ).toLocaleDateString()}
-                            </span>
-                          </div>
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm text-slate-500">{stat.label}</p>
+                        <div className={`rounded-lg p-2 ${stat.color}`}>
+                          <Icon size={18} />
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end">
-                        <span className="text-xs text-slate-400">
-                          ID: {question.id.slice(0, 8)}
-                        </span>
+                      <p className="mt-3 text-3xl font-bold text-slate-900">
+                        {stat.value.toLocaleString()}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
 
-                        <Link
-                          href={`/admin/questions/${question.id}/edit`}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-50"
-                        >
-                          <FileEdit className="h-3.5 w-3.5" />
-                          Edit question
-                        </Link>
+              <section className="rounded-xl border border-slate-200 bg-white">
+                {/* Search and filters */}
+              <div className="border-b border-slate-200 p-5">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div>
+                    <h2 className="font-semibold text-slate-900">
+                      All questions
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-500">
+                      Search and filter your question bank.
+                    </p>
+                  </div>
 
-                        {question.status !== "published" &&
-                          question.status !== "archived" && (
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    href="/admin/questions/import"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+                  >
+                    <FileEdit size={17} />
+                    Import JSON
+                  </Link>
+
+                  <Link
+                    href="/admin/questions/new"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                  >
+                    <Plus size={17} />
+                    Add question
+                  </Link>
+                </div>
+                </div>
+                  {/* filter grid */}
+                <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+                  <div className="relative">
+                    <Search
+                      size={18}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(event) => {
+                        setSearch(event.target.value);
+                        setPage(1);
+                      }}
+                      placeholder="Search questions or topics..."
+                      className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-blue-500"
+                    />
+                  </div>
+
+                  <select
+                    value={status}
+                    onChange={(event) => {
+                      setStatus(event.target.value);
+                      setPage(1);
+                    }}
+                    className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                  >
+                    <option value="">All statuses</option>
+                    <option value="draft">Draft</option>
+                    <option value="review">Under review</option>
+                    <option value="published">Published</option>
+                    <option value="archived">Archived</option>
+                  </select>
+
+                  <select
+                    value={difficulty}
+                    onChange={(event) => {
+                      setDifficulty(event.target.value);
+                      setPage(1);
+                    }}
+                    className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                  >
+                    <option value="">All difficulties</option>
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                  </select>
+
+                  <select
+                    value={classLevelId}
+                    onChange={(event) => {
+                      setClassLevelId(event.target.value);
+                      setTopicId("");
+                      setPage(1);
+                    }}
+                    className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                  >
+                    <option value="">All class levels</option>
+
+                    {data?.classLevels.map((classLevel) => (
+                      <option key={classLevel.id} value={classLevel.id}>
+                        {classLevel.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={topicId}
+                    onChange={(event) => {
+                      setTopicId(event.target.value);
+                      setPage(1);
+                    }}
+                    className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                  >
+                    <option value="">All topics</option>
+
+                    {data?.topics.map((topic) => (
+                      <option key={topic.id} value={topic.id}>
+                        {topic.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                </div>
+
+                {/* Sticky bulk-action toolbar */}
+                {data && (
+                  <div className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-5 py-4 shadow-md backdrop-blur-md">
+                    <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-bold text-slate-900">
+                            Question management
+                          </p>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            {selectedIds.length.toLocaleString()} question(s)
+                            selected
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={toggleAllVisible}
+                            disabled={
+                              loading ||
+                              updatingStatus ||
+                              data.questions.length === 0
+                            }
+                            className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:opacity-40"
+                          >
+                            {allVisibleSelected
+                              ? "Deselect visible"
+                              : "Select visible"}
+                          </button>
+
+                          {selectedIds.length > 0 && (
                             <button
                               type="button"
-                              disabled={updatingStatus || loading}
-                              onClick={() =>
-                                void updateQuestionStatus("published", [
-                                  question.id,
-                                ])
-                              }
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                            onClick={() => {
+                                setSelectedIds([]);
+                                setSelectedStatuses({});
+                              }}
+                              disabled={updatingStatus}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100 disabled:opacity-40"
                             >
-                              <Send size={14} />
-                              Publish
+                              <X size={14} />
+                              Clear selection
                             </button>
                           )}
+                        </div>
+                      </div>
 
-                        {question.status === "archived" && (
-                          <button
-                            type="button"
-                            disabled={updatingStatus || loading}
-                            onClick={() =>
-                              void updateQuestionStatus("draft", [
-                                question.id,
-                              ])
-                            }
-                            className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-50 disabled:opacity-50"
-                          >
-                            Restore to draft
-                          </button>
-                        )}
-
-                        {question.status !== "archived" && (
-                          <button
-                            type="button"
-                            disabled={updatingStatus || isDeleting || loading}
-                            onClick={() =>
-                              void updateQuestionStatus("archived", [
-                                question.id,
-                              ])
-                            }
-                            className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50"
-                          >
-                            Archive
-                          </button>
-                        )}
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={
+                            selectedIds.length === 0 || updatingStatus || loading
+                          }
+                          onClick={() =>
+                            void updateQuestionStatus("review", selectedIds)
+                          }
+                          className="rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-50 disabled:opacity-40"
+                        >
+                          Send to review
+                        </button>
 
                         <button
                           type="button"
-                          disabled={updatingStatus || isDeleting || loading}
-                          onClick={() =>
-                            setDeleteTarget({ kind: "single", question })
+                          disabled={
+                            selectedIds.length === 0 || updatingStatus || loading
                           }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          onClick={() =>
+                            void updateQuestionStatus("published", selectedIds)
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-40"
+                        >
+                          <Send size={14} />
+                          Publish selected ({selectedIds.length})
+                        </button>
+                        <button
+                            type="button"
+                            disabled={
+                              selectedPublishedIds.length === 0 ||
+                              updatingStatus ||
+                              loading
+                            }
+                            onClick={() =>
+                              void updateQuestionStatus(
+                                "draft",
+                                selectedPublishedIds,
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700 transition hover:bg-orange-100 disabled:opacity-40"
+                          >
+                            <Eye size={14} />
+                            Unpublish selected
+                            {selectedPublishedIds.length > 0 && (
+                              <span>
+                                ({selectedPublishedIds.length})
+                              </span>
+                            )}
+                          </button>
+
+                        <button
+                          type="button"
+                          disabled={
+                            selectedIds.length === 0 || updatingStatus || loading
+                          }
+                          onClick={() =>
+                            void updateQuestionStatus("archived", selectedIds)
+                          }
+                          className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-40"
+                        >
+                          Archive selected
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={updatingStatus || isDeleting || loading || !data.stats.total}
+                          onClick={() => setDeleteTarget({ kind: "all" })}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <Trash2 size={14} />
-                          Delete
+                          Delete all questions
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={updatingStatus || loading}
+                          onClick={() =>
+                            void updateQuestionStatus("published", [], true)
+                          }
+                          className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-40"
+                        >
+                          Publish all eligible
                         </button>
                       </div>
                     </div>
-                  </article>
-                ))}
-              </div>
-            )}
 
-            {loading && data && (
-              <p className="mt-4 text-center text-xs text-slate-400">
-                Updating questions...
-              </p>
-            )}
+                    {updatingStatus && (
+                      <p className="mt-3 flex items-center gap-2 text-xs text-blue-600">
+                        <Loader2 size={14} className="animate-spin" />
+                        Updating question statuses. Please wait...
+                      </p>
+                    )}
 
-      {data && (
-  <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
-    <div className="text-sm text-slate-600">
-      Showing{" "}
-      <span className="font-semibold text-slate-900">
-        {data.pagination.total === 0
-          ? 0
-          : (page - 1) * pageSize + 1}
-      </span>
-      {"–"}
-      <span className="font-semibold text-slate-900">
-        {Math.min(page * pageSize, data.pagination.total)}
-      </span>
-      {" of "}
-      <span className="font-semibold text-slate-900">
-        {data.pagination.total.toLocaleString()}
-      </span>
-      {" matching questions"}
-    </div>
+                    {actionMessage && (
+                      <div
+                        role="status"
+                        className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700"
+                      >
+                        {actionMessage}
+                      </div>
+                    )}
+                  </div>
+                )}
 
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="flex items-center gap-2">
-        <label
-          htmlFor="question-page-size"
-          className="text-xs font-medium text-slate-500"
-        >
-          Per page
-        </label>
+                {/* Question list */}
+                <div className="p-5">
+                  {error && (
+                    <div
+                      role="alert"
+                      className="mb-5 rounded-lg bg-red-50 p-4 text-sm text-red-700"
+                    >
+                      {error}
+                    </div>
+                  )}
 
-        <select
-          id="question-page-size"
-          value={pageSize}
-          onChange={(event) =>
-            changePageSize(Number(event.target.value))
-          }
-          disabled={loading || updatingStatus}
-          className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
-        >
-          {[10, 20, 50, 100].map((size) => (
-            <option key={size} value={size}>
-              {size}
-            </option>
-          ))}
-        </select>
-      </div>
+                  {loading && !data ? (
+                    <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
+                      <Loader2 size={22} className="animate-spin" />
+                      Loading question bank...
+                    </div>
+                  ) : !loading && data?.questions.length === 0 ? (
+                    <div className="py-16 text-center">
+                      <BookOpen
+                        size={35}
+                        className="mx-auto mb-3 text-slate-300"
+                      />
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setPage((current) => Math.max(1, current - 1))}
-          disabled={
-            loading ||
-            updatingStatus ||
-            !data.pagination.hasPreviousPage
-          }
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Previous
-        </button>
+                      <h3 className="font-semibold text-slate-800">
+                        No questions found
+                      </h3>
 
-        <span className="min-w-24 text-center text-sm font-medium text-slate-700">
-          Page {data.pagination.page} of{" "}
-          {Math.max(1, data.pagination.totalPages)}
-        </span>
+                      <p className="mt-2 text-sm text-slate-500">
+                        Try changing your search or filters.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {data?.questions.map((question) => (
+                        <article
+                          key={question.id}
+                          className="rounded-xl border border-slate-200 p-4 transition hover:border-blue-200"
+                        >
+                          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="flex min-w-0 items-start gap-3">
+                              <input
+                                type="checkbox"
+                                checked={selectedIds.includes(question.id)}
+                                onChange={() => toggleQuestion(question.id)}
+                                disabled={updatingStatus || loading}
+                                aria-label={`Select question ${question.id}`}
+                                className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:cursor-not-allowed"
+                              />
 
-        <button
-          type="button"
-          onClick={() => setPage((current) => current + 1)}
-          disabled={
-            loading ||
-            updatingStatus ||
-            !data.pagination.hasNextPage
-          }
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Next
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+                              <div className="min-w-0 flex-1">
+                                <div className="mb-3 flex flex-wrap items-center gap-2">
+                                  <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                                    {question.topicName ?? "Unassigned topic"}
+                                  </span>
+
+                                  <span
+                                    className={`rounded-md px-2.5 py-1 text-xs font-medium ${difficultyStyles[question.difficulty]}`}
+                                  >
+                                    {question.difficulty}
+                                  </span>
+
+                                  <span
+                                    className={`rounded-md px-2.5 py-1 text-xs font-medium ${statusStyles[question.status]}`}
+                                  >
+                                    {question.status}
+                                  </span>
+                                </div>
+
+                                <RichContent content={question.prompt}/>
+
+                                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
+                                  <span>{question.marks} mark(s)</span>
+                                  <span>{question.optionCount} options</span>
+                                  <span>
+                                    {question.correctOptionCount} correct answer(s)
+                                  </span>
+                                  <span>
+                                    {new Date(
+                                      question.createdAt,
+                                    ).toLocaleDateString()}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end">
+                              <span className="text-xs text-slate-400">
+                                ID: {question.id.slice(0, 8)}
+                              </span>
+
+                              <Link
+                                href={`/admin/questions/${question.id}/edit`}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-50"
+                              >
+                                <FileEdit className="h-3.5 w-3.5" />
+                                Edit question
+                              </Link>
+
+                              {question.status !== "published" &&
+                                question.status !== "archived" && (
+                                  <button
+                                    type="button"
+                                    disabled={updatingStatus || loading}
+                                    onClick={() =>
+                                      void updateQuestionStatus("published", [
+                                        question.id,
+                                      ])
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                                  >
+                                    <Send size={14} />
+                                    Publish
+                                  </button>
+                                )}
+
+                              {question.status === "archived" && (
+                                <button
+                                  type="button"
+                                  disabled={updatingStatus || loading}
+                                  onClick={() =>
+                                    void updateQuestionStatus("draft", [
+                                      question.id,
+                                    ])
+                                  }
+                                  className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-50 disabled:opacity-50"
+                                >
+                                  Restore to draft
+                                </button>
+                              )}
+
+                              {question.status !== "archived" && (
+                                <button
+                                  type="button"
+                                  disabled={updatingStatus || isDeleting || loading}
+                                  onClick={() =>
+                                    void updateQuestionStatus("archived", [
+                                      question.id,
+                                    ])
+                                  }
+                                  className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                                >
+                                  Archive
+                                </button>
+                              )}
+
+                              <button
+                                type="button"
+                                disabled={updatingStatus || isDeleting || loading}
+                                onClick={() =>
+                                  setDeleteTarget({ kind: "single", question })
+                                }
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                <Trash2 size={14} />
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+
+                  {loading && data && (
+                    <p className="mt-4 text-center text-xs text-slate-400">
+                      Updating questions...
+                    </p>
+                  )}
+
+                  {data && (
+                      <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="text-sm text-slate-600">
+                          Showing{" "}
+                          <span className="font-semibold text-slate-900">
+                            {data.pagination.total === 0
+                              ? 0
+                              : (page - 1) * pageSize + 1}
+                          </span>
+                          {"–"}
+                          <span className="font-semibold text-slate-900">
+                            {Math.min(page * pageSize, data.pagination.total)}
+                          </span>
+                          {" of "}
+                          <span className="font-semibold text-slate-900">
+                            {data.pagination.total.toLocaleString()}
+                          </span>
+                          {" matching questions"}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3">
+                          <div className="flex items-center gap-2">
+                            <label
+                              htmlFor="question-page-size"
+                              className="text-xs font-medium text-slate-500"
+                            >
+                              Per page
+                            </label>
+
+                            <select
+                              id="question-page-size"
+                              value={pageSize}
+                              onChange={(event) =>
+                                changePageSize(Number(event.target.value))
+                              }
+                              disabled={loading || updatingStatus}
+                              className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
+                            >
+                              {[10, 20, 50, 100].map((size) => (
+                                <option key={size} value={size}>
+                                  {size}
+                                </option>
+                              ))}
+                    </select>
+                  </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                disabled={
+                  loading ||
+                  updatingStatus ||
+                  !data.pagination.hasPreviousPage
+                }
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+
+              <span className="min-w-24 text-center text-sm font-medium text-slate-700">
+                Page {data.pagination.page} of{" "}
+                {Math.max(1, data.pagination.totalPages)}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setPage((current) => current + 1)}
+                disabled={
+                  loading ||
+                  updatingStatus ||
+                  !data.pagination.hasNextPage
+                }
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
           </div>
-        </section>
-      </div>
+        </div>
+                  )}
+                </div>
+                </section>
+            </div>
 
       <DeleteConfirmationModal
         isOpen={deleteTarget !== null}

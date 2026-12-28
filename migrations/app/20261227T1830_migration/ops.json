@@ -1,0 +1,1918 @@
+[
+  {
+    "id": "dropConstraint.CurriculumTopic.CurriculumTopic_classLevelId_fkey",
+    "label": "Drop constraint \"CurriculumTopic_classLevelId_fkey\" on \"CurriculumTopic\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CurriculumTopic_classLevelId_fkey",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CurriculumTopic_classLevelId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CurriculumTopic_classLevelId_fkey",
+          "public",
+          "\"public\".\"CurriculumTopic\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"CurriculumTopic_classLevelId_fkey\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"CurriculumTopic_classLevelId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" DROP CONSTRAINT \"CurriculumTopic_classLevelId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CurriculumTopic_classLevelId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CurriculumTopic_classLevelId_fkey",
+          "public",
+          "\"public\".\"CurriculumTopic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CurriculumTopic_classLevelId_fkey\" on \"CurriculumTopic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.CurriculumTopic.CurriculumTopic_examBodyId_fkey",
+    "label": "Drop constraint \"CurriculumTopic_examBodyId_fkey\" on \"CurriculumTopic\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CurriculumTopic_examBodyId_fkey",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CurriculumTopic_examBodyId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CurriculumTopic_examBodyId_fkey",
+          "public",
+          "\"public\".\"CurriculumTopic\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"CurriculumTopic_examBodyId_fkey\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"CurriculumTopic_examBodyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" DROP CONSTRAINT \"CurriculumTopic_examBodyId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CurriculumTopic_examBodyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CurriculumTopic_examBodyId_fkey",
+          "public",
+          "\"public\".\"CurriculumTopic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CurriculumTopic_examBodyId_fkey\" on \"CurriculumTopic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.CurriculumTopic.CurriculumTopic_topicId_fkey",
+    "label": "Drop constraint \"CurriculumTopic_topicId_fkey\" on \"CurriculumTopic\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CurriculumTopic_topicId_fkey",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CurriculumTopic_topicId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CurriculumTopic_topicId_fkey",
+          "public",
+          "\"public\".\"CurriculumTopic\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"CurriculumTopic_topicId_fkey\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"CurriculumTopic_topicId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" DROP CONSTRAINT \"CurriculumTopic_topicId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CurriculumTopic_topicId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CurriculumTopic_topicId_fkey",
+          "public",
+          "\"public\".\"CurriculumTopic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CurriculumTopic_topicId_fkey\" on \"CurriculumTopic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.Topic.Topic_parentTopicId_fkey",
+    "label": "Drop constraint \"Topic_parentTopicId_fkey\" on \"Topic\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Topic_parentTopicId_fkey",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Topic_parentTopicId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Topic_parentTopicId_fkey",
+          "public",
+          "\"public\".\"Topic\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Topic_parentTopicId_fkey\" on \"Topic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Topic_parentTopicId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Topic\" DROP CONSTRAINT \"Topic_parentTopicId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Topic_parentTopicId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Topic_parentTopicId_fkey",
+          "public",
+          "\"public\".\"Topic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Topic_parentTopicId_fkey\" on \"Topic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.Topic.Topic_subjectId_fkey",
+    "label": "Drop constraint \"Topic_subjectId_fkey\" on \"Topic\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Topic_subjectId_fkey",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Topic_subjectId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Topic_subjectId_fkey",
+          "public",
+          "\"public\".\"Topic\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Topic_subjectId_fkey\" on \"Topic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Topic_subjectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Topic\" DROP CONSTRAINT \"Topic_subjectId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Topic_subjectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Topic_subjectId_fkey",
+          "public",
+          "\"public\".\"Topic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Topic_subjectId_fkey\" on \"Topic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.CurriculumTopic.CurriculumTopic_classLevelId_examBodyId_topicId_key",
+    "label": "Drop constraint \"CurriculumTopic_classLevelId_examBodyId_topicId_key\" on \"CurriculumTopic\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "CurriculumTopic_classLevelId_examBodyId_topicId_key",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CurriculumTopic_classLevelId_examBodyId_topicId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CurriculumTopic_classLevelId_examBodyId_topicId_key",
+          "public",
+          "\"public\".\"CurriculumTopic\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"CurriculumTopic_classLevelId_examBodyId_topicId_key\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"CurriculumTopic_classLevelId_examBodyId_topicId_key\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" DROP CONSTRAINT \"CurriculumTopic_classLevelId_examBodyId_topicId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CurriculumTopic_classLevelId_examBodyId_topicId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CurriculumTopic_classLevelId_examBodyId_topicId_key",
+          "public",
+          "\"public\".\"CurriculumTopic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CurriculumTopic_classLevelId_examBodyId_topicId_key\" on \"CurriculumTopic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.Topic.Topic_subjectId_slug_key",
+    "label": "Drop constraint \"Topic_subjectId_slug_key\" on \"Topic\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Topic_subjectId_slug_key",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Topic_subjectId_slug_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Topic_subjectId_slug_key",
+          "public",
+          "\"public\".\"Topic\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Topic_subjectId_slug_key\" on \"Topic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Topic_subjectId_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"Topic\" DROP CONSTRAINT \"Topic_subjectId_slug_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Topic_subjectId_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Topic_subjectId_slug_key",
+          "public",
+          "\"public\".\"Topic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Topic_subjectId_slug_key\" on \"Topic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.CurriculumTopic.CurriculumTopic_classLevelId_idx_19b39c7a",
+    "label": "Drop index \"CurriculumTopic_classLevelId_idx_19b39c7a\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CurriculumTopic_classLevelId_idx_19b39c7a",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CurriculumTopic_classLevelId_idx_19b39c7a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CurriculumTopic_classLevelId_idx_19b39c7a\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"CurriculumTopic_classLevelId_idx_19b39c7a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"CurriculumTopic_classLevelId_idx_19b39c7a\"",
+        "sql": "DROP INDEX \"public\".\"CurriculumTopic_classLevelId_idx_19b39c7a\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CurriculumTopic_classLevelId_idx_19b39c7a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CurriculumTopic_classLevelId_idx_19b39c7a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CurriculumTopic_classLevelId_idx_19b39c7a\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.CurriculumTopic.CurriculumTopic_examBodyId_idx_726ae59d",
+    "label": "Drop index \"CurriculumTopic_examBodyId_idx_726ae59d\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CurriculumTopic_examBodyId_idx_726ae59d",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CurriculumTopic_examBodyId_idx_726ae59d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CurriculumTopic_examBodyId_idx_726ae59d\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"CurriculumTopic_examBodyId_idx_726ae59d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"CurriculumTopic_examBodyId_idx_726ae59d\"",
+        "sql": "DROP INDEX \"public\".\"CurriculumTopic_examBodyId_idx_726ae59d\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CurriculumTopic_examBodyId_idx_726ae59d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CurriculumTopic_examBodyId_idx_726ae59d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CurriculumTopic_examBodyId_idx_726ae59d\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.CurriculumTopic.CurriculumTopic_topicId_idx_6f05808f",
+    "label": "Drop index \"CurriculumTopic_topicId_idx_6f05808f\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CurriculumTopic_topicId_idx_6f05808f",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CurriculumTopic_topicId_idx_6f05808f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CurriculumTopic_topicId_idx_6f05808f\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"CurriculumTopic_topicId_idx_6f05808f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"CurriculumTopic_topicId_idx_6f05808f\"",
+        "sql": "DROP INDEX \"public\".\"CurriculumTopic_topicId_idx_6f05808f\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CurriculumTopic_topicId_idx_6f05808f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CurriculumTopic_topicId_idx_6f05808f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CurriculumTopic_topicId_idx_6f05808f\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.CurriculumTopic.classLevelId",
+    "label": "Drop column \"classLevelId\" from \"CurriculumTopic\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "classLevelId",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"classLevelId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "classLevelId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"classLevelId\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"classLevelId\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" DROP COLUMN \"classLevelId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"classLevelId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "classLevelId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"classLevelId\" on \"CurriculumTopic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.CurriculumTopic.examBodyId",
+    "label": "Drop column \"examBodyId\" from \"CurriculumTopic\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "examBodyId",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"examBodyId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "examBodyId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"examBodyId\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"examBodyId\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" DROP COLUMN \"examBodyId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"examBodyId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "examBodyId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"examBodyId\" on \"CurriculumTopic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.CurriculumTopic.topicId",
+    "label": "Drop column \"topicId\" from \"CurriculumTopic\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "topicId",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"topicId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "topicId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"topicId\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"topicId\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" DROP COLUMN \"topicId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"topicId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "topicId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"topicId\" on \"CurriculumTopic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.Topic.Topic_parentTopicId_idx_5e5b47a5",
+    "label": "Drop index \"Topic_parentTopicId_idx_5e5b47a5\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Topic_parentTopicId_idx_5e5b47a5",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Topic_parentTopicId_idx_5e5b47a5\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Topic_parentTopicId_idx_5e5b47a5\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Topic_parentTopicId_idx_5e5b47a5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Topic_parentTopicId_idx_5e5b47a5\"",
+        "sql": "DROP INDEX \"public\".\"Topic_parentTopicId_idx_5e5b47a5\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Topic_parentTopicId_idx_5e5b47a5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Topic_parentTopicId_idx_5e5b47a5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Topic_parentTopicId_idx_5e5b47a5\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Topic.parentTopicId",
+    "label": "Drop column \"parentTopicId\" from \"Topic\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "parentTopicId",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"parentTopicId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "parentTopicId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"parentTopicId\" on \"Topic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"parentTopicId\"",
+        "sql": "ALTER TABLE \"public\".\"Topic\" DROP COLUMN \"parentTopicId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"parentTopicId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "parentTopicId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"parentTopicId\" on \"Topic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.Topic.Topic_subjectId_idx_84df2a1d",
+    "label": "Drop index \"Topic_subjectId_idx_84df2a1d\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Topic_subjectId_idx_84df2a1d",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Topic_subjectId_idx_84df2a1d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Topic_subjectId_idx_84df2a1d\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Topic_subjectId_idx_84df2a1d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Topic_subjectId_idx_84df2a1d\"",
+        "sql": "DROP INDEX \"public\".\"Topic_subjectId_idx_84df2a1d\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Topic_subjectId_idx_84df2a1d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Topic_subjectId_idx_84df2a1d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Topic_subjectId_idx_84df2a1d\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Topic.subjectId",
+    "label": "Drop column \"subjectId\" from \"Topic\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "subjectId",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"subjectId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "subjectId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"subjectId\" on \"Topic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"subjectId\"",
+        "sql": "ALTER TABLE \"public\".\"Topic\" DROP COLUMN \"subjectId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"subjectId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "subjectId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"subjectId\" on \"Topic\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Curriculum",
+    "label": "Create table \"Curriculum\"",
+    "summary": "Creates table \"Curriculum\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Curriculum"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Curriculum\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Curriculum\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Curriculum\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Curriculum\"",
+        "sql": "CREATE TABLE \"public\".\"Curriculum\" (\n  \"classLevelId\" uuid NOT NULL,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"subjectId\" uuid NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Curriculum\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Curriculum\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Curriculum\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.CurriculumTopic.description",
+    "label": "Add column \"description\" to \"CurriculumTopic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "description",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"description\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "description"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"description\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"description\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" ADD COLUMN \"description\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"description\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "description"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"description\" on \"CurriculumTopic\""
+        }
+      },
+      {
+        "description": "verify column \"description\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "description",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.CurriculumTopic.curriculumId",
+    "label": "Add column curriculumId to CurriculumTopic",
+    "summary": "Adds column curriculumId to table CurriculumTopic",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "curriculumId",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"curriculumId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "curriculumId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"curriculumId\" on \"CurriculumTopic\""
+        }
+      },
+      {
+        "description": "ensure table \"CurriculumTopic\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"CurriculumTopic\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "CurriculumTopic",
+            "column": "curriculumId",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"curriculumId\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" ADD COLUMN \"curriculumId\" uuid NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"curriculumId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "curriculumId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"curriculumId\" on \"CurriculumTopic\""
+        }
+      },
+      {
+        "description": "verify column \"curriculumId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "curriculumId",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"curriculumId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "curriculumId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.CurriculumTopic.name",
+    "label": "Add column name to CurriculumTopic",
+    "summary": "Adds column name to table CurriculumTopic",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CurriculumTopic"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"name\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"name\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"name\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" ADD COLUMN \"name\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"name\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" ALTER COLUMN \"name\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"name\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"name\" on \"CurriculumTopic\""
+        }
+      },
+      {
+        "description": "verify column \"name\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "name",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"name\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "name"
+        ]
+      },
+      {
+        "description": "verify column \"name\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "name",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.CurriculumTopic.slug",
+    "label": "Add column slug to CurriculumTopic",
+    "summary": "Adds column slug to table CurriculumTopic",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "slug",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"slug\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "slug"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"slug\" on \"CurriculumTopic\""
+        }
+      },
+      {
+        "description": "ensure table \"CurriculumTopic\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"CurriculumTopic\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "CurriculumTopic",
+            "column": "slug",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"slug\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" ADD COLUMN \"slug\" text NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"slug\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "slug"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"slug\" on \"CurriculumTopic\""
+        }
+      },
+      {
+        "description": "verify column \"slug\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "slug",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"slug\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CurriculumTopic",
+          "slug",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Topic.curriculumTopicId",
+    "label": "Add column curriculumTopicId to Topic",
+    "summary": "Adds column curriculumTopicId to table Topic",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "curriculumTopicId",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"curriculumTopicId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "curriculumTopicId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"curriculumTopicId\" on \"Topic\""
+        }
+      },
+      {
+        "description": "ensure table \"Topic\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Topic\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Topic",
+            "column": "curriculumTopicId",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"curriculumTopicId\"",
+        "sql": "ALTER TABLE \"public\".\"Topic\" ADD COLUMN \"curriculumTopicId\" uuid NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"curriculumTopicId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "curriculumTopicId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"curriculumTopicId\" on \"Topic\""
+        }
+      },
+      {
+        "description": "verify column \"curriculumTopicId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "curriculumTopicId",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"curriculumTopicId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "curriculumTopicId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Curriculum.Curriculum_classLevelId_subjectId_key",
+    "label": "Add unique constraint on \"Curriculum\" (classLevelId, subjectId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Curriculum_classLevelId_subjectId_key",
+        "table": "Curriculum"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Curriculum_classLevelId_subjectId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Curriculum_classLevelId_subjectId_key",
+          "public",
+          "\"public\".\"Curriculum\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Curriculum_classLevelId_subjectId_key\" on \"Curriculum\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Curriculum_classLevelId_subjectId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Curriculum\" ADD CONSTRAINT \"Curriculum_classLevelId_subjectId_key\" UNIQUE (\"classLevelId\", \"subjectId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Curriculum_classLevelId_subjectId_key\" exists on (classLevelId, subjectId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Curriculum_classLevelId_subjectId_key",
+          "public",
+          "\"public\".\"Curriculum\"",
+          "u",
+          "[\"classLevelId\",\"subjectId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.CurriculumTopic.CurriculumTopic_curriculumId_slug_key",
+    "label": "Add unique constraint on \"CurriculumTopic\" (curriculumId, slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "CurriculumTopic_curriculumId_slug_key",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CurriculumTopic_curriculumId_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CurriculumTopic_curriculumId_slug_key",
+          "public",
+          "\"public\".\"CurriculumTopic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CurriculumTopic_curriculumId_slug_key\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CurriculumTopic_curriculumId_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\" ADD CONSTRAINT \"CurriculumTopic_curriculumId_slug_key\" UNIQUE (\"curriculumId\", \"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"CurriculumTopic_curriculumId_slug_key\" exists on (curriculumId, slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "CurriculumTopic_curriculumId_slug_key",
+          "public",
+          "\"public\".\"CurriculumTopic\"",
+          "u",
+          "[\"curriculumId\",\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Topic.Topic_curriculumTopicId_slug_key",
+    "label": "Add unique constraint on \"Topic\" (curriculumTopicId, slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Topic_curriculumTopicId_slug_key",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Topic_curriculumTopicId_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Topic_curriculumTopicId_slug_key",
+          "public",
+          "\"public\".\"Topic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Topic_curriculumTopicId_slug_key\" on \"Topic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Topic_curriculumTopicId_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"Topic\" ADD CONSTRAINT \"Topic_curriculumTopicId_slug_key\" UNIQUE (\"curriculumTopicId\", \"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Topic_curriculumTopicId_slug_key\" exists on (curriculumTopicId, slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Topic_curriculumTopicId_slug_key",
+          "public",
+          "\"public\".\"Topic\"",
+          "u",
+          "[\"curriculumTopicId\",\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Curriculum.Curriculum_classLevelId_idx_19b39c7a",
+    "label": "Create index \"Curriculum_classLevelId_idx_19b39c7a\" on \"Curriculum\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Curriculum_classLevelId_idx_19b39c7a",
+        "table": "Curriculum"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Curriculum_classLevelId_idx_19b39c7a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Curriculum_classLevelId_idx_19b39c7a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Curriculum_classLevelId_idx_19b39c7a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Curriculum_classLevelId_idx_19b39c7a\"",
+        "sql": "CREATE INDEX \"Curriculum_classLevelId_idx_19b39c7a\" ON \"public\".\"Curriculum\" (\"classLevelId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Curriculum_classLevelId_idx_19b39c7a\" exists on \"Curriculum\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Curriculum_classLevelId_idx_19b39c7a\"",
+          "i",
+          "I",
+          "\"public\".\"Curriculum\"",
+          "btree",
+          "[\"classLevelId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Curriculum.Curriculum_subjectId_idx_84df2a1d",
+    "label": "Create index \"Curriculum_subjectId_idx_84df2a1d\" on \"Curriculum\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Curriculum_subjectId_idx_84df2a1d",
+        "table": "Curriculum"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Curriculum_subjectId_idx_84df2a1d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Curriculum_subjectId_idx_84df2a1d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Curriculum_subjectId_idx_84df2a1d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Curriculum_subjectId_idx_84df2a1d\"",
+        "sql": "CREATE INDEX \"Curriculum_subjectId_idx_84df2a1d\" ON \"public\".\"Curriculum\" (\"subjectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Curriculum_subjectId_idx_84df2a1d\" exists on \"Curriculum\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Curriculum_subjectId_idx_84df2a1d\"",
+          "i",
+          "I",
+          "\"public\".\"Curriculum\"",
+          "btree",
+          "[\"subjectId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CurriculumTopic.CurriculumTopic_curriculumId_idx_b3062be9",
+    "label": "Create index \"CurriculumTopic_curriculumId_idx_b3062be9\" on \"CurriculumTopic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CurriculumTopic_curriculumId_idx_b3062be9",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CurriculumTopic_curriculumId_idx_b3062be9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CurriculumTopic_curriculumId_idx_b3062be9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CurriculumTopic_curriculumId_idx_b3062be9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CurriculumTopic_curriculumId_idx_b3062be9\"",
+        "sql": "CREATE INDEX \"CurriculumTopic_curriculumId_idx_b3062be9\" ON \"public\".\"CurriculumTopic\" (\"curriculumId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CurriculumTopic_curriculumId_idx_b3062be9\" exists on \"CurriculumTopic\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CurriculumTopic_curriculumId_idx_b3062be9\"",
+          "i",
+          "I",
+          "\"public\".\"CurriculumTopic\"",
+          "btree",
+          "[\"curriculumId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CurriculumTopic.CurriculumTopic_curriculumId_sequence_idx_3d01fd86",
+    "label": "Create index \"CurriculumTopic_curriculumId_sequence_idx_3d01fd86\" on \"CurriculumTopic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CurriculumTopic_curriculumId_sequence_idx_3d01fd86",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CurriculumTopic_curriculumId_sequence_idx_3d01fd86\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CurriculumTopic_curriculumId_sequence_idx_3d01fd86\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CurriculumTopic_curriculumId_sequence_idx_3d01fd86\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CurriculumTopic_curriculumId_sequence_idx_3d01fd86\"",
+        "sql": "CREATE INDEX \"CurriculumTopic_curriculumId_sequence_idx_3d01fd86\" ON \"public\".\"CurriculumTopic\" (\"curriculumId\", \"sequence\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CurriculumTopic_curriculumId_sequence_idx_3d01fd86\" exists on \"CurriculumTopic\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CurriculumTopic_curriculumId_sequence_idx_3d01fd86\"",
+          "i",
+          "I",
+          "\"public\".\"CurriculumTopic\"",
+          "btree",
+          "[\"curriculumId\",\"sequence\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Topic.Topic_curriculumTopicId_idx_7f170911",
+    "label": "Create index \"Topic_curriculumTopicId_idx_7f170911\" on \"Topic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Topic_curriculumTopicId_idx_7f170911",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Topic_curriculumTopicId_idx_7f170911\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Topic_curriculumTopicId_idx_7f170911\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Topic_curriculumTopicId_idx_7f170911\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Topic_curriculumTopicId_idx_7f170911\"",
+        "sql": "CREATE INDEX \"Topic_curriculumTopicId_idx_7f170911\" ON \"public\".\"Topic\" (\"curriculumTopicId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Topic_curriculumTopicId_idx_7f170911\" exists on \"Topic\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Topic_curriculumTopicId_idx_7f170911\"",
+          "i",
+          "I",
+          "\"public\".\"Topic\"",
+          "btree",
+          "[\"curriculumTopicId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Topic.Topic_curriculumTopicId_sortOrder_idx_c90aaaae",
+    "label": "Create index \"Topic_curriculumTopicId_sortOrder_idx_c90aaaae\" on \"Topic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Topic_curriculumTopicId_sortOrder_idx_c90aaaae",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Topic_curriculumTopicId_sortOrder_idx_c90aaaae\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Topic_curriculumTopicId_sortOrder_idx_c90aaaae\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Topic_curriculumTopicId_sortOrder_idx_c90aaaae\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Topic_curriculumTopicId_sortOrder_idx_c90aaaae\"",
+        "sql": "CREATE INDEX \"Topic_curriculumTopicId_sortOrder_idx_c90aaaae\" ON \"public\".\"Topic\" (\"curriculumTopicId\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Topic_curriculumTopicId_sortOrder_idx_c90aaaae\" exists on \"Topic\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Topic_curriculumTopicId_sortOrder_idx_c90aaaae\"",
+          "i",
+          "I",
+          "\"public\".\"Topic\"",
+          "btree",
+          "[\"curriculumTopicId\",\"sortOrder\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Curriculum.Curriculum_classLevelId_fkey",
+    "label": "Add foreign key \"Curriculum_classLevelId_fkey\" on \"Curriculum\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Curriculum_classLevelId_fkey",
+        "table": "Curriculum"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Curriculum_classLevelId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Curriculum_classLevelId_fkey",
+          "public",
+          "\"public\".\"Curriculum\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Curriculum_classLevelId_fkey\" on \"Curriculum\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Curriculum_classLevelId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Curriculum\"\nADD CONSTRAINT \"Curriculum_classLevelId_fkey\"\nFOREIGN KEY (\"classLevelId\")\nREFERENCES \"public\".\"ClassLevel\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Curriculum_classLevelId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Curriculum_classLevelId_fkey",
+          "public",
+          "\"public\".\"Curriculum\"",
+          "f",
+          "[\"classLevelId\"]",
+          "\"public\".\"ClassLevel\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Curriculum.Curriculum_subjectId_fkey",
+    "label": "Add foreign key \"Curriculum_subjectId_fkey\" on \"Curriculum\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Curriculum_subjectId_fkey",
+        "table": "Curriculum"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Curriculum_subjectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Curriculum_subjectId_fkey",
+          "public",
+          "\"public\".\"Curriculum\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Curriculum_subjectId_fkey\" on \"Curriculum\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Curriculum_subjectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Curriculum\"\nADD CONSTRAINT \"Curriculum_subjectId_fkey\"\nFOREIGN KEY (\"subjectId\")\nREFERENCES \"public\".\"Subject\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Curriculum_subjectId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Curriculum_subjectId_fkey",
+          "public",
+          "\"public\".\"Curriculum\"",
+          "f",
+          "[\"subjectId\"]",
+          "\"public\".\"Subject\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CurriculumTopic.CurriculumTopic_curriculumId_fkey",
+    "label": "Add foreign key \"CurriculumTopic_curriculumId_fkey\" on \"CurriculumTopic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CurriculumTopic_curriculumId_fkey",
+        "table": "CurriculumTopic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CurriculumTopic_curriculumId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CurriculumTopic_curriculumId_fkey",
+          "public",
+          "\"public\".\"CurriculumTopic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CurriculumTopic_curriculumId_fkey\" on \"CurriculumTopic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CurriculumTopic_curriculumId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CurriculumTopic\"\nADD CONSTRAINT \"CurriculumTopic_curriculumId_fkey\"\nFOREIGN KEY (\"curriculumId\")\nREFERENCES \"public\".\"Curriculum\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CurriculumTopic_curriculumId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CurriculumTopic_curriculumId_fkey",
+          "public",
+          "\"public\".\"CurriculumTopic\"",
+          "f",
+          "[\"curriculumId\"]",
+          "\"public\".\"Curriculum\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Topic.Topic_curriculumTopicId_fkey",
+    "label": "Add foreign key \"Topic_curriculumTopicId_fkey\" on \"Topic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Topic_curriculumTopicId_fkey",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Topic_curriculumTopicId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Topic_curriculumTopicId_fkey",
+          "public",
+          "\"public\".\"Topic\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Topic_curriculumTopicId_fkey\" on \"Topic\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Topic_curriculumTopicId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Topic\"\nADD CONSTRAINT \"Topic_curriculumTopicId_fkey\"\nFOREIGN KEY (\"curriculumTopicId\")\nREFERENCES \"public\".\"CurriculumTopic\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Topic_curriculumTopicId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Topic_curriculumTopicId_fkey",
+          "public",
+          "\"public\".\"Topic\"",
+          "f",
+          "[\"curriculumTopicId\"]",
+          "\"public\".\"CurriculumTopic\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -1,6 +1,8 @@
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import {
   ArrowLeft,
   BookOpen,
@@ -48,7 +50,9 @@ export default function LearnerTopicPracticePage() {
   );
 }
 
+
 async function TopicPracticeContent() {
+  await connection();
 
   const learner = await getCurrentLearner();
 
@@ -86,36 +90,64 @@ async function TopicPracticeContent() {
     redirect("/learner/practice");
   }
 
-  const curriculumTopics = await db.orm.public.CurriculumTopic
+  const curricula = await db.orm.public.Curriculum
     .where({ classLevelId: classLevel.id })
-    .include("topic")
-    .orderBy((curriculumTopic) => curriculumTopic.sequence.asc())
+    .select("id")
     .all();
 
-  // A topic may appear in more than one exam-body curriculum.
-  // Display it only once in the selection list.
-  const uniqueTopics = new Map<
+  const curriculumIds = curricula.map((item) => item.id);
+
+  const curriculumTopics =
+    curriculumIds.length > 0
+      ? await db.orm.public.CurriculumTopic
+          .where((item) => item.curriculumId.in(curriculumIds))
+          .select("id", "name", "sequence")
+          .orderBy((item) => item.sequence.asc())
+          .all()
+      : [];
+
+  const curriculumTopicIds = curriculumTopics.map(
+    (item) => item.id
+  );
+
+  const subtopics =
+    curriculumTopicIds.length > 0
+      ? await db.orm.public.Topic
+          .where((item) =>
+            item.curriculumTopicId.in(curriculumTopicIds)
+          )
+          .select(
+            "id",
+            "name",
+            "description",
+            "sortOrder",
+            "curriculumTopicId"
+          )
+          .orderBy((item) => item.sortOrder.asc())
+          .all()
+      : [];
+
+  // Preserve major-topic sequence and subtopic ordering.
+  const subtopicsByCurriculumTopic = new Map<
     string,
-    {
-      id: string;
-      name: string;
-      description: string | null;
-    }
+    typeof subtopics
   >();
 
-  for (const curriculumTopic of curriculumTopics) {
-    const topic = curriculumTopic.topic;
+  for (const subtopic of subtopics) {
+    const existing =
+      subtopicsByCurriculumTopic.get(subtopic.curriculumTopicId) ?? [];
 
-    if (!uniqueTopics.has(topic.id)) {
-      uniqueTopics.set(topic.id, {
-        id: topic.id,
-        name: topic.name,
-        description: topic.description ?? null,
-      });
-    }
+    existing.push(subtopic);
+    subtopicsByCurriculumTopic.set(
+      subtopic.curriculumTopicId,
+      existing
+    );
   }
 
-  const topics = Array.from(uniqueTopics.values());
+  const topics = curriculumTopics.flatMap(
+    (curriculumTopic) =>
+      subtopicsByCurriculumTopic.get(curriculumTopic.id) ?? []
+  );
 
   return (
     <>
@@ -139,22 +171,19 @@ async function TopicPracticeContent() {
             Available topics
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Topics are based on your assigned class curriculum.
+            Topics are based on the curricula assigned to your class.
           </p>
         </div>
 
         {topics.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white px-6 py-16 text-center">
-            <BookOpen
-              size={32}
-              className="mx-auto text-slate-300"
-            />
+            <BookOpen size={32} className="mx-auto text-slate-300" />
             <h3 className="mt-4 font-semibold text-slate-900">
               No topics available
             </h3>
             <p className="mt-2 text-sm text-slate-500">
-              There are currently no curriculum topics assigned to your class.
-              Please contact your administrator.
+              There are currently no subtopics assigned to your class
+              curricula. Please contact your administrator.
             </p>
           </div>
         ) : (

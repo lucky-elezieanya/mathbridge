@@ -1,5 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
+import { connection } from "next/server";
+
 import { getCurrentAdmin } from "@/lib/auth";
 import { db } from "@/prisma/db";
 
@@ -31,6 +33,8 @@ export async function PATCH(
   { params }: RouteContext,
 ) {
   try {
+    await connection();
+
     const admin = await getCurrentAdmin();
 
     if (!admin) {
@@ -131,6 +135,7 @@ export async function PATCH(
 
     const existingSubject = await db.orm.public.Subject
       .where({ id })
+      .select("id", "name", "code")
       .first();
 
     if (!existingSubject) {
@@ -143,6 +148,7 @@ export async function PATCH(
     if (code !== undefined && code !== existingSubject.code) {
       const duplicate = await db.orm.public.Subject
         .where({ code })
+        .select("id")
         .first();
 
       if (duplicate) {
@@ -160,12 +166,19 @@ export async function PATCH(
         ...(code !== undefined ? { code } : {}),
       });
 
+    if (!updatedSubject) {
+      return NextResponse.json(
+        { message: "Subject not found." },
+        { status: 404 },
+      );
+    }
+
     return NextResponse.json({
       message: "Subject updated successfully.",
       subject: {
-        id: updatedSubject? updatedSubject.id: null,
-        name: updatedSubject? updatedSubject.name: null,
-        code: updatedSubject? updatedSubject.code: null,
+        id: updatedSubject.id,
+        name: updatedSubject.name,
+        code: updatedSubject.code,
       },
     });
   } catch (error) {
@@ -178,12 +191,13 @@ export async function PATCH(
   }
 }
 
-
 export async function DELETE(
   request: NextRequest,
   { params }: RouteContext,
 ) {
   try {
+    await connection();
+
     const admin = await getCurrentAdmin();
 
     if (!admin) {
@@ -214,18 +228,47 @@ export async function DELETE(
     await db.transaction(async (tx) => {
       const subject = await tx.orm.public.Subject
         .where({ id })
+        .select("id")
         .first();
 
       if (!subject) {
         throw new Error("SUBJECT_NOT_FOUND");
       }
 
-      const existingTopic = await tx.orm.public.Topic
+      // Find curricula belonging to this subject.
+      const curricula = await tx.orm.public.Curriculum
         .where({ subjectId: id })
-        .first();
+        .select("id")
+        .all();
 
-      if (existingTopic) {
-        throw new Error("SUBJECT_HAS_TOPICS");
+      const curriculumIds = curricula.map(
+        (curriculum) => curriculum.id,
+      );
+
+      if (curriculumIds.length > 0) {
+        // Find major topics belonging to those curricula.
+        const curriculumTopics = await tx.orm.public.CurriculumTopic
+          .where((item) => item.curriculumId.in(curriculumIds))
+          .select("id")
+          .all();
+
+        const curriculumTopicIds = curriculumTopics.map(
+          (item) => item.id,
+        );
+
+        if (curriculumTopicIds.length > 0) {
+          // Topics are subtopics under CurriculumTopic.
+          const existingTopic = await tx.orm.public.Topic
+            .where((item) =>
+              item.curriculumTopicId.in(curriculumTopicIds),
+            )
+            .select("id")
+            .first();
+
+          if (existingTopic) {
+            throw new Error("SUBJECT_HAS_TOPICS");
+          }
+        }
       }
 
       const deletedSubjects = await tx.orm.public.Subject
@@ -255,7 +298,7 @@ export async function DELETE(
       return NextResponse.json(
         {
           message:
-            "This subject cannot be deleted because it has topics. Remove or reassign its topics first.",
+            "This subject cannot be deleted because it has subtopics. Remove or reassign its curriculum subtopics first.",
         },
         { status: 409 },
       );
@@ -269,4 +312,3 @@ export async function DELETE(
     );
   }
 }
-

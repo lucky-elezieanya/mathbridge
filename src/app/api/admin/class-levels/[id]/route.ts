@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+
+import { connection, NextRequest, NextResponse } from "next/server";
+
 import { getCurrentAdmin } from "@/lib/auth";
 import { db } from "@/prisma/db";
 
@@ -14,11 +16,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   );
 }
 
+function hasInvalidOrigin(request: NextRequest) {
+  const origin = request.headers.get("origin");
+
+  return Boolean(
+    origin && origin !== new URL(request.url).origin,
+  );
+}
+
 // GET: Retrieve one class level.
 export async function GET(
   _request: NextRequest,
   context: RouteContext,
 ) {
+  await connection();
+
   try {
     const admin = await getCurrentAdmin();
 
@@ -33,6 +45,7 @@ export async function GET(
 
     const classLevel = await db.orm.public.ClassLevel
       .where({ id })
+      .select("id", "name", "code", "sortOrder")
       .first();
 
     if (!classLevel) {
@@ -42,9 +55,7 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({
-      classLevel,
-    });
+    return NextResponse.json({ classLevel });
   } catch (error) {
     console.error("Admin class level retrieval error:", error);
 
@@ -60,6 +71,8 @@ export async function PATCH(
   request: NextRequest,
   context: RouteContext,
 ) {
+  await connection();
+
   try {
     const admin = await getCurrentAdmin();
 
@@ -70,9 +83,7 @@ export async function PATCH(
       );
     }
 
-    const origin = request.headers.get("origin");
-
-    if (origin && origin !== new URL(request.url).origin) {
+    if (hasInvalidOrigin(request)) {
       return NextResponse.json(
         { message: "Invalid request origin." },
         { status: 403 },
@@ -81,7 +92,16 @@ export async function PATCH(
 
     const { id } = await context.params;
 
-    const body: unknown = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { message: "Invalid class level data." },
+        { status: 400 },
+      );
+    }
 
     if (!isRecord(body)) {
       return NextResponse.json(
@@ -92,6 +112,7 @@ export async function PATCH(
 
     const existingClassLevel = await db.orm.public.ClassLevel
       .where({ id })
+      .select("id")
       .first();
 
     if (!existingClassLevel) {
@@ -151,6 +172,7 @@ export async function PATCH(
 
       const duplicate = await db.orm.public.ClassLevel
         .where({ code })
+        .select("id")
         .first();
 
       if (duplicate && duplicate.id !== id) {
@@ -197,6 +219,7 @@ export async function PATCH(
 
     const updatedClassLevel = await db.orm.public.ClassLevel
       .where({ id })
+      .select("id", "name", "code", "sortOrder")
       .first();
 
     return NextResponse.json({
@@ -218,6 +241,8 @@ export async function DELETE(
   request: NextRequest,
   context: RouteContext,
 ) {
+  await connection();
+
   try {
     const admin = await getCurrentAdmin();
 
@@ -228,9 +253,7 @@ export async function DELETE(
       );
     }
 
-    const origin = request.headers.get("origin");
-
-    if (origin && origin !== new URL(request.url).origin) {
+    if (hasInvalidOrigin(request)) {
       return NextResponse.json(
         { message: "Invalid request origin." },
         { status: 403 },
@@ -241,6 +264,7 @@ export async function DELETE(
 
     const classLevel = await db.orm.public.ClassLevel
       .where({ id })
+      .select("id")
       .first();
 
     if (!classLevel) {
@@ -252,29 +276,34 @@ export async function DELETE(
 
     const [
       programmeLinks,
-      curriculumTopics,
+      curricula,
       assessments,
       learnerProfiles,
       teachingClasses,
     ] = await Promise.all([
       db.orm.public.ProgrammeClassLevel
         .where({ classLevelId: id })
+        .select("programmeId")
         .all(),
 
-      db.orm.public.CurriculumTopic
+      db.orm.public.Curriculum
         .where({ classLevelId: id })
+        .select("id")
         .all(),
 
       db.orm.public.Assessment
         .where({ classLevelId: id })
+        .select("id")
         .all(),
 
       db.orm.public.LearnerProfile
         .where({ currentClassLevelId: id })
+        .select("id")
         .all(),
 
       db.orm.public.TeachingClass
         .where({ classLevelId: id })
+        .select("id")
         .all(),
     ]);
 
@@ -284,8 +313,8 @@ export async function DELETE(
         count: programmeLinks.length,
       },
       {
-        name: "curriculum topic",
-        count: curriculumTopics.length,
+        name: "curriculum",
+        count: curricula.length,
       },
       {
         name: "assessment",

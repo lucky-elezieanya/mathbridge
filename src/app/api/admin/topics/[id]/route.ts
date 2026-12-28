@@ -12,7 +12,6 @@ type RouteContext = {
 type UpdateTopicBody = {
   name?: unknown;
   description?: unknown;
-  parentTopicId?: unknown;
   sortOrder?: unknown;
 };
 
@@ -78,7 +77,6 @@ export async function PATCH(
     if (
       data.name === undefined &&
       data.description === undefined &&
-      data.parentTopicId === undefined &&
       data.sortOrder === undefined
     ) {
       return NextResponse.json(
@@ -108,20 +106,6 @@ export async function PATCH(
     ) {
       return NextResponse.json(
         { message: "Topic description must be text." },
-        { status: 400 },
-      );
-    }
-
-    if (
-      data.parentTopicId !== undefined &&
-      data.parentTopicId !== null &&
-      (
-        typeof data.parentTopicId !== "string" ||
-        !data.parentTopicId.trim()
-      )
-    ) {
-      return NextResponse.json(
-        { message: "Select a valid parent topic." },
         { status: 400 },
       );
     }
@@ -168,7 +152,7 @@ export async function PATCH(
     if (slug !== existingTopic.slug) {
       const duplicate = await db.orm.public.Topic
         .where({
-          subjectId: existingTopic.subjectId,
+          curriculumTopicId: existingTopic.curriculumTopicId,
           slug,
         })
         .first();
@@ -177,63 +161,10 @@ export async function PATCH(
         return NextResponse.json(
           {
             message:
-              "A topic with this name already exists under this subject.",
+              "A topic with this name already exists under this major topic.",
           },
           { status: 409 },
         );
-      }
-    }
-
-    const parentTopicId =
-      data.parentTopicId === undefined
-        ? existingTopic.parentTopicId
-        : typeof data.parentTopicId === "string"
-          ? data.parentTopicId.trim()
-          : null;
-
-    if (parentTopicId) {
-      if (parentTopicId === id) {
-        return NextResponse.json(
-          { message: "A topic cannot be its own parent." },
-          { status: 400 },
-        );
-      }
-
-      const parentTopic = await db.orm.public.Topic
-        .where({ id: parentTopicId })
-        .first();
-
-      if (
-        !parentTopic ||
-        parentTopic.subjectId !== existingTopic.subjectId
-      ) {
-        return NextResponse.json(
-          {
-            message:
-              "The parent topic must belong to the same subject.",
-          },
-          { status: 400 },
-        );
-      }
-
-      let ancestorId: string | null = parentTopic.parentTopicId;
-
-      while (ancestorId) {
-        if (ancestorId === id) {
-          return NextResponse.json(
-            {
-              message:
-                "This change would create a circular topic hierarchy.",
-            },
-            { status: 400 },
-          );
-        }
-
-        const ancestor = await db.orm.public.Topic
-          .where({ id: ancestorId })
-          .first();
-
-        ancestorId = ancestor?.parentTopicId ?? null;
       }
     }
 
@@ -248,23 +179,28 @@ export async function PATCH(
             : typeof data.description === "string"
               ? data.description.trim() || null
               : null,
-        parentTopicId,
         sortOrder:
           typeof data.sortOrder === "number"
             ? data.sortOrder
             : existingTopic.sortOrder,
       });
 
+    if (!updatedTopic) {
+      return NextResponse.json(
+        { message: "Topic could not be updated." },
+        { status: 404 },
+      );
+    }
+
     return NextResponse.json({
       message: "Topic updated successfully.",
       topic: {
-        id: updatedTopic? updatedTopic.id: null,
-        name: updatedTopic? updatedTopic.name: null,
-        slug: updatedTopic? updatedTopic.slug: null,
-        description: updatedTopic? updatedTopic.description: null,
-        parentTopicId: updatedTopic? updatedTopic.parentTopicId: null,
-        sortOrder: updatedTopic? updatedTopic.sortOrder: null,
-        subjectId: updatedTopic? updatedTopic.subjectId: null,
+        id: updatedTopic.id,
+        name: updatedTopic.name,
+        slug: updatedTopic.slug,
+        description: updatedTopic.description,
+        sortOrder: updatedTopic.sortOrder,
+        curriculumTopicId: updatedTopic.curriculumTopicId,
       },
     });
   } catch (error) {
@@ -276,7 +212,6 @@ export async function PATCH(
     );
   }
 }
-
 
 export async function DELETE(
   request: NextRequest,
@@ -322,16 +257,7 @@ export async function DELETE(
         };
       }
 
-      const [
-        curriculumLink,
-        question,
-        assessmentLink,
-        subtopic,
-      ] = await Promise.all([
-        tx.orm.public.CurriculumTopic
-          .where({ topicId: id })
-          .first(),
-
+      const [question, assessmentLink] = await Promise.all([
         tx.orm.public.Question
           .where({ topicId: id })
           .first(),
@@ -339,19 +265,7 @@ export async function DELETE(
         tx.orm.public.AssessmentTopic
           .where({ topicId: id })
           .first(),
-
-        tx.orm.public.Topic
-          .where({ parentTopicId: id })
-          .first(),
       ]);
-
-      if (curriculumLink) {
-        return {
-          status: 409,
-          message:
-            "This topic is assigned to a curriculum. Remove its curriculum assignments before deleting it.",
-        };
-      }
 
       if (question) {
         return {
@@ -366,14 +280,6 @@ export async function DELETE(
           status: 409,
           message:
             "This topic is used by an assessment. Remove its assessment associations before deleting it.",
-        };
-      }
-
-      if (subtopic) {
-        return {
-          status: 409,
-          message:
-            "This topic has subtopics. Reassign or remove its subtopics before deleting it.",
         };
       }
 

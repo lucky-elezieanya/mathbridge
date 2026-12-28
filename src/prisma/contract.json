@@ -56,6 +56,10 @@
       "model": "ContactEnquiry",
       "namespace": "public"
     },
+    "Curriculum": {
+      "model": "Curriculum",
+      "namespace": "public"
+    },
     "CurriculumTopic": {
       "model": "CurriculumTopic",
       "namespace": "public"
@@ -1810,7 +1814,7 @@
                   "namespace": "public"
                 }
               },
-              "curriculumTopics": {
+              "curricula": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -1821,7 +1825,7 @@
                   ]
                 },
                 "to": {
-                  "model": "CurriculumTopic",
+                  "model": "Curriculum",
                   "namespace": "public"
                 }
               },
@@ -2302,7 +2306,7 @@
               "table": "ContactEnquiry"
             }
           },
-          "CurriculumTopic": {
+          "Curriculum": {
             "fields": {
               "classLevelId": {
                 "nullable": false,
@@ -2321,13 +2325,6 @@
                   }
                 }
               },
-              "examBodyId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -2335,21 +2332,7 @@
                   "kind": "scalar"
                 }
               },
-              "isCore": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
-                  "kind": "scalar"
-                }
-              },
-              "sequence": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "topicId": {
+              "subjectId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
@@ -2384,19 +2367,146 @@
                   "namespace": "public"
                 }
               },
-              "examBody": {
+              "subject": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "examBodyId"
+                    "subjectId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "ExamBody",
+                  "model": "Subject",
+                  "namespace": "public"
+                }
+              },
+              "topics": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "curriculumId"
+                  ]
+                },
+                "to": {
+                  "model": "CurriculumTopic",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "classLevelId": {
+                  "column": "classLevelId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "subjectId": {
+                  "column": "subjectId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Curriculum"
+            }
+          },
+          "CurriculumTopic": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "curriculumId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isCore": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sequence": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "slug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "curriculum": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "curriculumId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Curriculum",
                   "namespace": "public"
                 }
               },
@@ -2415,15 +2525,14 @@
                   "namespace": "public"
                 }
               },
-              "topic": {
-                "cardinality": "N:1",
-                "nullable": false,
+              "subtopics": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "topicId"
+                    "id"
                   ],
                   "targetFields": [
-                    "id"
+                    "curriculumTopicId"
                   ]
                 },
                 "to": {
@@ -2434,14 +2543,14 @@
             },
             "storage": {
               "fields": {
-                "classLevelId": {
-                  "column": "classLevelId"
-                },
                 "createdAt": {
                   "column": "createdAt"
                 },
-                "examBodyId": {
-                  "column": "examBodyId"
+                "curriculumId": {
+                  "column": "curriculumId"
+                },
+                "description": {
+                  "column": "description"
                 },
                 "id": {
                   "column": "id"
@@ -2449,11 +2558,14 @@
                 "isCore": {
                   "column": "isCore"
                 },
+                "name": {
+                  "column": "name"
+                },
                 "sequence": {
                   "column": "sequence"
                 },
-                "topicId": {
-                  "column": "topicId"
+                "slug": {
+                  "column": "slug"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -2885,21 +2997,6 @@
                 },
                 "to": {
                   "model": "Assessment",
-                  "namespace": "public"
-                }
-              },
-              "curriculumTopics": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "examBodyId"
-                  ]
-                },
-                "to": {
-                  "model": "CurriculumTopic",
                   "namespace": "public"
                 }
               },
@@ -5487,6 +5584,21 @@
                   "namespace": "public"
                 }
               },
+              "curricula": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "subjectId"
+                  ]
+                },
+                "to": {
+                  "model": "Curriculum",
+                  "namespace": "public"
+                }
+              },
               "programmes": {
                 "cardinality": "1:N",
                 "on": {
@@ -5499,21 +5611,6 @@
                 },
                 "to": {
                   "model": "Programme",
-                  "namespace": "public"
-                }
-              },
-              "topics": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "subjectId"
-                  ]
-                },
-                "to": {
-                  "model": "Topic",
                   "namespace": "public"
                 }
               }
@@ -5712,6 +5809,13 @@
                   }
                 }
               },
+              "curriculumTopicId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": true,
                 "type": {
@@ -5733,13 +5837,6 @@
                   "kind": "scalar"
                 }
               },
-              "parentTopicId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
               "slug": {
                 "nullable": false,
                 "type": {
@@ -5751,13 +5848,6 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "subjectId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -5788,34 +5878,19 @@
                   "namespace": "public"
                 }
               },
-              "curriculumTopics": {
-                "cardinality": "1:N",
+              "curriculumTopic": {
+                "cardinality": "N:1",
+                "nullable": false,
                 "on": {
                   "localFields": [
-                    "id"
+                    "curriculumTopicId"
                   ],
                   "targetFields": [
-                    "topicId"
+                    "id"
                   ]
                 },
                 "to": {
                   "model": "CurriculumTopic",
-                  "namespace": "public"
-                }
-              },
-              "parentTopic": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "parentTopicId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Topic",
                   "namespace": "public"
                 }
               },
@@ -5833,43 +5908,15 @@
                   "model": "Question",
                   "namespace": "public"
                 }
-              },
-              "subject": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "subjectId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Subject",
-                  "namespace": "public"
-                }
-              },
-              "subtopics": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "parentTopicId"
-                  ]
-                },
-                "to": {
-                  "model": "Topic",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "curriculumTopicId": {
+                  "column": "curriculumTopicId"
                 },
                 "description": {
                   "column": "description"
@@ -5880,17 +5927,11 @@
                 "name": {
                   "column": "name"
                 },
-                "parentTopicId": {
-                  "column": "parentTopicId"
-                },
                 "slug": {
                   "column": "slug"
                 },
                 "sortOrder": {
                   "column": "sortOrder"
-                },
-                "subjectId": {
-                  "column": "subjectId"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -7927,7 +7968,7 @@
               },
               "uniques": []
             },
-            "CurriculumTopic": {
+            "Curriculum": {
               "columns": {
                 "classLevelId": {
                   "codecId": "pg/uuid@1",
@@ -7942,35 +7983,12 @@
                     "precision": 3
                   }
                 },
-                "examBodyId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
-                "isCore": {
-                  "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
-                  "default": {
-                    "kind": "literal",
-                    "value": true
-                  },
-                  "nullable": false
-                },
-                "sequence": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
-                  "nullable": false
-                },
-                "topicId": {
+                "subjectId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
@@ -7987,7 +8005,7 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "CurriculumTopic_classLevelId_idx_19b39c7a"
+                    "name": "Curriculum_classLevelId_idx_19b39c7a"
                   },
                   "onDelete": "restrict",
                   "source": {
@@ -7995,7 +8013,7 @@
                       "classLevelId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "CurriculumTopic"
+                    "tableName": "Curriculum"
                   },
                   "target": {
                     "columns": [
@@ -8007,42 +8025,22 @@
                 },
                 {
                   "index": {
-                    "name": "CurriculumTopic_examBodyId_idx_726ae59d"
+                    "name": "Curriculum_subjectId_idx_84df2a1d"
                   },
                   "onDelete": "restrict",
                   "source": {
                     "columns": [
-                      "examBodyId"
+                      "subjectId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "CurriculumTopic"
+                    "tableName": "Curriculum"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "ExamBody"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "CurriculumTopic_topicId_idx_6f05808f"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "topicId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "CurriculumTopic"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Topic"
+                    "tableName": "Subject"
                   }
                 }
               ],
@@ -8051,24 +8049,16 @@
                   "columns": [
                     "classLevelId"
                   ],
-                  "name": "CurriculumTopic_classLevelId_idx_19b39c7a",
-                  "prefix": "CurriculumTopic_classLevelId_idx",
+                  "name": "Curriculum_classLevelId_idx_19b39c7a",
+                  "prefix": "Curriculum_classLevelId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "examBodyId"
+                    "subjectId"
                   ],
-                  "name": "CurriculumTopic_examBodyId_idx_726ae59d",
-                  "prefix": "CurriculumTopic_examBodyId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "topicId"
-                  ],
-                  "name": "CurriculumTopic_topicId_idx_6f05808f",
-                  "prefix": "CurriculumTopic_topicId_idx",
+                  "name": "Curriculum_subjectId_idx_84df2a1d",
+                  "prefix": "Curriculum_subjectId_idx",
                   "unique": false
                 }
               ],
@@ -8081,8 +8071,124 @@
                 {
                   "columns": [
                     "classLevelId",
-                    "examBodyId",
-                    "topicId"
+                    "subjectId"
+                  ]
+                }
+              ]
+            },
+            "CurriculumTopic": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "curriculumId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "isCore": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sequence": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "slug": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CurriculumTopic_curriculumId_idx_b3062be9"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "curriculumId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CurriculumTopic"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Curriculum"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "curriculumId"
+                  ],
+                  "name": "CurriculumTopic_curriculumId_idx_b3062be9",
+                  "prefix": "CurriculumTopic_curriculumId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "curriculumId",
+                    "sequence"
+                  ],
+                  "name": "CurriculumTopic_curriculumId_sequence_idx_3d01fd86",
+                  "prefix": "CurriculumTopic_curriculumId_sequence_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "curriculumId",
+                    "slug"
                   ]
                 }
               ]
@@ -10898,6 +11004,11 @@
                     "precision": 3
                   }
                 },
+                "curriculumTopicId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
                 "description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -10913,11 +11024,6 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "parentTopicId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": true
-                },
                 "slug": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -10932,11 +11038,6 @@
                   },
                   "nullable": false
                 },
-                "subjectId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -10949,12 +11050,12 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Topic_parentTopicId_idx_5e5b47a5"
+                    "name": "Topic_curriculumTopicId_idx_7f170911"
                   },
-                  "onDelete": "setNull",
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "parentTopicId"
+                      "curriculumTopicId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Topic"
@@ -10964,45 +11065,26 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Topic"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "Topic_subjectId_idx_84df2a1d"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "subjectId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Topic"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Subject"
+                    "tableName": "CurriculumTopic"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
-                    "parentTopicId"
+                    "curriculumTopicId"
                   ],
-                  "name": "Topic_parentTopicId_idx_5e5b47a5",
-                  "prefix": "Topic_parentTopicId_idx",
+                  "name": "Topic_curriculumTopicId_idx_7f170911",
+                  "prefix": "Topic_curriculumTopicId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "subjectId"
+                    "curriculumTopicId",
+                    "sortOrder"
                   ],
-                  "name": "Topic_subjectId_idx_84df2a1d",
-                  "prefix": "Topic_subjectId_idx",
+                  "name": "Topic_curriculumTopicId_sortOrder_idx_c90aaaae",
+                  "prefix": "Topic_curriculumTopicId_sortOrder_idx",
                   "unique": false
                 }
               ],
@@ -11014,7 +11096,7 @@
               "uniques": [
                 {
                   "columns": [
-                    "subjectId",
+                    "curriculumTopicId",
                     "slug"
                   ]
                 }
@@ -11210,10 +11292,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fb74010aa96b528964cddb7be2a886de78591c9a7a3f943229373c911efc9ee1"
+    "storageHash": "44addd1f2230482bca4cf0064358af9e5045a4d944833ebf2f48d5b073efd42a"
   },
   "execution": {
-    "executionHash": "2f4b7165b0930140250e7134d88de937bc2d5a945d7c85d10af7ee711e015b5c",
+    "executionHash": "7fd492438c170e2a86375239414a976fac2b0956ef8180142796337399e8be32",
     "mutations": {
       "defaults": [
         {
@@ -11497,6 +11579,52 @@
           },
           "ref": {
             "entry": "ContactEnquiry",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Curriculum",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Curriculum",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Curriculum",
             "field": "updatedAt",
             "namespace": "public"
           }

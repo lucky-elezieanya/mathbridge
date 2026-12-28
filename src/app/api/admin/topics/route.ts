@@ -1,3 +1,4 @@
+
 import { or } from "@prisma/orm-postgres/orm-client";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/auth";
@@ -5,9 +6,8 @@ import { db } from "@/prisma/db";
 
 type CreateTopicBody = {
   name?: unknown;
-  subjectId?: unknown;
+  curriculumTopicId?: unknown;
   description?: unknown;
-  parentTopicId?: unknown;
   sortOrder?: unknown;
 };
 
@@ -27,7 +27,6 @@ function createSlug(value: string) {
     .replace(/^-|-$/g, "");
 }
 
-
 export async function GET(request: NextRequest) {
   try {
     const admin = await getCurrentAdmin();
@@ -41,12 +40,10 @@ export async function GET(request: NextRequest) {
 
     const searchParams = request.nextUrl.searchParams;
 
-    const subjectId =
-      searchParams.get("subjectId")?.trim() || undefined;
+    const curriculumTopicId =
+      searchParams.get("curriculumTopicId")?.trim() || undefined;
 
     const search = searchParams.get("search")?.trim() ?? "";
-
-    const all = searchParams.get("all") === "true";
 
     const requestedPage = Number(searchParams.get("page") ?? 1);
     const requestedPageSize = Number(
@@ -67,7 +64,7 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * pageSize;
 
     let filteredTopics = db.orm.public.Topic.where({
-      subjectId,
+      curriculumTopicId,
     });
 
     if (search) {
@@ -87,25 +84,15 @@ export async function GET(request: NextRequest) {
         "slug",
         "description",
         "sortOrder",
-        "subjectId",
-        "parentTopicId",
+        "curriculumTopicId",
       )
-      .include("subject", (subject) =>
-        subject.select("name", "code"),
-      )
-      .include("parentTopic", (parent) =>
-        parent.select("id", "name"),
+      .include("curriculumTopic", (curriculumTopic) =>
+        curriculumTopic.select("id", "name", "curriculumId"),
       )
       .orderBy([
         (topic) => topic.sortOrder.asc(),
         (topic) => topic.name.asc(),
       ]);
-
-    if (all) {
-      const topics = await topicsQuery.all();
-
-      return NextResponse.json({ topics });
-    }
 
     const [topics, total] = await Promise.all([
       topicsQuery
@@ -122,7 +109,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       topics,
-
       pagination: {
         page,
         pageSize,
@@ -173,7 +159,10 @@ export async function POST(request: NextRequest) {
 
     const data = body as CreateTopicBody;
 
-    if (typeof data.name !== "string" || !data.name.trim()) {
+    if (
+      typeof data.name !== "string" ||
+      !data.name.trim()
+    ) {
       return NextResponse.json(
         { message: "Topic name is required." },
         { status: 400 },
@@ -188,11 +177,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (
-      typeof data.subjectId !== "string" ||
-      !data.subjectId.trim()
+      typeof data.curriculumTopicId !== "string" ||
+      !data.curriculumTopicId.trim()
     ) {
       return NextResponse.json(
-        { message: "Select a subject." },
+        { message: "Select a major curriculum topic." },
         { status: 400 },
       );
     }
@@ -204,20 +193,6 @@ export async function POST(request: NextRequest) {
     ) {
       return NextResponse.json(
         { message: "Topic description must be text." },
-        { status: 400 },
-      );
-    }
-
-    if (
-      data.parentTopicId !== undefined &&
-      data.parentTopicId !== null &&
-      (
-        typeof data.parentTopicId !== "string" ||
-        !data.parentTopicId.trim()
-      )
-    ) {
-      return NextResponse.json(
-        { message: "Select a valid parent topic." },
         { status: 400 },
       );
     }
@@ -238,6 +213,7 @@ export async function POST(request: NextRequest) {
 
     const name = data.name.trim();
     const slug = createSlug(name);
+    const curriculumTopicId = data.curriculumTopicId.trim();
 
     if (!slug) {
       return NextResponse.json(
@@ -246,49 +222,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const subjectId = data.subjectId.trim();
-
-    const parentTopicId =
-      typeof data.parentTopicId === "string"
-        ? data.parentTopicId.trim()
-        : null;
-
-    const subject = await db.orm.public.Subject
-      .where({ id: subjectId })
+    const curriculumTopic = await db.orm.public.CurriculumTopic
+      .where({ id: curriculumTopicId })
       .first();
 
-    if (!subject) {
+    if (!curriculumTopic) {
       return NextResponse.json(
-        { message: "The selected subject does not exist." },
+        { message: "The selected major curriculum topic does not exist." },
         { status: 400 },
       );
     }
 
-    if (parentTopicId) {
-      const parentTopic = await db.orm.public.Topic
-        .where({ id: parentTopicId })
-        .first();
-
-      if (!parentTopic || parentTopic.subjectId !== subjectId) {
-        return NextResponse.json(
-          {
-            message:
-              "The parent topic must belong to the selected subject.",
-          },
-          { status: 400 },
-        );
-      }
-    }
-
     const existingTopic = await db.orm.public.Topic
-      .where({ subjectId, slug })
+      .where({ curriculumTopicId, slug })
       .first();
 
     if (existingTopic) {
       return NextResponse.json(
         {
           message:
-            "A topic with this name already exists under this subject.",
+            "A topic with this name already exists under this major topic.",
         },
         { status: 409 },
       );
@@ -305,8 +258,7 @@ export async function POST(request: NextRequest) {
         typeof data.sortOrder === "number"
           ? data.sortOrder
           : 0,
-      subjectId,
-      parentTopicId,
+      curriculumTopicId,
     });
 
     return NextResponse.json(
@@ -318,8 +270,7 @@ export async function POST(request: NextRequest) {
           slug: topic.slug,
           description: topic.description,
           sortOrder: topic.sortOrder,
-          subjectId: topic.subjectId,
-          parentTopicId: topic.parentTopicId,
+          curriculumTopicId: topic.curriculumTopicId,
         },
       },
       { status: 201 },

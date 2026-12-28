@@ -1,5 +1,6 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
+
 import { getCurrentAdmin } from "@/lib/auth";
 import { db } from "@/prisma/db";
 
@@ -16,11 +17,23 @@ type ImportQuestion = {
   options?: unknown;
 };
 
-type CurriculumLookup = {
+type ImportTopic = {
   id: string;
-  topicId: string;
+  name: string;
+  slug: string;
+  curriculumTopicId: string;
+};
+
+type ImportCurriculumTopic = {
+  id: string;
+  name: string;
+  slug: string;
+  curriculumId: string;
+};
+
+type ImportCurriculum = {
+  id: string;
   classLevelId: string;
-  examBodyId: string;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -32,7 +45,7 @@ function normalizeText(value: string) {
 }
 
 function normalizeSlug(value: string) {
-  return value.trim().toUpperCase();
+  return value.trim().toLowerCase();
 }
 
 function isDifficulty(value: unknown): value is QuestionDifficulty {
@@ -44,6 +57,8 @@ function isDifficulty(value: unknown): value is QuestionDifficulty {
 }
 
 export async function POST(request: NextRequest) {
+  await connection();
+
   try {
     const admin = await getCurrentAdmin();
 
@@ -63,7 +78,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body: unknown = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { message: "Invalid import data." },
+        { status: 400 },
+      );
+    }
 
     if (!isRecord(body)) {
       return NextResponse.json(
@@ -91,13 +115,17 @@ export async function POST(request: NextRequest) {
 
     if (body.questions.length > 500) {
       return NextResponse.json(
-        { message: "Import files cannot contain more than 500 questions at once." },
+        {
+          message:
+            "Import files cannot contain more than 500 questions at once.",
+        },
         { status: 400 },
       );
     }
 
     const subject = await db.orm.public.Subject
       .where({ id: body.subjectId })
+      .select("id", "name")
       .first();
 
     if (!subject) {
@@ -107,72 +135,73 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const topics = await db.orm.public.Topic
+    // A subject can have a separate curriculum for each class level.
+    const curricula = await db.orm.public.Curriculum
       .where({ subjectId: subject.id })
-      .select("id", "name", "slug")
-      .all();
+      .select("id", "classLevelId")
+      .all() as ImportCurriculum[];
 
-    const topicBySlug = new Map(
-      topics.map((topic) => [topic.slug.toLowerCase(), topic]),
-    );
+    const curriculumIds = curricula.map((item) => item.id);
 
-    const topicIds = topics.map((topic) => topic.id);
-
-    const [
-      curriculumMappings,
-      classLevels,
-      examBodies,
-      existingQuestions,
-    ] = await Promise.all([
-      topicIds.length > 0
-        ? db.orm.public.CurriculumTopic
-            .where((item) => item.topicId.in(topicIds))
-            .select("id", "topicId", "classLevelId", "examBodyId")
-            .all()
-        : Promise.resolve([]),
-
-      db.orm.public.ClassLevel
-        .select("id", "code")
-        .all(),
-
-      db.orm.public.ExamBody
-        .select("id", "code")
-        .all(),
-
-      topicIds.length > 0
-        ? db.orm.public.Question
-            .where((question) => question.topicId.in(topicIds))
-            .select("prompt", "topicId")
-            .all()
-        : Promise.resolve([]),
-    ]);
-
-    const classLevelById = new Map(
-      classLevels.map((item) => [item.id, item]),
-    );
-
-    const examBodyById = new Map(
-      examBodies.map((item) => [item.id, item]),
-    );
-
-    const curriculumByTopicAndSlug = new Map<string, CurriculumLookup>();
-
-    for (const mapping of curriculumMappings) {
-      const classLevel = classLevelById.get(mapping.classLevelId);
-      const examBody = examBodyById.get(mapping.examBodyId);
-
-      if (!classLevel || !examBody) {
-        continue;
-      }
-
-      const slug = normalizeSlug(
-        `${classLevel.code}-${examBody.code}`,
+    if (curriculumIds.length === 0) {
+      return NextResponse.json(
+        {
+          message:
+            "The selected subject does not have any curricula configured.",
+        },
+        { status: 400 },
       );
+    }
 
-      curriculumByTopicAndSlug.set(
-        `${mapping.topicId}:${slug}`,
-        mapping,
-      );
+    const curriculumTopics = await db.orm.public.CurriculumTopic
+      .where((item) => item.curriculumId.in(curriculumIds))
+      .select("id", "name", "slug", "curriculumId")
+      .all() as ImportCurriculumTopic[];
+
+    const curriculumTopicIds = curriculumTopics.map((item) => item.id);
+
+   const topics: ImportTopic[] = curriculumTopicIds.length > 0
+  ? await db.orm.public.Topic
+      .where((item) => item.curriculumTopicId.in(curriculumTopicIds))
+      .select(
+        "id",
+        "name",
+        "slug",
+        "curriculumTopicId",
+      )
+      .all()
+  : [];
+
+const topicIds = topics.map((topic) => topic.id);
+
+const existingQuestions = topicIds.length > 0
+  ? await db.orm.public.Question
+      .where((question) => question.topicId.in(topicIds))
+      .select("prompt", "topicId")
+      .all()
+  : [];
+
+    const curriculumTopicById = new Map(
+      curriculumTopics.map((item) => [item.id, item]),
+    );
+
+    const curriculumTopicBySlug = new Map(
+      curriculumTopics.map((item) => [
+        `${item.curriculumId}:${normalizeSlug(item.slug)}`,
+        item,
+      ]),
+    );
+
+    // Topic slugs are unique only within their parent CurriculumTopic.
+    // Reject ambiguous slugs rather than importing into the wrong class level.
+    const topicsBySlug = new Map<string, ImportTopic[]>();
+
+    for (const topic of topics) {
+      const slug = normalizeSlug(topic.slug);
+      const matches = topicsBySlug.get(slug) ?? [];
+
+      matches.push(topic);
+      topicsBySlug.set(slug, matches);
     }
 
     const existingQuestionKeys = new Set(
@@ -205,18 +234,27 @@ export async function POST(request: NextRequest) {
           errors.push("A topicSlug is required.");
         }
 
-        const topic =
+        const topicMatches =
           typeof question.topicSlug === "string"
-            ? topicBySlug.get(question.topicSlug.trim().toLowerCase())
+            ? topicsBySlug.get(normalizeSlug(question.topicSlug)) ?? []
+            : [];
+
+        const topic =
+          topicMatches.length === 1
+            ? topicMatches[0]
             : undefined;
 
         if (
           typeof question.topicSlug === "string" &&
           question.topicSlug.trim() &&
-          !topic
+          topicMatches.length === 0
         ) {
           errors.push(
             `Topic "${question.topicSlug}" does not exist under ${subject.name}.`,
+          );
+        } else if (topicMatches.length > 1) {
+          errors.push(
+            `Topic slug "${question.topicSlug}" is ambiguous across class levels. Use a topic slug that uniquely identifies one subtopic.`,
           );
         }
 
@@ -228,7 +266,9 @@ export async function POST(request: NextRequest) {
         }
 
         if (!isDifficulty(question.difficulty)) {
-          errors.push("Difficulty must be beginner, intermediate, or advanced.");
+          errors.push(
+            "Difficulty must be beginner, intermediate, or advanced.",
+          );
         }
 
         if (
@@ -284,59 +324,66 @@ export async function POST(request: NextRequest) {
         }> = [];
 
         if (Array.isArray(question.options)) {
-          validOptions = question.options.map(
-            (option: unknown) => {
-              if (!isRecord(option)) {
-                errors.push("An answer option is invalid.");
-                return {
-                  label: "",
-                  position: 0,
-                  isCorrect: false,
-                };
-              }
-
-              if (
-                typeof option.label !== "string" ||
-                !option.label.trim()
-              ) {
-                errors.push("Every answer option must have a label.");
-              }
-
-              if (
-                typeof option.position !== "number" ||
-                !Number.isInteger(option.position) ||
-                option.position < 1 ||
-                option.position > 4
-              ) {
-                errors.push("Option positions must be integers from 1 to 4.");
-              }
-
-              if (typeof option.isCorrect !== "boolean") {
-                errors.push("Every option must specify isCorrect.");
-              }
+          validOptions = question.options.map((option: unknown) => {
+            if (!isRecord(option)) {
+              errors.push("An answer option is invalid.");
 
               return {
-                label:
-                  typeof option.label === "string"
-                    ? option.label.trim()
-                    : "",
-                position:
-                  typeof option.position === "number"
-                    ? option.position
-                    : 0,
-                isCorrect: option.isCorrect === true,
+                label: "",
+                position: 0,
+                isCorrect: false,
               };
-            },
-          );
+            }
 
-          const positions = validOptions.map((option) => option.position);
+            if (
+              typeof option.label !== "string" ||
+              !option.label.trim()
+            ) {
+              errors.push("Every answer option must have a label.");
+            }
+
+            if (
+              typeof option.position !== "number" ||
+              !Number.isInteger(option.position) ||
+              option.position < 1 ||
+              option.position > 4
+            ) {
+              errors.push(
+                "Option positions must be integers from 1 to 4.",
+              );
+            }
+
+            if (typeof option.isCorrect !== "boolean") {
+              errors.push("Every option must specify isCorrect.");
+            }
+
+            return {
+              label:
+                typeof option.label === "string"
+                  ? option.label.trim()
+                  : "",
+              position:
+                typeof option.position === "number"
+                  ? option.position
+                  : 0,
+              isCorrect: option.isCorrect === true,
+            };
+          });
+
+          const positions = validOptions.map(
+            (option) => option.position,
+          );
 
           if (
             positions.length !== 4 ||
             new Set(positions).size !== 4 ||
-            positions.some((position) => position < 1 || position > 4)
+            positions.some(
+              (position) => position < 1 || position > 4,
+            )
           ) {
-            errors.push("Options must have unique positions from 1 to 4.");
+            errors.push(
+              "Options must have unique positions from 1 to 4.",
+            );
           }
 
           if (
@@ -352,37 +399,54 @@ export async function POST(request: NextRequest) {
           !Array.isArray(question.curriculumSlugs) ||
           question.curriculumSlugs.length === 0 ||
           !question.curriculumSlugs.every(
-            (slug) => typeof slug === "string" && slug.trim().length > 0,
+            (slug) =>
+              typeof slug === "string" && slug.trim().length > 0,
           )
         ) {
           errors.push("At least one valid curriculumSlug is required.");
         } else if (topic) {
-          const normalizedSlugs = question.curriculumSlugs.map(
-            (slug: string) => normalizeSlug(slug),
+          const parentCurriculumTopic = curriculumTopicById.get(
+            topic.curriculumTopicId,
           );
 
-          if (new Set(normalizedSlugs).size !== normalizedSlugs.length) {
-            errors.push("Duplicate curriculumSlugs were provided.");
-          }
-
-          for (const slug of normalizedSlugs) {
-            const mapping = curriculumByTopicAndSlug.get(
-              `${topic.id}:${slug}`,
+          if (!parentCurriculumTopic) {
+            errors.push(
+              `The parent curriculum topic for "${topic.name}" could not be found.`,
+            );
+          } else {
+            const normalizedSlugs = question.curriculumSlugs.map(
+              (slug: string) => normalizeSlug(slug),
             );
 
-            if (!mapping) {
-              errors.push(
-                `Curriculum "${slug}" is not assigned to topic "${topic.name}".`,
+            if (
+              new Set(normalizedSlugs).size !== normalizedSlugs.length
+            ) {
+              errors.push("Duplicate curriculumSlugs were provided.");
+            }
+
+            for (const slug of normalizedSlugs) {
+              const mapping = curriculumTopicBySlug.get(
+                `${parentCurriculumTopic.curriculumId}:${slug}`,
               );
-            } else {
-              resolvedCurriculumIds.push(mapping.id);
+
+              if (!mapping) {
+                errors.push(
+                  `Curriculum topic "${slug}" does not exist in the same curriculum as "${topic.name}".`,
+                );
+              } else {
+                resolvedCurriculumIds.push(mapping.id);
+              }
             }
           }
         }
 
         let duplicate = false;
 
-        if (topic && typeof question.prompt === "string" && question.prompt.trim()) {
+        if (
+          topic &&
+          typeof question.prompt === "string" &&
+          question.prompt.trim()
+        ) {
           const key = `${topic.id}:${normalizeText(question.prompt)}`;
 
           if (existingQuestionKeys.has(key)) {
@@ -436,7 +500,9 @@ export async function POST(request: NextRequest) {
 
     const validCount = preview.filter((item) => item.valid).length;
     const invalidCount = preview.length - validCount;
-    const duplicateCount = preview.filter((item) => item.duplicate).length;
+    const duplicateCount = preview.filter(
+      (item) => item.duplicate,
+    ).length;
 
     return NextResponse.json({
       message: "Import preview completed.",

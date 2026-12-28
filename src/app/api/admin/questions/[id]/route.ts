@@ -373,21 +373,30 @@ export async function PUT(
         throw new Error("INVALID_TOPIC");
       }
 
-      const mappings = await tx.orm.public.CurriculumTopic
-        .where({ topicId: topic.id })
-        .all();
+const parentCurriculumTopic = await tx.orm.public.CurriculumTopic
+  .where({ id: topic.curriculumTopicId })
+  .first();
 
-      const validMappingIds = new Set(
-        mappings.map((mapping) => mapping.id),
-      );
+if (!parentCurriculumTopic) {
+  throw new Error("INVALID_TOPIC");
+}
 
-      if (
-        curriculumTopicIds.some(
-          (mappingId) => !validMappingIds.has(mappingId),
-        )
-      ) {
-        throw new Error("INVALID_CURRICULUM");
-      }
+const mappings = await tx.orm.public.CurriculumTopic
+  .where({ curriculumId: parentCurriculumTopic.curriculumId })
+  .select("id")
+  .all();
+
+const validMappingIds = new Set(
+  mappings.map((mapping) => mapping.id),
+);
+
+if (
+  curriculumTopicIds.some(
+    (mappingId) => !validMappingIds.has(mappingId),
+  )
+) {
+  throw new Error("INVALID_CURRICULUM");
+}
 
       await tx.orm.public.Question.where({ id }).update({
         prompt,
@@ -432,12 +441,12 @@ export async function PUT(
         .where({ questionId: id })
         .deleteAll();
 
-      for (const curriculumTopicId of curriculumTopicIds) {
-        await tx.orm.public.QuestionCurriculum.create({
-          questionId: id,
-          curriculumTopicId,
-        });
-      }
+     await tx.orm.public.QuestionCurriculum.createAll(
+  curriculumTopicIds.map((curriculumTopicId) => ({
+    questionId: id,
+    curriculumTopicId,
+  })),
+);
 
       return { id, prompt };
     });

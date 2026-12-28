@@ -34,8 +34,7 @@ interface Topic {
   id: string;
   name: string;
   slug: string;
-  subjectId: string;
-  parentTopicId: string | null;
+  curriculumTopicId: string;
   sortOrder: number;
 }
 
@@ -46,20 +45,16 @@ interface ClassLevel {
   sortOrder: number;
 }
 
-interface ExamBody {
+interface Curriculum {
   id: string;
-  name: string;
-  code: string;
+  subjectId: string;
+  classLevelId: string;
 }
 
 interface CurriculumTopic {
   id: string;
-  topicId: string;
-  topicName: string;
-  classLevelId: string;
-  classLevelName: string;
-  examBodyId: string;
-  examBodyName: string;
+  curriculumId: string;
+  name: string;
   sequence: number;
   isCore: boolean;
 }
@@ -68,10 +63,9 @@ interface FormOptions {
   subjects: Subject[];
   topics: Topic[];
   classLevels: ClassLevel[];
-  examBodies: ExamBody[];
+  curricula: Curriculum[];
   curriculumTopics: CurriculumTopic[];
 }
-
 interface FormOptionsResponse extends Partial<FormOptions> {
   message?: string;
 }
@@ -307,7 +301,6 @@ export default function QuestionForm({
   const [subjectId, setSubjectId] = useState("");
   const [topicId, setTopicId] = useState("");
   const [classLevelId, setClassLevelId] = useState("");
-  const [examBodyId, setExamBodyId] = useState("");
   const [curriculumTopicIds, setCurriculumTopicIds] = useState<string[]>([]);
 
   const [prompt, setPrompt] = useState("");
@@ -441,19 +434,19 @@ useEffect(() => {
         !result.subjects ||
         !result.topics ||
         !result.classLevels ||
-        !result.examBodies ||
+        !result.curricula ||
         !result.curriculumTopics
       ) {
         throw new Error("The question form data is incomplete.");
       }
 
-      setFormData({
-        subjects: result.subjects,
-        topics: result.topics,
-        classLevels: result.classLevels,
-        examBodies: result.examBodies,
-        curriculumTopics: result.curriculumTopics,
-      });
+     setFormData({
+      subjects: result.subjects,
+      topics: result.topics,
+      classLevels: result.classLevels,
+      curricula: result.curricula,
+      curriculumTopics: result.curriculumTopics,
+    });
     } catch (err) {
       if (signal?.aborted) return;
 
@@ -511,19 +504,23 @@ useEffect(() => {
         );
 
         if (matchingTopic) {
-          setSubjectId(matchingTopic.subjectId);
+          const parentCurriculumTopic = formData.curriculumTopics.find(
+            (mapping) => mapping.id === matchingTopic.curriculumTopicId,
+          );
+
+          const curriculum = parentCurriculumTopic
+            ? formData.curricula.find(
+                (item) => item.id === parentCurriculumTopic.curriculumId,
+              )
+            : undefined;
+
+          if (curriculum) {
+            setSubjectId(curriculum.subjectId);
+            setClassLevelId(curriculum.classLevelId);
+          }
         }
 
         setTopicId(question.topicId);
-
-        const firstMapping = formData.curriculumTopics.find((mapping) =>
-          question.curriculumTopicIds.includes(mapping.id),
-        );
-
-        if (firstMapping) {
-          setClassLevelId(firstMapping.classLevelId);
-          setExamBodyId(firstMapping.examBodyId);
-        }
 
         setPrompt(question.prompt);
         setExplanation(question.explanation ?? "");
@@ -574,29 +571,62 @@ useEffect(() => {
     };
   }, [questionId, formData, loadQuestion]);
 
-  const availableTopics = useMemo(() => {
-    if (!formData || !subjectId) return [];
+const availableTopics = useMemo(() => {
+  if (!formData || !subjectId || !classLevelId) {
+    return [];
+  }
 
-    return formData.topics
-      .filter((topic) => topic.subjectId === subjectId)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
-  }, [formData, subjectId]);
-
-  const availableMappings = useMemo(() => {
-    if (!formData || !topicId || !classLevelId || !examBodyId) {
-      return [];
-    }
-
-    return formData.curriculumTopics
+  const curriculumIds = new Set(
+    formData.curricula
       .filter(
-        (mapping) =>
-          mapping.topicId === topicId &&
-          mapping.classLevelId === classLevelId &&
-          mapping.examBodyId === examBodyId,
+        (curriculum) =>
+          curriculum.subjectId === subjectId &&
+          curriculum.classLevelId === classLevelId,
       )
-      .sort((a, b) => a.sequence - b.sequence);
-  }, [formData, topicId, classLevelId, examBodyId]);
+      .map((curriculum) => curriculum.id),
+  );
 
+  const curriculumTopicIds = new Set(
+    formData.curriculumTopics
+      .filter((mapping) => curriculumIds.has(mapping.curriculumId))
+      .map((mapping) => mapping.id),
+  );
+
+  return formData.topics
+    .filter((topic) =>
+      curriculumTopicIds.has(topic.curriculumTopicId),
+    )
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}, [formData, subjectId, classLevelId]);
+
+const availableMappings = useMemo(() => {
+  if (!formData || !topicId) {
+    return [];
+  }
+
+  const selectedTopic = formData.topics.find(
+    (topic) => topic.id === topicId,
+  );
+
+  if (!selectedTopic) {
+    return [];
+  }
+
+  const parentCurriculumTopic = formData.curriculumTopics.find(
+    (mapping) => mapping.id === selectedTopic.curriculumTopicId,
+  );
+
+  if (!parentCurriculumTopic) {
+    return [];
+  }
+
+  return formData.curriculumTopics
+    .filter(
+      (mapping) =>
+        mapping.curriculumId === parentCurriculumTopic.curriculumId,
+    )
+    .sort((a, b) => a.sequence - b.sequence);
+}, [formData, topicId]);
   function updateOption(index: number, value: string) {
     setOptions((current) =>
       current.map((option, optionIndex) =>
@@ -783,8 +813,7 @@ const uploadImageBatch = useCallback(
 
       // i edited this line
       const persistedQuestionId =
-        effectiveQuestionId ?? saveResult.question?.id ?? saveResult.question?.id;
-
+      effectiveQuestionId ?? saveResult.question?.id ?? saveResult.id;
       if (!persistedQuestionId) {
         throw new Error(
           "The question was saved, but its ID was not returned.",
@@ -1133,11 +1162,11 @@ const uploadImageBatch = useCallback(
                     required
                     value={subjectId}
                     disabled={submitting}
-                    onChange={(event) => {
-                      setSubjectId(event.target.value);
-                      setTopicId("");
-                      setCurriculumTopicIds([]);
-                    }}
+                  onChange={(event) => {
+                  setSubjectId(event.target.value);
+                  setTopicId("");
+                  setCurriculumTopicIds([]);
+                }}
                     className={inputClass}
                   >
                     <option value="">Select subject</option>
@@ -1175,9 +1204,9 @@ const uploadImageBatch = useCallback(
                     ))}
                   </select>
 
-                  {subjectId && availableTopics.length === 0 && (
+                    {subjectId && classLevelId && availableTopics.length === 0 && (
                     <p className="mt-1 text-xs text-amber-700">
-                      No topics are currently available for this subject.
+                      No topics are currently available for this subject and class level.
                     </p>
                   )}
                 </div>
@@ -1192,11 +1221,12 @@ const uploadImageBatch = useCallback(
                     required
                     value={classLevelId}
                     disabled={submitting}
-                    onChange={(event) => {
-                      setClassLevelId(event.target.value);
-                      setCurriculumTopicIds([]);
-                    }}
-                    className={inputClass}
+                   onChange={(event) => {
+                  setClassLevelId(event.target.value);
+                  setTopicId("");
+                  setCurriculumTopicIds([]);
+                }}
+                className={inputClass}
                   >
                     <option value="">Select class level</option>
 
@@ -1211,31 +1241,7 @@ const uploadImageBatch = useCallback(
                   </select>
                 </div>
 
-                <div>
-                  <label htmlFor="examBody" className={labelClass}>
-                    Examination body
-                  </label>
-
-                  <select
-                    id="examBody"
-                    required
-                    value={examBodyId}
-                    disabled={submitting}
-                    onChange={(event) => {
-                      setExamBodyId(event.target.value);
-                      setCurriculumTopicIds([]);
-                    }}
-                    className={inputClass}
-                  >
-                    <option value="">Select examination body</option>
-
-                    {formData?.examBodies.map((body) => (
-                      <option key={body.id} value={body.id}>
-                        {body.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                
               </div>
 
               <div className="mt-6 border-t border-slate-100 pt-5">
@@ -1248,17 +1254,15 @@ const uploadImageBatch = useCallback(
                   to. Available mappings depend on your selections above.
                 </p>
 
-                {!topicId || !classLevelId || !examBodyId ? (
-                  <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
-                    Select a subject, topic, class level and examination body
-                    to view available curriculum mappings.
-                  </p>
+                {!topicId ? (
+               <p className="mb-4 text-xs leading-5 text-slate-500">
+                Select the major curriculum topics this question should be associated
+                with. Only topics from the selected question&apos;s curriculum are available.
+              </p>
                 ) : availableMappings.length === 0 ? (
-                  <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-                    No curriculum mapping exists for this combination.
-                    Choose another class level or examination body, or add
-                    the curriculum mapping to your database first.
-                  </p>
+                  <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
+                  Select a topic to view the major topics in its curriculum.
+                </p>
                 ) : (
                   <div className="space-y-2">
                     {availableMappings.map((mapping) => (
@@ -1276,16 +1280,13 @@ const uploadImageBatch = useCallback(
                           className="mt-1 h-4 w-4 accent-blue-600"
                         />
 
-                        <span className="text-sm text-slate-700">
-                          <span className="font-medium">
-                            {mapping.topicName}
-                          </span>
+                       <span className="font-medium">
+                        {mapping.name}
+                      </span>
 
-                          <span className="mt-1 block text-xs text-slate-500">
-                            {mapping.classLevelName} · {mapping.examBodyName}
-                            {mapping.isCore ? " · Core topic" : ""}
-                          </span>
-                        </span>
+                      <span className="mt-1 block text-xs text-slate-500">
+                        {mapping.isCore ? "Core topic" : "Optional topic"}
+                      </span>
                       </label>
                     ))}
                   </div>

@@ -1,7 +1,9 @@
 
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
+
 import { getCurrentAdmin } from "@/lib/auth";
 import { db } from "@/prisma/db";
+import { getAssessmentCurriculumTopics } from "@/lib/shared/helpers";
 
 type RouteContext = {
   params: Promise<{
@@ -19,10 +21,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+
 export async function GET(
   _request: Request,
   { params }: RouteContext,
 ) {
+  await connection();
+
   try {
     const admin = await getCurrentAdmin();
 
@@ -37,6 +42,7 @@ export async function GET(
 
     const assessment = await db.orm.public.Assessment
       .where({ id })
+      .select("id", "classLevelId", "subjectId")
       .first();
 
     if (!assessment) {
@@ -46,51 +52,48 @@ export async function GET(
       );
     }
 
-    const curriculumTopics = await db.orm.public.CurriculumTopic
-      .where({
-        classLevelId: assessment.classLevelId,
-        ...(assessment.examBodyId
-          ? { examBodyId: assessment.examBodyId }
-          : {}),
-      })
-      .include("topic")
-      .orderBy((item) => item.sequence.asc())
-      .all();
+    const [curriculumTopics, configuredTopics] = await Promise.all([
+      getAssessmentCurriculumTopics(
+        assessment.classLevelId,
+        assessment.subjectId,
+      ),
 
-    const availableTopics = curriculumTopics
-      .filter(
-        (item) =>
-          item.topic &&
-          item.topic.subjectId === assessment.subjectId,
-      )
-      .map((item) => ({
-        curriculumTopicId: item.id,
-        topicId: item.topicId,
-        name: item.topic?.name ?? "Untitled topic",
-        description: item.topic?.description ?? null,
-        sequence: item.sequence,
-        isCore: item.isCore,
-      }));
+      db.orm.public.AssessmentTopic
+        .where({ assessmentId: id })
+        .all(),
+    ]);
 
-    const configuredTopics = await db.orm.public.AssessmentTopic
-      .where({ assessmentId: id })
-      .all();
+    const availableTopics = curriculumTopics.flatMap((curriculumTopic) =>
+      curriculumTopic.subtopics
+        .slice()
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map((topic) => ({
+          curriculumTopicId: curriculumTopic.id,
+          topicId: topic.id,
+          name: topic.name,
+          description: topic.description,
+          sequence: curriculumTopic.sequence,
+          isCore: curriculumTopic.isCore,
+          sortOrder: topic.sortOrder,
+        })),
+    );
 
-    const configuredTopicIds = new Set(
-      configuredTopics.map((item) => item.topicId),
+    const configuredByTopicId = new Map(
+      configuredTopics.map((item) => [item.topicId, item]),
     );
 
     return NextResponse.json({
-      topics: availableTopics.map((topic) => ({
-        ...topic,
-        selected: configuredTopicIds.has(topic.topicId),
-        configuration:
-          configuredTopics.find(
-            (item) => item.topicId === topic.topicId,
-          ) ?? null,
-      })),
+      topics: availableTopics.map((topic) => {
+        const configuration = configuredByTopicId.get(topic.topicId);
+
+        return {
+          ...topic,
+          selected: Boolean(configuration),
+          configuration: configuration ?? null,
+        };
+      }),
       total: availableTopics.length,
-      selectedCount: configuredTopicIds.size,
+      selectedCount: configuredTopics.length,
     });
   } catch (error) {
     console.error("GET assessment topics error:", error);
@@ -106,6 +109,8 @@ export async function PUT(
   request: Request,
   { params }: RouteContext,
 ) {
+  await connection();
+
   try {
     const admin = await getCurrentAdmin();
 
@@ -120,6 +125,7 @@ export async function PUT(
 
     const assessment = await db.orm.public.Assessment
       .where({ id })
+      .select("id", "classLevelId", "subjectId")
       .first();
 
     if (!assessment) {
@@ -129,7 +135,16 @@ export async function PUT(
       );
     }
 
-    const body: unknown = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { message: "Invalid topic configuration." },
+        { status: 400 },
+      );
+    }
 
     if (!isRecord(body) || !Array.isArray(body.topics)) {
       return NextResponse.json(
@@ -169,10 +184,12 @@ export async function PUT(
       if (
         questionCount !== null &&
         questionCount !== undefined &&
-        (typeof questionCount !== "number" ||
+        (
+          typeof questionCount !== "number" ||
           !Number.isInteger(questionCount) ||
           questionCount < 1 ||
-          questionCount > 100)
+          questionCount > 100
+        )
       ) {
         return NextResponse.json(
           { message: "Topic question counts must be between 1 and 100." },
@@ -183,10 +200,12 @@ export async function PUT(
       if (
         weightPercent !== null &&
         weightPercent !== undefined &&
-        (typeof weightPercent !== "number" ||
+        (
+          typeof weightPercent !== "number" ||
           !Number.isFinite(weightPercent) ||
           weightPercent < 0 ||
-          weightPercent > 100)
+          weightPercent > 100
+        )
       ) {
         return NextResponse.json(
           { message: "Topic weights must be between 0 and 100." },
@@ -210,37 +229,15 @@ export async function PUT(
       );
     }
 
-    if (configurations.length === 0) {
-      await db.transaction(async (tx) => {
-        await tx.orm.public.AssessmentTopic
-          .where({ assessmentId: id })
-          .deleteAll();
-      });
-
-      return NextResponse.json({
-        message: "Topic configuration cleared successfully.",
-        topics: [],
-      });
-    }
-
-    const curriculumTopics = await db.orm.public.CurriculumTopic
-      .where({
-        classLevelId: assessment.classLevelId,
-        ...(assessment.examBodyId
-          ? { examBodyId: assessment.examBodyId }
-          : {}),
-      })
-      .include("topic")
-      .all();
+    const curriculumTopics = await getAssessmentCurriculumTopics(
+      assessment.classLevelId,
+      assessment.subjectId,
+    );
 
     const eligibleTopicIds = new Set(
-      curriculumTopics
-        .filter(
-          (item) =>
-            item.topic &&
-            item.topic.subjectId === assessment.subjectId,
-        )
-        .map((item) => item.topicId),
+      curriculumTopics.flatMap((curriculumTopic) =>
+        curriculumTopic.subtopics.map((topic) => topic.id),
+      ),
     );
 
     const invalidTopic = topicIds.find(
@@ -262,21 +259,26 @@ export async function PUT(
         .where({ assessmentId: id })
         .deleteAll();
 
-      await tx.orm.public.AssessmentTopic.createAll(
-        configurations.map((item) => ({
-          assessmentId: id,
-          topicId: item.topicId,
-          questionCount: item.questionCount,
-          weightPercent:
-            item.weightPercent === null
-              ? null
-              : String(item.weightPercent),
-        })),
-      );
+      if (configurations.length > 0) {
+        await tx.orm.public.AssessmentTopic.createAll(
+          configurations.map((item) => ({
+            assessmentId: id,
+            topicId: item.topicId,
+            questionCount: item.questionCount,
+            weightPercent:
+              item.weightPercent === null
+                ? null
+                : String(item.weightPercent),
+          })),
+        );
+      }
     });
 
     return NextResponse.json({
-      message: "Topic configuration saved successfully.",
+      message:
+        configurations.length > 0
+          ? "Topic configuration saved successfully."
+          : "Topic configuration cleared successfully.",
       topics: configurations,
     });
   } catch (error) {

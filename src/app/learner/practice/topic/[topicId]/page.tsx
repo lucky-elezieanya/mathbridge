@@ -61,16 +61,17 @@ async function TopicQuizContent({ params }: PageProps) {
   const { topicId } = await params;
 
   const [
-    curriculumTopic,
+    topic,
     settings,
     learnerClass,
   ] = await Promise.all([
-    db.orm.public.CurriculumTopic
-      .where({
-        classLevelId,
-        topicId,
-      })
-      .include("topic")
+    db.orm.public.Topic
+      .where({ id: topicId })
+      .select(
+        "id",
+        "name",
+        "curriculumTopicId",
+      )
       .first(),
 
     db.orm.public.PlatformSettings
@@ -90,7 +91,30 @@ async function TopicQuizContent({ params }: PageProps) {
       .first(),
   ]);
 
+  if (!topic) {
+    notFound();
+  }
+
+  // Resolve the subtopic's parent syllabus topic.
+  const curriculumTopic = await db.orm.public.CurriculumTopic
+    .where({ id: topic.curriculumTopicId })
+    .select("id", "curriculumId")
+    .first();
+
   if (!curriculumTopic) {
+    notFound();
+  }
+
+  // Confirm that the parent curriculum belongs to the learner's class.
+  const curriculum = await db.orm.public.Curriculum
+    .where({
+      id: curriculumTopic.curriculumId,
+      classLevelId,
+    })
+    .select("id")
+    .first();
+
+  if (!curriculum) {
     notFound();
   }
 
@@ -105,7 +129,7 @@ async function TopicQuizContent({ params }: PageProps) {
 
   const selectedQuestionIds = await getSelectedQuestionIds({
     classLevelId,
-    topicId,
+    topicId: topic.id,
     questionCount,
     shuffleQuestions,
   });
@@ -124,7 +148,7 @@ async function TopicQuizContent({ params }: PageProps) {
 
         <p className="mt-2 text-sm text-slate-500">
           There are currently no published questions for{" "}
-          {curriculumTopic.topic.name} in your class.
+          {topic.name} in your class.
         </p>
 
         <Link
@@ -177,7 +201,7 @@ async function TopicQuizContent({ params }: PageProps) {
             </p>
 
             <h1 className="text-xl font-bold text-slate-900">
-              {curriculumTopic.topic.name}
+              {topic.name}
             </h1>
           </div>
         </div>

@@ -38,41 +38,40 @@ export async function getSelectedQuestionIds({
 
   const questionIdsPlan = db.sql.public.Question
     .innerJoin(
-      db.sql.public.QuestionCurriculum,
+      db.sql.public.Topic,
       (f, fns) =>
         fns.eq(
-          f.Question.id,
-          f.QuestionCurriculum.questionId,
+          f.Question.topicId,
+          f.Topic.id,
         ),
     )
     .innerJoin(
       db.sql.public.CurriculumTopic,
       (f, fns) =>
         fns.eq(
-          f.QuestionCurriculum.curriculumTopicId,
+          f.Topic.curriculumTopicId,
           f.CurriculumTopic.id,
+        ),
+    )
+    .innerJoin(
+      db.sql.public.Curriculum,
+      (f, fns) =>
+        fns.eq(
+          f.CurriculumTopic.curriculumId,
+          f.Curriculum.id,
         ),
     )
     .select((f) => ({
       id: f.Question.id,
     }))
     .where((f, fns) =>
-      topicId
-        ? fns.and(
-            fns.eq(f.Question.status, "published"),
-            fns.eq(
-              f.CurriculumTopic.classLevelId,
-              classLevelId,
-            ),
-            fns.eq(f.Question.topicId, topicId),
-          )
-        : fns.and(
-            fns.eq(f.Question.status, "published"),
-            fns.eq(
-              f.CurriculumTopic.classLevelId,
-              classLevelId,
-            ),
-          ),
+      fns.and(
+        fns.eq(f.Question.status, "published"),
+        fns.eq(f.Curriculum.classLevelId, classLevelId),
+        ...(topicId
+          ? [fns.eq(f.Question.topicId, topicId)]
+          : []),
+      ),
     )
     .groupBy((f) => f.Question.id)
     .orderBy(
@@ -89,8 +88,6 @@ export async function getSelectedQuestionIds({
 
   return rows.map((question) => question.id);
 }
-
-
 
 /**
  * Fetches selected published questions, verifies class eligibility,
@@ -241,5 +238,44 @@ export async function getAllClassLevels() {
   return db.orm.public.ClassLevel
     .include(
       "programmeLevels")
+    .all();
+}
+
+export async function getAssessmentCurriculumTopics(
+  classLevelId: string,
+  subjectId: string,
+) {
+  const curriculum = await db.orm.public.Curriculum
+    .where({
+      classLevelId,
+      subjectId,
+    })
+    .select("id")
+    .first();
+
+  if (!curriculum) {
+    return [];
+  }
+
+  return db.orm.public.CurriculumTopic
+    .where({
+      curriculumId: curriculum.id,
+    })
+    .select(
+      "id",
+      "name",
+      "sequence",
+      "isCore",
+    )
+    .include("subtopics", (topics) =>
+      topics.select(
+        "id",
+        "name",
+        "description",
+        "sortOrder",
+        "curriculumTopicId",
+      ),
+    )
+    .orderBy((item) => item.sequence.asc())
     .all();
 }

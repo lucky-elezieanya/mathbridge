@@ -85,6 +85,7 @@ enum ProgressReportDeliveryStatus {
 // ACADEMIC STRUCTURE
 // ============================================================
 
+
 model ClassLevel {
   id        Uuid   @id @onCreate(uuid(7))
   name      String
@@ -92,8 +93,8 @@ model ClassLevel {
   sortOrder Int    @default(0)
 
   programmeLevels ProgrammeClassLevel[]
-  curriculumTopics CurriculumTopic[]
-  assessments Assessment[]
+  curricula       Curriculum[]
+  assessments     Assessment[]
   learnerProfiles LearnerProfile[]
   teachingClasses TeachingClass[]
 
@@ -108,8 +109,7 @@ model ExamBody {
   description String?
 
   programmeExams ProgrammeExamBody[]
-  curriculumTopics CurriculumTopic[]
-  assessments Assessment[]
+  assessments    Assessment[]
 
   createdAt temporal.CreatedAt
   updatedAt temporal.UpdatedAt
@@ -120,8 +120,8 @@ model Subject {
   name String
   code String @unique
 
-  programmes Programme[]
-  topics     Topic[]
+  programmes  Programme[]
+  curricula   Curriculum[]
   assessments Assessment[]
 
   createdAt temporal.CreatedAt
@@ -248,6 +248,65 @@ model ClassMembershipEvent {
 // TOPICS AND CURRICULUM
 // ============================================================
 
+// A curriculum represents one subject syllabus for one class level.
+// For example: JSS3 Mathematics or SS1 Mathematics.
+model Curriculum {
+  id Uuid @id @onCreate(uuid(7))
+
+  classLevelId Uuid
+  subjectId    Uuid
+
+  classLevel ClassLevel @relation(
+    fields: [classLevelId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  subject Subject @relation(
+    fields: [subjectId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  topics CurriculumTopic[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([classLevelId, subjectId])
+  @@index([subjectId])
+}
+
+// Major topic areas within a curriculum.
+// Examples: Algebra, Geometry, Number and Numeration.
+model CurriculumTopic {
+  id          Uuid   @id @onCreate(uuid(7))
+  name        String
+  slug        String
+  description String?
+  sequence    Int    @default(0)
+  isCore      Boolean @default(true)
+
+  curriculumId Uuid
+
+  curriculum Curriculum @relation(
+    fields: [curriculumId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  subtopics Topic[]
+  questionLinks QuestionCurriculum[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([curriculumId, slug])
+  @@index([curriculumId, sequence])
+}
+
+// Individual topics/subtopics belonging to a major curriculum topic.
+// Topic records are independent between curricula, even when names match.
 model Topic {
   id          Uuid   @id @onCreate(uuid(7))
   name        String
@@ -255,42 +314,22 @@ model Topic {
   description String?
   sortOrder   Int    @default(0)
 
-  subjectId Uuid
-  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  curriculumTopicId Uuid
 
-  parentTopicId Uuid?
-  parentTopic   Topic?  @relation("TopicHierarchy", fields: [parentTopicId], references: [id], onDelete: SetNull)
-  subtopics     Topic[] @relation("TopicHierarchy")
+  curriculumTopic CurriculumTopic @relation(
+    fields: [curriculumTopicId],
+    references: [id],
+    onDelete: Cascade
+  )
 
-  curriculumTopics CurriculumTopic[]
   questions        Question[]
   assessmentTopics AssessmentTopic[]
 
   createdAt temporal.CreatedAt
   updatedAt temporal.UpdatedAt
 
-  @@unique([subjectId, slug])
-}
-
-model CurriculumTopic {
-  id        Uuid @id @onCreate(uuid(7))
-  sequence  Int  @default(0)
-  isCore    Boolean @default(true)
-
-  classLevelId Uuid
-  examBodyId   Uuid
-  topicId      Uuid
-
-  classLevel ClassLevel @relation(fields: [classLevelId], references: [id], onDelete: Restrict)
-  examBody   ExamBody   @relation(fields: [examBodyId], references: [id], onDelete: Restrict)
-  topic      Topic      @relation(fields: [topicId], references: [id], onDelete: Restrict)
-
-  questionLinks QuestionCurriculum[]
-
-  createdAt temporal.CreatedAt
-  updatedAt temporal.UpdatedAt
-
-  @@unique([classLevelId, examBodyId, topicId])
+  @@unique([curriculumTopicId, slug])
+  @@index([curriculumTopicId, sortOrder])
 }
 
 // ============================================================
