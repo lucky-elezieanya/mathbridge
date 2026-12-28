@@ -218,6 +218,7 @@ async function TopicQuizContent({ params }: PageProps) {
         questions={questions}
         allowRetake={settings?.allowPracticeRetakes ?? true}
         showSolutions={settings?.showSolutionsAfterPractice ?? true}
+        classLevelId={classLevelId}
       />
     </>
   );

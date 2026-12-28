@@ -106,11 +106,13 @@ export async function getSelectedQuestions(
       question.id.in(selectedQuestionIds),
     )
     .where({ status: "published" })
-    .where((question) =>
-      question.curriculumLinks.some((link) =>
-        link.curriculumTopic.some({ classLevelId }),
-      ),
-    )
+   .where((question) =>
+        question.curriculumLinks.some((link) =>
+          link.curriculumTopic.some((curriculumTopic) =>
+            curriculumTopic.curriculum.some({ classLevelId }),
+          ),
+        ),
+      )
     .include("topic")
     .include("media", (media) =>
       media.include("mediaAsset", (asset) =>
