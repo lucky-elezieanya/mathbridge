@@ -1,9 +1,10 @@
-
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { getCurrentLearner } from "@/lib/auth";
 import { db } from "@/prisma/db";
 
 export async function POST(request: Request) {
+  await connection();
+
   let body: unknown;
 
   try {
@@ -11,7 +12,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { error: "Invalid request body." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -26,12 +27,14 @@ export async function POST(request: Request) {
     !Array.isArray(questionIds) ||
     questionIds.length === 0 ||
     questionIds.length > 100 ||
-    !questionIds.every((id) => typeof id === "string" && id.length > 0) ||
+    !questionIds.every(
+      (id) => typeof id === "string" && id.trim().length > 0,
+    ) ||
     new Set(questionIds).size !== questionIds.length
   ) {
     return NextResponse.json(
       { error: "Invalid question list." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -42,7 +45,7 @@ export async function POST(request: Request) {
   ) {
     return NextResponse.json(
       { error: "Invalid submitted answers." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -51,12 +54,12 @@ export async function POST(request: Request) {
 
   if (
     Object.keys(submittedAnswers).some(
-      (id) => !ids.includes(id)
+      (id) => !ids.includes(id),
     )
   ) {
     return NextResponse.json(
       { error: "Answers contain unknown questions." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -70,7 +73,7 @@ export async function POST(request: Request) {
       if (!learner.currentClassLevelId) {
         return NextResponse.json(
           { error: "Your account has no assigned class." },
-          { status: 403 }
+          { status: 403 },
         );
       }
 
@@ -84,24 +87,25 @@ export async function POST(request: Request) {
       ) {
         return NextResponse.json(
           { error: "A valid class level is required." },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
-      effectiveClassLevelId = classLevelId;
+      effectiveClassLevelId = classLevelId.trim();
     }
 
-    // Fetch only the submitted questions that are published
-    // and mapped to the effective class.
+    // Only mark published questions mapped to the effective class.
     const publishedQuestions = await db.orm.public.Question
       .where((question) => question.id.in(ids))
       .where({ status: "published" })
       .where((question) =>
         question.curriculumLinks.some((link) =>
-          link.curriculumTopic.some({
-            classLevelId: effectiveClassLevelId,
-          })
-        )
+          link.curriculumTopic.some((curriculumTopic) =>
+            curriculumTopic.curriculum.some({
+              classLevelId: effectiveClassLevelId,
+            }),
+          ),
+        ),
       )
       .include("options")
       .include("topic")
@@ -110,7 +114,7 @@ export async function POST(request: Request) {
     if (publishedQuestions.length !== ids.length) {
       return NextResponse.json(
         { error: "Some quiz questions are unavailable." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -118,12 +122,13 @@ export async function POST(request: Request) {
       publishedQuestions.map((question) => [
         question.id,
         question,
-      ])
+      ]),
     );
 
     // Preserve the question order supplied by the quiz.
     const questions = ids.map((id) => questionMap.get(id)!);
 
+    // Validate submitted option IDs against their respective questions.
     for (const question of questions) {
       const selectedOptionId = submittedAnswers[question.id];
 
@@ -133,13 +138,13 @@ export async function POST(request: Request) {
         (
           typeof selectedOptionId !== "string" ||
           !question.options.some(
-            (option) => option.id === selectedOptionId
+            (option) => option.id === selectedOptionId,
           )
         )
       ) {
         return NextResponse.json(
           { error: "An invalid answer option was submitted." },
-          { status: 400 }
+          { status: 400 },
         );
       }
     }
@@ -149,7 +154,7 @@ export async function POST(request: Request) {
 
     const results = questions.map((question) => {
       const correctOption = question.options.find(
-        (option) => option.isCorrect
+        (option) => option.isCorrect,
       );
 
       const selectedOptionId =
@@ -193,7 +198,7 @@ export async function POST(request: Request) {
       percentage,
       totalQuestions: questions.length,
       correctAnswers: results.filter(
-        (result) => result.isCorrect
+        (result) => result.isCorrect,
       ).length,
       results,
     });
@@ -202,7 +207,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       { error: "Unable to mark this quiz. Please try again." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
