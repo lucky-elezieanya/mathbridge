@@ -166,7 +166,7 @@ async function LearnerDashboardContent() {
               </div>
 
               <h3 className="mt-5 text-lg font-bold text-slate-900">
-                Examinations
+                Assessments
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
@@ -175,7 +175,7 @@ async function LearnerDashboardContent() {
               </p>
 
               <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-indigo-700">
-                View examinations
+                View assessments
                 <ArrowRight className="h-4 w-4" />
               </span>
             </Link>
@@ -198,7 +198,7 @@ async function LearnerDashboardContent() {
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
                 Review previous attempts, check your scores, and monitor
-                your examination performance.
+                your assessments performances.
               </p>
 
               <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">

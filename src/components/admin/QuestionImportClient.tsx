@@ -16,6 +16,12 @@ import {
   XCircle,
 } from "lucide-react";
 
+type ClassLevel = {
+  id: string;
+  name: string;
+  code: string;
+};
+
 type Subject = {
   id: string;
   name: string;
@@ -36,7 +42,7 @@ type PreviewQuestion = {
   difficulty: string | null;
   marks: number | null;
   curriculumSlugs: string[];
-  resolvedCurriculumIds: string[];
+ resolvedCurriculumTopicIds: string[];
   options: {
     label: string;
     position: number;
@@ -46,6 +52,10 @@ type PreviewQuestion = {
 
 type PreviewResponse = {
   message: string;
+  classLevel: {
+    id: string;
+    name: string;
+  };
   subject: {
     id: string;
     name: string;
@@ -76,51 +86,74 @@ type ImportResponse = {
 export default function QuestionImportClient() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [subjectId, setSubjectId] = useState("");
-  const [fileName, setFileName] = useState("");
-  const [questions, setQuestions] = useState<unknown[]>([]);
-  const [preview, setPreview] = useState<PreviewResponse | null>(null);
+  const [classLevels, setClassLevels] = useState<ClassLevel[]>([]);
+const [subjects, setSubjects] = useState<Subject[]>([]);
 
-  const [loadingSubjects, setLoadingSubjects] = useState(true);
-  const [validating, setValidating] = useState(false);
-  const [importing, setImporting] = useState(false);
+const [classLevelId, setClassLevelId] = useState("");
+const [subjectId, setSubjectId] = useState("");
 
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+const [fileName, setFileName] = useState("");
+const [questions, setQuestions] = useState<unknown[]>([]);
+const [preview, setPreview] = useState<PreviewResponse | null>(null);
 
-  async function loadSubjects() {
-    setLoadingSubjects(true);
-    setError("");
+const [loadingOptions, setLoadingOptions] = useState(true);
+const [validating, setValidating] = useState(false);
+const [importing, setImporting] = useState(false);
 
-    try {
-      const response = await fetch("/api/admin/subjects", {
+const [error, setError] = useState("");
+const [success, setSuccess] = useState("");
+
+async function loadImportOptions() {
+  setLoadingOptions(true);
+  setError("");
+
+  try {
+    const [classLevelsResponse, subjectsResponse] = await Promise.all([
+      fetch("/api/admin/class-levels", {
         cache: "no-store",
-      });
+      }),
+      fetch("/api/admin/subjects", {
+        cache: "no-store",
+      }),
+    ]);
 
-      const result = await response.json();
+    const [classLevelsResult, subjectsResult] = await Promise.all([
+      classLevelsResponse.json(),
+      subjectsResponse.json(),
+    ]);
 
-      if (!response.ok) {
-        throw new Error(result.message ?? "Unable to load subjects.");
-      }
-
-      setSubjects(result.subjects ?? []);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to load subjects.",
+    if (!classLevelsResponse.ok) {
+      throw new Error(
+        classLevelsResult.message ?? "Unable to load class levels.",
       );
-    } finally {
-      setLoadingSubjects(false);
     }
-  }
 
+    if (!subjectsResponse.ok) {
+      throw new Error(
+        subjectsResult.message ?? "Unable to load subjects.",
+      );
+    }
+
+    setClassLevels(classLevelsResult.classLevels ?? []);
+    setSubjects(subjectsResult.subjects ?? []);
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to load import options.",
+    );
+  } finally {
+    setLoadingOptions(false);
+  }
+}
   // Load subjects when the component first mounts.
-  useEffect(() => {
-    const fetchSubjects = async () => {
-      await loadSubjects();
-    };
-    fetchSubjects();
-  }, []);
+useEffect(() => {
+  const fetchOptions = async () => {
+    await loadImportOptions();
+  };
+
+  fetchOptions();
+}, []);
 
   function resetImport() {
     setFileName("");
@@ -192,10 +225,15 @@ export default function QuestionImportClient() {
   }
 
   async function validateQuestions() {
-    if (!subjectId) {
-      setError("Select a subject first.");
-      return;
-    }
+if (!classLevelId) {
+  setError("Select a class level first.");
+  return;
+}
+
+if (!subjectId) {
+  setError("Select a subject first.");
+  return;
+}
 
     if (questions.length === 0) {
       setError("Select a valid JSON file first.");
@@ -216,6 +254,7 @@ export default function QuestionImportClient() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
+            classLevelId,
             subjectId,
             questions,
           }),
@@ -241,6 +280,10 @@ export default function QuestionImportClient() {
   }
 
   async function importQuestions() {
+    if (!classLevelId || !subjectId) {
+      setError("Select a class level and subject before importing.");
+      return;
+    }
     if (!preview || preview.summary.valid === 0) {
       setError("There are no valid questions to import.");
       return;
@@ -262,7 +305,8 @@ export default function QuestionImportClient() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
+       body: JSON.stringify({
+          classLevelId,
           subjectId,
           questions: preview.questions
             .filter((question) => question.valid)
@@ -417,12 +461,49 @@ export default function QuestionImportClient() {
               1. Configure your import
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Select the subject to which the questions belong.
-            </p>
+           <p className="mt-1 text-sm text-slate-500">
+  Select the class level and subject whose curriculum contains the questions.
+</p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-3">
+            <div>
+  <label
+    htmlFor="import-class-level"
+    className="mb-2 block text-sm font-medium text-slate-700"
+  >
+    Class level
+  </label>
+
+  <select
+    id="import-class-level"
+    value={classLevelId}
+    onChange={(event) => {
+      setClassLevelId(event.target.value);
+      setPreview(null);
+      setSuccess("");
+      setError("");
+    }}
+    disabled={loadingOptions || validating || importing}
+    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
+  >
+    <option value="">
+      {loadingOptions ? "Loading class levels..." : "Select class level"}
+    </option>
+
+    {classLevels.map((classLevel) => (
+      <option key={classLevel.id} value={classLevel.id}>
+        {classLevel.name} ({classLevel.code})
+      </option>
+    ))}
+  </select>
+
+  {!loadingOptions && classLevels.length === 0 && (
+    <p className="mt-2 text-xs text-amber-600">
+      No class levels found. Create a class level before importing.
+    </p>
+  )}
+</div>
             <div>
               <label
                 htmlFor="import-subject"
@@ -439,12 +520,12 @@ export default function QuestionImportClient() {
                   setPreview(null);
                   setSuccess("");
                 }}
-                disabled={loadingSubjects || validating || importing}
+             disabled={loadingOptions || validating || importing}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
               >
-                <option value="">
-                  {loadingSubjects ? "Loading subjects..." : "Select subject"}
-                </option>
+              <option value="">
+  {loadingOptions ? "Loading subjects..." : "Select subject"}
+</option>
 
                 {subjects.map((subject) => (
                   <option key={subject.id} value={subject.id}>
@@ -453,7 +534,7 @@ export default function QuestionImportClient() {
                 ))}
               </select>
 
-              {!loadingSubjects && subjects.length === 0 && (
+              {!loadingOptions && subjects.length === 0 && (
                 <p className="mt-2 text-xs text-amber-600">
                   No subjects found. Create a subject before importing.
                 </p>
@@ -519,7 +600,8 @@ export default function QuestionImportClient() {
             <button
               type="button"
               onClick={() => void validateQuestions()}
-              disabled={
+             disabled={
+                !classLevelId ||
                 !subjectId ||
                 questions.length === 0 ||
                 validating ||
@@ -602,15 +684,15 @@ export default function QuestionImportClient() {
         <li>• Exactly one correct answer.</li>
         <li>• Difficulty: beginner, intermediate or advanced.</li>
         <li>• At least one curriculum slug.</li>
-        <li>• Curriculum slug format: JSS3-BECE or SS3-WAEC.</li>
-        <li>• Topic slug must match an existing topic.</li>
+        <li>• curriculumSlugs must match existing major curriculum topic slugs.</li>
+        <li>• topicSlug must match an existing subtopic under the selected curriculum.</li>
         <li>• Imported questions start as drafts.</li>
         <li>• Maximum 500 questions per import.</li>
       </ul>
     </div>
   </div>
 
-  <div className="mt-6">
+    <div className="mt-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h3 className="font-semibold text-slate-900">
@@ -628,26 +710,26 @@ export default function QuestionImportClient() {
           void navigator.clipboard.writeText(
             JSON.stringify(
               [
-                {
-                  topicSlug: "algebra",
-                  curriculumSlugs: ["JSS3-BECE", "SS3-WAEC"],
-                  prompt: "If 3x + 5 = 20, find the value of x.",
-                  difficulty: "beginner",
-                  marks: 2,
-                  explanation:
-                    "Subtract 5 from both sides: 3x = 15. Divide both sides by 3: x = 5.",
-                  source: {
-                    label: "WAEC",
-                    year: 2024,
-                    reference: "Question 12",
-                  },
-                  options: [
-                    { label: "3", position: 1, isCorrect: false },
-                    { label: "5", position: 2, isCorrect: true },
-                    { label: "7", position: 3, isCorrect: false },
-                    { label: "8", position: 4, isCorrect: false },
-                  ],
-                },
+              {
+              topicSlug: "quadratic-equations",
+              curriculumSlugs: ["algebraic-processes"],
+              prompt: "If x² - 5x + 6 = 0, find the values of x.",
+              difficulty: "intermediate",
+              marks: 2,
+              explanation:
+                "Factorise the expression as (x - 2)(x - 3) = 0. Therefore, x = 2 or x = 3.",
+              source: {
+                label: "WAEC",
+                year: 2024,
+                reference: "Question 12",
+              },
+              options: [
+                { label: "2 and 3", position: 1, isCorrect: true },
+                { label: "1 and 6", position: 2, isCorrect: false },
+                { label: "-2 and -3", position: 3, isCorrect: false },
+                { label: "2 and 5", position: 4, isCorrect: false },
+              ],
+                }
               ],
               null,
               2,
@@ -661,49 +743,52 @@ export default function QuestionImportClient() {
       </button>
     </div>
 
-    <pre className="mt-4 max-h-[520px] overflow-auto rounded-xl bg-slate-950 p-5 text-xs leading-6 text-slate-100 sm:text-sm">
+    <pre className="mt-4 max-h-130 overflow-auto rounded-xl bg-slate-950 p-5 text-xs leading-6 text-slate-100 sm:text-sm">
       <code>{JSON.stringify(
         [
-          {
-            topicSlug: "algebra",
-            curriculumSlugs: ["JSS3-BECE", "SS3-WAEC"],
-            prompt: "If 3x + 5 = 20, find the value of x.",
-            difficulty: "beginner",
-            marks: 2,
-            explanation:
-              "Subtract 5 from both sides: 3x = 15. Divide both sides by 3: x = 5.",
-            source: {
-              label: "WAEC",
-              year: 2024,
-              reference: "Question 12",
-            },
-            options: [
-              { label: "3", position: 1, isCorrect: false },
-              { label: "5", position: 2, isCorrect: true },
-              { label: "7", position: 3, isCorrect: false },
-              { label: "8", position: 4, isCorrect: false },
-            ],
-          },
+         {
+  topicSlug: "quadratic-equations",
+  curriculumSlugs: ["algebraic-processes"],
+  prompt: "If x² - 5x + 6 = 0, find the values of x.",
+  difficulty: "intermediate",
+  marks: 2,
+  explanation:
+    "Factorise the expression as (x - 2)(x - 3) = 0. Therefore, x = 2 or x = 3.",
+  source: {
+    label: "WAEC",
+    year: 2024,
+    reference: "Question 12",
+  },
+  options: [
+    { label: "2 and 3", position: 1, isCorrect: true },
+    { label: "1 and 6", position: 2, isCorrect: false },
+    { label: "-2 and -3", position: 3, isCorrect: false },
+    { label: "2 and 5", position: 4, isCorrect: false },
+  ],
+}
         ],
         null,
         2,
       )}</code>
     </pre>
 
-    <div className="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4">
-      <p className="text-sm font-semibold text-blue-900">
-        Understanding the curriculum slugs
-      </p>
+      
+      <div className="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4">
+        <p className="text-sm font-semibold text-blue-900">
+          Understanding the curriculum slugs
+        </p>
 
-      <p className="mt-1 text-sm leading-6 text-blue-800">
-        Each curriculum slug combines the class level code and examination
-        body code. For example, JSS3-BECE represents JSS3 under BECE,
-        while SS3-WAEC represents SS3 under WAEC. These must correspond
-        to existing curriculum records in MathBridge Academy.
-      </p>
-    </div>
-  </div>
-</section>
+        <p className="mt-1 text-sm leading-6 text-blue-800">
+          Select the class level and subject above before validating your file.
+          Each curriculumSlug identifies a major topic (CurriculumTopic) in
+          that curriculum, while topicSlug identifies a subtopic (Topic)
+          belonging to a major topic. Use the actual slugs configured in
+          the selected curriculum.
+        </p>
+        </div>
+      </div>
+      
+        </section>
 
 
         {preview && (
@@ -716,8 +801,10 @@ export default function QuestionImportClient() {
                   </h2>
 
                   <p className="mt-1 text-sm text-slate-500">
-                    Subject: {preview.subject.name}
-                  </p>
+                  Class level: {preview.classLevel.name}
+                  <span className="mx-2">·</span>
+                  Subject: {preview.subject.name}
+                </p>
                 </div>
 
                 <button

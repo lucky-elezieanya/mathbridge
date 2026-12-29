@@ -323,15 +323,15 @@ export default function QuizClient({
                     : "Incorrect answer"}
                 </p>
 
-                <p className="mt-2 text-sm text-gray-700">
-  <strong>Correct answer:</strong>{" "}
-  {questionResult.correctOptionLabel && (
-    <RichContent
-      content={questionResult.correctOptionLabel}
-      className="mt-1"
-    />
-  )}
-</p>
+                    <div className="mt-2 text-sm text-gray-700">
+                    <strong>Correct answer:</strong>{" "}
+                    {questionResult.correctOptionLabel && (
+                      <RichContent
+                        content={questionResult.correctOptionLabel}
+                        className="mt-1"
+                      />
+                    )}
+                  </div>
 
               {questionResult.explanation && (
   <div className="mt-3 text-sm leading-6 text-gray-600">

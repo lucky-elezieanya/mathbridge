@@ -1,6 +1,5 @@
 
-import { NextRequest, NextResponse } from "next/server";
-import { connection } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 
 import { getCurrentAdmin } from "@/lib/auth";
 import { db } from "@/prisma/db";
@@ -43,10 +42,7 @@ function isDifficulty(value: unknown): value is QuestionDifficulty {
   );
 }
 
-function validateQuestion(
-  raw: unknown,
-  index: number,
-) {
+function validateQuestion(raw: unknown, index: number) {
   if (!isRecord(raw)) {
     throw new Error(`Question ${index + 1} must be an object.`);
   }
@@ -206,9 +202,9 @@ function validateQuestion(
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    await connection();
+  await connection();
 
+  try {
     const admin = await getCurrentAdmin();
 
     if (!admin) {
@@ -227,7 +223,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body: unknown = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { message: "Invalid import data." },
+        { status: 400 },
+      );
+    }
 
     if (!isRecord(body)) {
       return NextResponse.json(
@@ -236,10 +241,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (
-      typeof body.subjectId !== "string" ||
-      !body.subjectId.trim()
-    ) {
+    const classLevelId =
+      typeof body.classLevelId === "string"
+        ? body.classLevelId.trim()
+        : "";
+
+    const subjectId =
+      typeof body.subjectId === "string"
+        ? body.subjectId.trim()
+        : "";
+
+    if (!classLevelId) {
+      return NextResponse.json(
+        { message: "Select a class level before importing." },
+        { status: 400 },
+      );
+    }
+
+    if (!subjectId) {
       return NextResponse.json(
         { message: "Select a subject before importing." },
         { status: 400 },
@@ -285,37 +304,52 @@ export async function POST(request: NextRequest) {
     }
 
     const result = await db.transaction(async (tx) => {
-      const subject = await tx.orm.public.Subject
-        .where({ id: body.subjectId as string })
-        .select("id", "name")
-        .first();
+      const [classLevel, subject] = await Promise.all([
+        tx.orm.public.ClassLevel
+          .where({ id: classLevelId })
+          .select("id", "name")
+          .first(),
+
+        tx.orm.public.Subject
+          .where({ id: subjectId })
+          .select("id", "name")
+          .first(),
+      ]);
+
+      if (!classLevel) {
+        throw new Error("The selected class level does not exist.");
+      }
 
       if (!subject) {
         throw new Error("The selected subject does not exist.");
       }
 
-      // Resolve every curriculum belonging to the selected subject.
-      const curricula = await tx.orm.public.Curriculum
-        .where({ subjectId: subject.id })
+      const curriculum = await tx.orm.public.Curriculum
+        .where({
+          classLevelId: classLevel.id,
+          subjectId: subject.id,
+        })
         .select("id")
-        .all();
+        .first();
 
-      const curriculumIds = curricula.map((item) => item.id);
-
-      if (curriculumIds.length === 0) {
-        throw new Error("No curricula exist for the selected subject.");
+      if (!curriculum) {
+        throw new Error(
+          "No curriculum exists for the selected class level and subject.",
+        );
       }
 
       const curriculumTopics = await tx.orm.public.CurriculumTopic
-        .where((item) => item.curriculumId.in(curriculumIds))
-        .select("id", "name", "slug", "curriculumId")
+        .where({ curriculumId: curriculum.id })
+        .select("id", "name", "slug")
         .all();
 
-      const curriculumTopicIds = curriculumTopics.map((item) => item.id);
-
-      if (curriculumTopicIds.length === 0) {
-        throw new Error("No curriculum topics exist for the selected subject.");
+      if (curriculumTopics.length === 0) {
+        throw new Error(
+          "No curriculum topics exist for the selected curriculum.",
+        );
       }
+
+      const curriculumTopicIds = curriculumTopics.map((item) => item.id);
 
       const topics = await tx.orm.public.Topic
         .where((item) => item.curriculumTopicId.in(curriculumTopicIds))
@@ -323,28 +357,28 @@ export async function POST(request: NextRequest) {
         .all();
 
       if (topics.length === 0) {
-        throw new Error("No subtopics exist for the selected subject.");
+        throw new Error(
+          "No subtopics exist for the selected curriculum.",
+        );
       }
 
       const curriculumTopicById = new Map(
         curriculumTopics.map((item) => [item.id, item]),
       );
 
-      const curriculumTopicByCurriculumAndSlug = new Map(
+      const curriculumTopicBySlug = new Map(
         curriculumTopics.map((item) => [
-          `${item.curriculumId}:${normalizeSlug(item.slug)}`,
+          normalizeSlug(item.slug),
           item,
         ]),
       );
 
-      const topicsBySlug = new Map<
-        string,
-        typeof topics
-      >();
+      const topicsBySlug = new Map<string, typeof topics>();
 
       for (const topic of topics) {
         const slug = normalizeSlug(topic.slug);
         const existing = topicsBySlug.get(slug) ?? [];
+
         existing.push(topic);
         topicsBySlug.set(slug, existing);
       }
@@ -377,44 +411,43 @@ export async function POST(request: NextRequest) {
         try {
           const candidates = topicsBySlug.get(question.topicSlug) ?? [];
 
-          // A Topic slug is only unique within its parent CurriculumTopic.
-          // curriculumSlugs help resolve it to the intended curriculum.
-          const matchingTopics = candidates.filter((topic) => {
-            const parent = curriculumTopicById.get(
-              topic.curriculumTopicId,
-            );
-
-            if (!parent) {
-              return false;
-            }
-
-            return question.curriculumSlugs.every((slug) =>
-              curriculumTopicByCurriculumAndSlug.has(
-                `${parent.curriculumId}:${slug}`,
-              ),
-            );
-          });
-
-          if (matchingTopics.length === 0) {
+          if (candidates.length === 0) {
             throw new Error(
-              `Topic "${question.topicSlug}" was not found in a curriculum matching the supplied curriculumSlugs.`,
+              `Topic "${question.topicSlug}" was not found in the selected curriculum.`,
             );
           }
 
-          if (matchingTopics.length > 1) {
+          if (candidates.length > 1) {
             throw new Error(
-              `Topic slug "${question.topicSlug}" is ambiguous. Use a topicSlug that uniquely identifies a subtopic within the selected subject.`,
+              `Topic slug "${question.topicSlug}" is ambiguous within the selected curriculum.`,
             );
           }
 
-          const topic = matchingTopics[0];
+          const topic = candidates[0];
+
           const parent = curriculumTopicById.get(
             topic.curriculumTopicId,
           );
 
           if (!parent) {
-            throw new Error("The topic's parent curriculum topic was not found.");
+            throw new Error(
+              "The topic's parent curriculum topic was not found.",
+            );
           }
+
+          const mappedCurriculumTopicIds = question.curriculumSlugs.map(
+            (slug) => {
+              const mapping = curriculumTopicBySlug.get(slug);
+
+              if (!mapping) {
+                throw new Error(
+                  `Curriculum topic "${slug}" does not exist in the selected curriculum.`,
+                );
+              }
+
+              return mapping.id;
+            },
+          );
 
           const key = `${topic.id}:${normalizeText(question.prompt)}`;
 
@@ -429,22 +462,6 @@ export async function POST(request: NextRequest) {
               "Duplicate prompt appears more than once in this import file.",
             );
           }
-
-          const mappedCurriculumTopicIds = question.curriculumSlugs.map(
-            (slug) => {
-              const mapping = curriculumTopicByCurriculumAndSlug.get(
-                `${parent.curriculumId}:${slug}`,
-              );
-
-              if (!mapping) {
-                throw new Error(
-                  `Curriculum topic "${slug}" does not belong to the curriculum containing topic "${topic.name}".`,
-                );
-              }
-
-              return mapping.id;
-            },
-          );
 
           fileKeys.add(key);
 
@@ -533,12 +550,15 @@ export async function POST(request: NextRequest) {
         ? error.message
         : "Unable to import questions.";
 
-    if (
-      message === "The selected subject does not exist." ||
-      message === "No curricula exist for the selected subject." ||
-      message === "No curriculum topics exist for the selected subject." ||
-      message === "No subtopics exist for the selected subject."
-    ) {
+    const validationMessages = [
+      "The selected class level does not exist.",
+      "The selected subject does not exist.",
+      "No curriculum exists for the selected class level and subject.",
+      "No curriculum topics exist for the selected curriculum.",
+      "No subtopics exist for the selected curriculum.",
+    ];
+
+    if (validationMessages.includes(message)) {
       return NextResponse.json({ message }, { status: 400 });
     }
 

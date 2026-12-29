@@ -186,6 +186,7 @@ async function TimedPracticeContent() {
         durationSeconds={durationSeconds}
         allowRetake={settings?.allowPracticeRetakes ?? true}
         showSolutions={settings?.showSolutionsAfterPractice ?? true}
+        classLevelId={classLevelId}
       />
     </>
   );

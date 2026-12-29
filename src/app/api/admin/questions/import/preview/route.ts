@@ -28,12 +28,6 @@ type ImportCurriculumTopic = {
   id: string;
   name: string;
   slug: string;
-  curriculumId: string;
-};
-
-type ImportCurriculum = {
-  id: string;
-  classLevelId: string;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -97,6 +91,16 @@ export async function POST(request: NextRequest) {
     }
 
     if (
+      typeof body.classLevelId !== "string" ||
+      !body.classLevelId.trim()
+    ) {
+      return NextResponse.json(
+        { message: "Select a class level before importing questions." },
+        { status: 400 },
+      );
+    }
+
+    if (
       typeof body.subjectId !== "string" ||
       !body.subjectId.trim()
     ) {
@@ -123,8 +127,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const classLevelId = body.classLevelId.trim();
+    const subjectId = body.subjectId.trim();
+
+    const classLevel = await db.orm.public.ClassLevel
+      .where({ id: classLevelId })
+      .select("id", "name")
+      .first();
+
+    if (!classLevel) {
+      return NextResponse.json(
+        { message: "The selected class level does not exist." },
+        { status: 400 },
+      );
+    }
+
     const subject = await db.orm.public.Subject
-      .where({ id: body.subjectId })
+      .where({ id: subjectId })
       .select("id", "name")
       .first();
 
@@ -135,51 +154,51 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // A subject can have a separate curriculum for each class level.
-    const curricula = await db.orm.public.Curriculum
-      .where({ subjectId: subject.id })
-      .select("id", "classLevelId")
-      .all() as ImportCurriculum[];
+    const curriculum = await db.orm.public.Curriculum
+      .where({
+        classLevelId: classLevel.id,
+        subjectId: subject.id,
+      })
+      .select("id")
+      .first();
 
-    const curriculumIds = curricula.map((item) => item.id);
-
-    if (curriculumIds.length === 0) {
+    if (!curriculum) {
       return NextResponse.json(
         {
           message:
-            "The selected subject does not have any curricula configured.",
+            "No curriculum is configured for the selected class level and subject.",
         },
         { status: 400 },
       );
     }
 
     const curriculumTopics = await db.orm.public.CurriculumTopic
-      .where((item) => item.curriculumId.in(curriculumIds))
-      .select("id", "name", "slug", "curriculumId")
+      .where({ curriculumId: curriculum.id })
+      .select("id", "name", "slug")
       .all() as ImportCurriculumTopic[];
 
     const curriculumTopicIds = curriculumTopics.map((item) => item.id);
 
-   const topics: ImportTopic[] = curriculumTopicIds.length > 0
-  ? await db.orm.public.Topic
-      .where((item) => item.curriculumTopicId.in(curriculumTopicIds))
-      .select(
-        "id",
-        "name",
-        "slug",
-        "curriculumTopicId",
-      )
-      .all()
-  : [];
+    const topics: ImportTopic[] = curriculumTopicIds.length > 0
+      ? await db.orm.public.Topic
+          .where((item) => item.curriculumTopicId.in(curriculumTopicIds))
+          .select(
+            "id",
+            "name",
+            "slug",
+            "curriculumTopicId",
+          )
+          .all()
+      : [];
 
-const topicIds = topics.map((topic) => topic.id);
+    const topicIds = topics.map((topic) => topic.id);
 
-const existingQuestions = topicIds.length > 0
-  ? await db.orm.public.Question
-      .where((question) => question.topicId.in(topicIds))
-      .select("prompt", "topicId")
-      .all()
-  : [];
+    const existingQuestions = topicIds.length > 0
+      ? await db.orm.public.Question
+          .where((question) => question.topicId.in(topicIds))
+          .select("prompt", "topicId")
+          .all()
+      : [];
 
     const curriculumTopicById = new Map(
       curriculumTopics.map((item) => [item.id, item]),
@@ -187,13 +206,11 @@ const existingQuestions = topicIds.length > 0
 
     const curriculumTopicBySlug = new Map(
       curriculumTopics.map((item) => [
-        `${item.curriculumId}:${normalizeSlug(item.slug)}`,
+        normalizeSlug(item.slug),
         item,
       ]),
     );
 
-    // Topic slugs are unique only within their parent CurriculumTopic.
-    // Reject ambiguous slugs rather than importing into the wrong class level.
     const topicsBySlug = new Map<string, ImportTopic[]>();
 
     for (const topic of topics) {
@@ -221,6 +238,7 @@ const existingQuestions = topicIds.length > 0
           return {
             index,
             valid: false,
+            duplicate: false,
             errors: ["Question must be a JSON object."],
           };
         }
@@ -250,11 +268,11 @@ const existingQuestions = topicIds.length > 0
           topicMatches.length === 0
         ) {
           errors.push(
-            `Topic "${question.topicSlug}" does not exist under ${subject.name}.`,
+            `Topic "${question.topicSlug}" does not exist under ${subject.name} for ${classLevel.name}.`,
           );
         } else if (topicMatches.length > 1) {
           errors.push(
-            `Topic slug "${question.topicSlug}" is ambiguous across class levels. Use a topic slug that uniquely identifies one subtopic.`,
+            `Topic slug "${question.topicSlug}" is ambiguous within the selected curriculum.`,
           );
         }
 
@@ -393,7 +411,7 @@ const existingQuestions = topicIds.length > 0
           }
         }
 
-        const resolvedCurriculumIds: string[] = [];
+        const resolvedCurriculumTopicIds: string[] = [];
 
         if (
           !Array.isArray(question.curriculumSlugs) ||
@@ -404,7 +422,31 @@ const existingQuestions = topicIds.length > 0
           )
         ) {
           errors.push("At least one valid curriculumSlug is required.");
-        } else if (topic) {
+        } else {
+          const normalizedSlugs = question.curriculumSlugs.map(
+            (slug: string) => normalizeSlug(slug),
+          );
+
+          if (
+            new Set(normalizedSlugs).size !== normalizedSlugs.length
+          ) {
+            errors.push("Duplicate curriculumSlugs were provided.");
+          }
+
+          for (const slug of normalizedSlugs) {
+            const mapping = curriculumTopicBySlug.get(slug);
+
+            if (!mapping) {
+              errors.push(
+                `Curriculum topic "${slug}" does not exist in the selected curriculum.`,
+              );
+            } else {
+              resolvedCurriculumTopicIds.push(mapping.id);
+            }
+          }
+        }
+
+        if (topic) {
           const parentCurriculumTopic = curriculumTopicById.get(
             topic.curriculumTopicId,
           );
@@ -413,55 +455,30 @@ const existingQuestions = topicIds.length > 0
             errors.push(
               `The parent curriculum topic for "${topic.name}" could not be found.`,
             );
-          } else {
-            const normalizedSlugs = question.curriculumSlugs.map(
-              (slug: string) => normalizeSlug(slug),
-            );
-
-            if (
-              new Set(normalizedSlugs).size !== normalizedSlugs.length
-            ) {
-              errors.push("Duplicate curriculumSlugs were provided.");
-            }
-
-            for (const slug of normalizedSlugs) {
-              const mapping = curriculumTopicBySlug.get(
-                `${parentCurriculumTopic.curriculumId}:${slug}`,
-              );
-
-              if (!mapping) {
-                errors.push(
-                  `Curriculum topic "${slug}" does not exist in the same curriculum as "${topic.name}".`,
-                );
-              } else {
-                resolvedCurriculumIds.push(mapping.id);
-              }
-            }
           }
         }
 
         let duplicate = false;
 
+        // Only check and register duplicates after the other validations pass.
         if (
+          errors.length === 0 &&
           topic &&
-          typeof question.prompt === "string" &&
-          question.prompt.trim()
+          typeof question.prompt === "string"
         ) {
           const key = `${topic.id}:${normalizeText(question.prompt)}`;
 
-          if (existingQuestionKeys.has(key)) {
+          if (
+            existingQuestionKeys.has(key) ||
+            fileQuestionKeys.has(key)
+          ) {
             duplicate = true;
-          } else if (fileQuestionKeys.has(key)) {
-            duplicate = true;
+            errors.push(
+              "Duplicate question: the same normalized prompt already exists for this topic or appears earlier in this file.",
+            );
           } else {
             fileQuestionKeys.add(key);
           }
-        }
-
-        if (duplicate) {
-          errors.push(
-            "Duplicate question: the same normalized prompt already exists for this topic or appears earlier in this file.",
-          );
         }
 
         return {
@@ -490,7 +507,7 @@ const existingQuestions = topicIds.length > 0
           curriculumSlugs: Array.isArray(question.curriculumSlugs)
             ? question.curriculumSlugs
             : [],
-          resolvedCurriculumIds,
+          resolvedCurriculumTopicIds,
           options: validOptions.sort(
             (a, b) => a.position - b.position,
           ),
@@ -506,6 +523,10 @@ const existingQuestions = topicIds.length > 0
 
     return NextResponse.json({
       message: "Import preview completed.",
+      classLevel: {
+        id: classLevel.id,
+        name: classLevel.name,
+      },
       subject: {
         id: subject.id,
         name: subject.name,
