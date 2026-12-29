@@ -814,7 +814,7 @@ const selectedPublishedIds = selectedIds.filter(
                           className="rounded-xl border border-slate-200 p-4 transition hover:border-blue-200"
                         >
                           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                            <div className="flex min-w-0 items-start gap-3">
+                            <div className="flex min-w-0 flex-1 items-start gap-3">
                               <input
                                 type="checkbox"
                                 checked={selectedIds.includes(question.id)}
@@ -846,14 +846,14 @@ const selectedPublishedIds = selectedIds.filter(
                                <RichContent content={question.prompt} />
 
 {/* Answer options */}
-<div className="mt-4 space-y-2">
+<div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
   {question.options
     .slice()
     .sort((a, b) => a.position - b.position)
     .map((option) => (
       <div
         key={option.id}
-        className={`flex items-start gap-3 rounded-lg border p-3 ${
+        className={`flex min-w-0 items-start gap-3 rounded-lg border p-3 ${
           option.isCorrect
             ? "border-emerald-300 bg-emerald-50"
             : "border-slate-200 bg-slate-50"
@@ -863,7 +863,7 @@ const selectedPublishedIds = selectedIds.filter(
           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
             option.isCorrect
               ? "bg-emerald-600 text-white"
-              : "bg-white text-slate-600 border border-slate-300"
+              : "border border-slate-300 bg-white text-slate-600"
           }`}
         >
           {String.fromCharCode(64 + option.position)}
@@ -898,7 +898,7 @@ const selectedPublishedIds = selectedIds.filter(
                               </div>
                             </div>
 
-                            <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end">
+                            <div className="flex w-36 shrink-0 flex-col items-start gap-3 sm:items-end">
                               <span className="text-xs text-slate-400">
                                 ID: {question.id.slice(0, 8)}
                               </span>
