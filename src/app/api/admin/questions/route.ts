@@ -542,99 +542,109 @@ export async function GET(request: NextRequest) {
         )
       : classFilteredQuestions;
 
-    const questionsQuery = searchFilteredQuestions
-      .select(
-        "id",
-        "prompt",
-        "explanation",
-        "difficulty",
-        "status",
-        "marks",
-        "topicId",
-        "createdAt",
-      )
-      .include("options", (options) =>
-        options.select("label", "isCorrect"),
-      )
-      .include("topic", (topic) =>
-        topic.select("name"),
-      )
-      .orderBy([
-        (question) => question.createdAt.desc(),
-        (question) => question.id.desc(),
-      ])
-      .limit(pageSize)
-      .offset(offset);
+   const questionsQuery = searchFilteredQuestions
+  .select(
+    "id",
+    "prompt",
+    "explanation",
+    "difficulty",
+    "status",
+    "marks",
+    "topicId",
+    "createdAt",
+  )
+  .include("options", (options) =>
+    options
+      .select("id", "label", "position", "isCorrect")
+      .orderBy((option) => option.position.asc()),
+  )
+  .include("topic", (topic) =>
+    topic.select("name"),
+  )
+  .orderBy([
+    (question) => question.createdAt.desc(),
+    (question) => question.id.desc(),
+  ])
+  .limit(pageSize)
+  .offset(offset);
 
-    const [
-      questions,
-      total,
-      statusCounts,
-      classLevels,
-    ] = await Promise.all([
-      questionsQuery.all(),
+const [
+  questions,
+  total,
+  statusCounts,
+  classLevels,
+] = await Promise.all([
+  questionsQuery.all(),
 
-      searchFilteredQuestions.aggregate((agg) => ({
-        count: agg.count(),
-      })),
+  searchFilteredQuestions.aggregate((agg) => ({
+    count: agg.count(),
+  })),
 
-      db.orm.public.Question
-        .groupBy("status")
-        .aggregate((agg) => ({
-          count: agg.count(),
-        })),
+  db.orm.public.Question
+    .groupBy("status")
+    .aggregate((agg) => ({
+      count: agg.count(),
+    })),
 
-      db.orm.public.ClassLevel
-        .select("id", "name", "sortOrder")
-        .orderBy((classLevel) => classLevel.sortOrder.asc())
-        .all(),
-    ]);
+  db.orm.public.ClassLevel
+    .select("id", "name", "sortOrder")
+    .orderBy((classLevel) => classLevel.sortOrder.asc())
+    .all(),
+]);
 
-    const stats = {
-      total: 0,
-      draft: 0,
-      review: 0,
-      published: 0,
-      archived: 0,
+const stats = {
+  total: 0,
+  draft: 0,
+  review: 0,
+  published: 0,
+  archived: 0,
+};
+
+for (const item of statusCounts) {
+  stats[item.status] = item.count;
+  stats.total += item.count;
+}
+
+const totalPages = Math.ceil(total.count / pageSize);
+
+return NextResponse.json({
+  stats,
+  pagination: {
+    page,
+    pageSize,
+    total: total.count,
+    totalPages,
+    hasNextPage: page < totalPages,
+    hasPreviousPage: page > 1,
+  },
+  classLevels,
+  topics,
+  questions: questions.map((question) => {
+    const options = question.options.map((option) => ({
+      id: option.id,
+      label: option.label,
+      position: option.position,
+      isCorrect: option.isCorrect,
+    }));
+
+    return {
+      id: question.id,
+      prompt: question.prompt,
+      explanation: question.explanation,
+      difficulty: question.difficulty,
+      status: question.status,
+      marks: Number(question.marks),
+      topicId: question.topicId,
+      topicName: question.topic?.name ?? null,
+      optionCount: options.length,
+      correctOptionCount: options.filter(
+        (option) => option.isCorrect,
+      ).length,
+      createdAt: question.createdAt,
+      options,
     };
-
-    for (const item of statusCounts) {
-      stats[item.status] = item.count;
-      stats.total += item.count;
-    }
-
-    const totalPages = Math.ceil(
-      total.count / pageSize,
-    );
-
-    return NextResponse.json({
-      stats,
-      pagination: {
-        page,
-        pageSize,
-        total: total.count,
-        totalPages,
-        hasNextPage: page < totalPages,
-        hasPreviousPage: page > 1,
-      },
-      classLevels,
-      topics,
-      questions: questions.map((question) => ({
-        id: question.id,
-        prompt: question.prompt,
-        explanation: question.explanation,
-        difficulty: question.difficulty,
-        status: question.status,
-        marks: Number(question.marks),
-        topicId: question.topicId,
-        topicName: question.topic?.name ?? null,
-        optionCount: question.options.length,
-        correctOptionCount: question.options.filter(
-          (option) => option.isCorrect,
-        ).length,
-        createdAt: question.createdAt,
-      })),
-    });
+  }),
+});
   } catch (error) {
     console.error("Admin question listing error:", error);
 

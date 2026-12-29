@@ -17,6 +17,7 @@ import {
   Send,
   X,
   Trash2,
+  CheckCircle2,
 } from "lucide-react";
 import RichContent from "../shared/RichContent";
 
@@ -25,6 +26,13 @@ type Difficulty = "beginner" | "intermediate" | "advanced";
 interface ClassLevel {
   id: string;
   name: string;
+}
+
+interface QuestionOption {
+  id: string;
+  label: string;
+  position: number;
+  isCorrect: boolean;
 }
 
 interface Question {
@@ -38,9 +46,9 @@ interface Question {
   topicName: string | null;
   optionCount: number;
   correctOptionCount: number;
+  options: QuestionOption[];
   createdAt: string;
 }
-
 interface Topic {
   id: string;
   name: string;
@@ -835,7 +843,45 @@ const selectedPublishedIds = selectedIds.filter(
                                   </span>
                                 </div>
 
-                                <RichContent content={question.prompt}/>
+                               <RichContent content={question.prompt} />
+
+{/* Answer options */}
+<div className="mt-4 space-y-2">
+  {question.options
+    .slice()
+    .sort((a, b) => a.position - b.position)
+    .map((option) => (
+      <div
+        key={option.id}
+        className={`flex items-start gap-3 rounded-lg border p-3 ${
+          option.isCorrect
+            ? "border-emerald-300 bg-emerald-50"
+            : "border-slate-200 bg-slate-50"
+        }`}
+      >
+        <span
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+            option.isCorrect
+              ? "bg-emerald-600 text-white"
+              : "bg-white text-slate-600 border border-slate-300"
+          }`}
+        >
+          {String.fromCharCode(64 + option.position)}
+        </span>
+
+        <div className="min-w-0 flex-1 pt-0.5">
+          <RichContent content={option.label} />
+
+          {option.isCorrect && (
+            <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+              <CheckCircle2 size={14} />
+              Correct answer
+            </span>
+          )}
+        </div>
+      </div>
+    ))}
+</div>
 
                                 <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
                                   <span>{question.marks} mark(s)</span>
