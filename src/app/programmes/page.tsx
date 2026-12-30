@@ -23,7 +23,7 @@ function ProgrammesSkeleton() {
             <div className="mx-auto mt-5 h-5 max-w-xl animate-pulse rounded bg-slate-100" />
           </div>
 
-          <div className="mt-14 grid gap-6 lg:grid-cols-3">
+          <div className="mt-14 flex flex-wrap justify-center gap-6">
             {Array.from({ length: 3 }).map((_, index) => (
               <div
                 key={index}
@@ -107,7 +107,7 @@ async function ProgrammesContent() {
                 return (
                   <article
                     key={programme.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-7 transition hover:-translate-y-1 hover:shadow-xl"
+                    className="flex w-full max-w-md flex-col rounded-2xl border border-slate-200 bg-white p-7 transition hover:-translate-y-1 hover:shadow-xl"
                   >
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f8f1e4] text-navy">
                       <GraduationCap size={25} />

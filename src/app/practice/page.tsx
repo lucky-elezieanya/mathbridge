@@ -88,7 +88,7 @@ export default function PracticePage() {
 
               <div className="mt-9 flex flex-wrap gap-3">
                 <a
-                  href="#choose-class"
+                  href="/practice#choose-class"
                   className="inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3.5 text-sm font-bold text-navy-dark transition hover:bg-[#e9bd62]"
                 >
                   Start Practising <ArrowRight size={17} />
@@ -241,14 +241,14 @@ async function PracticeClassSelection() {
             </p>
           </div>
         ) : (
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 flex flex-wrap justify-center gap-6">
             {sortedClassLevels.map((classLevel) => (
               <article
                 key={classLevel.id}
-                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-[#d9bd85] hover:shadow-lg"
+                className="flex w-full max-w-md flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-[#d9bd85] hover:shadow-lg"
               >
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f8f1e4] text-navy">
-                  <GraduationCap size={25} />
+                  <GraduationCap size={45} />
                 </div>
 
                 <h2 className="mt-6 text-2xl font-extrabold text-navy">
@@ -256,9 +256,13 @@ async function PracticeClassSelection() {
                 </h2>
 
                 <p className="mt-3 flex-1 text-sm leading-7 text-slate-600">
-                  Practise mathematics questions selected for your class
-                  level.
-                </p>
+                Strengthen your mathematics skills with carefully selected practice
+                questions designed for {classLevel.name}. Test your understanding of
+                important topics, improve your problem-solving abilities, and build
+                confidence as you work through questions at different difficulty
+                levels. Practise at your own pace and track how well you understand
+                the mathematics concepts covered in {classLevel.name}.
+              </p>
 
                 <Link
                   href={`/practice/quiz?classLevel=${encodeURIComponent(classLevel.id)}`}
