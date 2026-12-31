@@ -688,24 +688,59 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    if (!isRecord(body) || body.all !== true) {
+    if (!isRecord(body)) {
       return NextResponse.json(
-        {
-          message:
-            "Confirm that you want to delete all eligible questions.",
-        },
+        { message: "Invalid deletion request." },
         { status: 400 },
       );
     }
 
+    const deleteAll = body.all === true;
+
+    let requestedIds: string[] = [];
+
+    if (deleteAll) {
+      if (body.questionIds !== undefined) {
+        return NextResponse.json(
+          { message: "Invalid deletion request." },
+          { status: 400 },
+        );
+      }
+    } else {
+      if (
+        !Array.isArray(body.questionIds) ||
+        body.questionIds.length === 0 ||
+        !body.questionIds.every(
+          (id): id is string =>
+            typeof id === "string" && id.trim().length > 0,
+        )
+      ) {
+        return NextResponse.json(
+          { message: "Select at least one valid question to delete." },
+          { status: 400 },
+        );
+      }
+
+      requestedIds = [...new Set(
+        body.questionIds.map((id) => id.trim()),
+      )];
+    }
+
     const result = await db.transaction(async (tx) => {
-      // Deliberately inspect the entire question bank.
-      // Do not apply the current page, search, or filter criteria.
-      const questions = await tx.orm.public.Question
-        .select("id")
-        .include("assessmentLinks")
-        .include("attemptQuestions")
-        .all();
+      // For delete-all, deliberately inspect the entire question bank.
+      // For delete-selected, inspect only the submitted question IDs.
+      const questions = deleteAll
+        ? await tx.orm.public.Question
+            .select("id")
+            .include("assessmentLinks")
+            .include("attemptQuestions")
+            .all()
+        : await tx.orm.public.Question
+            .where((question) => question.id.in(requestedIds))
+            .select("id")
+            .include("assessmentLinks")
+            .include("attemptQuestions")
+            .all();
 
       const eligibleIds: string[] = [];
       let protectedCount = 0;
@@ -722,28 +757,35 @@ export async function DELETE(request: NextRequest) {
         }
       }
 
-      // Delete all eligible questions in one database operation.
       if (eligibleIds.length > 0) {
         await tx.orm.public.Question
-          .where((question) =>
-            question.id.in(eligibleIds),
-          )
+          .where((question) => question.id.in(eligibleIds))
           .deleteAll();
       }
 
       return {
         deletedCount: eligibleIds.length,
         protectedCount,
+        notFoundCount: deleteAll
+          ? 0
+          : requestedIds.length - questions.length,
       };
     });
+
+    const actionLabel = deleteAll
+      ? "Eligible questions"
+      : "Selected questions";
 
     return NextResponse.json({
       message:
         result.deletedCount > 0
-          ? "Eligible questions deleted successfully."
-          : "No eligible questions were found to delete.",
+          ? `${actionLabel} deleted successfully.`
+          : deleteAll
+            ? "No eligible questions were found to delete."
+            : "No eligible selected questions were found to delete.",
       deletedCount: result.deletedCount,
       protectedCount: result.protectedCount,
+      notFoundCount: result.notFoundCount,
     });
   } catch (error) {
     console.error("Admin bulk question deletion error:", error);

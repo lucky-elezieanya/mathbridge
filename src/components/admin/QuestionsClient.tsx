@@ -119,6 +119,7 @@ function getQuestionPreview(value: string, maxLength = 320): string {
 
 type DeleteTarget =
   | { kind: "single"; question: Question }
+  | { kind: "selected"; questionIds: string[] }
   | { kind: "all" };
 
 export default function QuestionsClient() {
@@ -220,72 +221,94 @@ const toggleQuestion = (id: string) => {
     if (!isDeleting) setDeleteTarget(null);
   };
 
-  const deleteQuestionOrBank = async () => {
-    if (!deleteTarget || isDeleting || loading || updatingStatus) return;
+const deleteQuestionOrBank = async () => {
+  if (!deleteTarget || isDeleting || loading || updatingStatus) return;
 
-    const target = deleteTarget;
-    setIsDeleting(true);
-    setError("");
-    setActionMessage("");
+  const target = deleteTarget;
 
-    try {
-      const response = await fetch(
-        target.kind === "single"
-          ? `/api/admin/questions/${target.question.id}`
-          : "/api/admin/questions",
-        {
-          method: "DELETE",
-          ...(target.kind === "all"
-            ? {
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ all: true }),
-              }
-            : {}),
-        },
-      );
+  setIsDeleting(true);
+  setError("");
+  setActionMessage("");
 
-      const result: {
-        message?: string;
-        deletedCount?: number;
-        protectedCount?: number;
-        deleted?: boolean;
-      } = await response.json();
+  try {
+    const isSingle = target.kind === "single";
 
-      if (!response.ok) {
-        throw new Error(result.message ?? "Unable to delete question(s).");
-      }
+    const response = await fetch(
+      isSingle
+        ? `/api/admin/questions/${target.question.id}`
+        : "/api/admin/questions",
+      {
+        method: "DELETE",
+        ...(!isSingle
+          ? {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(
+                target.kind === "all"
+                  ? { all: true }
+                  : { questionIds: target.questionIds },
+              ),
+            }
+          : {}),
+      },
+    );
 
-      setDeleteTarget(null);
-      setSelectedIds([]);
-      setSelectedStatuses({});
+    const result: {
+      message?: string;
+      deletedCount?: number;
+      protectedCount?: number;
+      deleted?: boolean;
+    } = await response.json();
 
-      const deletedCount =
-        result.deletedCount ?? (result.deleted ? 1 : target.kind === "single" ? 1 : 0);
-      const protectedCount = result.protectedCount ?? 0;
+    if (!response.ok) {
+      throw new Error(result.message ?? "Unable to delete question(s).");
+    }
+
+    setDeleteTarget(null);
+    setSelectedIds([]);
+    setSelectedStatuses({});
+
+    const deletedCount =
+      result.deletedCount ??
+      (result.deleted
+        ? 1
+        : target.kind === "single"
+          ? 1
+          : 0);
+
+    const protectedCount = result.protectedCount ?? 0;
+
+    if (target.kind === "single") {
+      setActionMessage(result.message ?? "Question deleted successfully.");
+    } else {
+      const actionLabel =
+        target.kind === "selected" ? "selected question(s)" : "question(s)";
 
       setActionMessage(
-        target.kind === "single"
-          ? result.message ?? "Question deleted successfully."
-          : `${deletedCount.toLocaleString()} question(s) deleted successfully.${
-              protectedCount > 0
-                ? ` ${protectedCount.toLocaleString()} question(s) were preserved because they are linked to assessments or learner attempts.`
-                : ""
-            }`,
+        `${deletedCount.toLocaleString()} ${actionLabel} deleted successfully.${
+          protectedCount > 0
+            ? ` ${protectedCount.toLocaleString()} question(s) were preserved because they are linked to assessments or learner attempts.`
+            : ""
+        }`,
       );
-
-      if (target.kind === "single" && data?.questions.length === 1 && page > 1) {
-        setPage((current) => Math.max(1, current - 1));
-      } else {
-        await loadQuestions();
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to delete question(s).",
-      );
-    } finally {
-      setIsDeleting(false);
     }
-  };
+
+    if (
+      target.kind === "single" &&
+      data?.questions.length === 1 &&
+      page > 1
+    ) {
+      setPage((current) => Math.max(1, current - 1));
+    } else {
+      await loadQuestions();
+    }
+  } catch (err) {
+    setError(
+      err instanceof Error ? err.message : "Unable to delete question(s).",
+    );
+  } finally {
+    setIsDeleting(false);
+  }
+};
 
   const updateQuestionStatus = async (
     targetStatus: QuestionStatus,
@@ -743,6 +766,25 @@ const selectedPublishedIds = selectedIds.filter(
                           <Trash2 size={14} />
                           Delete all questions
                         </button>
+                        <button
+  type="button"
+  disabled={
+    selectedIds.length === 0 ||
+    updatingStatus ||
+    isDeleting ||
+    loading
+  }
+  onClick={() =>
+    setDeleteTarget({
+      kind: "selected",
+      questionIds: [...selectedIds],
+    })
+  }
+  className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+>
+  <Trash2 size={14} />
+  Delete selected ({selectedIds.length})
+</button>
 
                         <button
                           type="button"
@@ -1067,44 +1109,58 @@ const selectedPublishedIds = selectedIds.filter(
                 </section>
             </div>
 
-      <DeleteConfirmationModal
-        isOpen={deleteTarget !== null}
-        title={
-          deleteTarget?.kind === "all"
-            ? "Delete all eligible questions?"
-            : "Delete this question?"
-        }
-        description={
-          deleteTarget?.kind === "all"
-            ? "This permanently deletes every question in the question bank that has never been assigned to an assessment or used in a learner attempt. It is not limited by the current search, filters, or page."
-            : "This permanently deletes the selected question and its answer options and curriculum links."
-        }
-        itemName={
-          deleteTarget?.kind === "single"
-            ? getQuestionPreview(deleteTarget.question.prompt, 180)
-            : deleteTarget?.kind === "all"
-              ? `${data?.stats.total.toLocaleString() ?? "All"} questions in the question bank`
-              : undefined
-        }
-        itemDetails={
-          deleteTarget?.kind === "single"
-            ? `${deleteTarget.question.topicName} · ${deleteTarget.question.status} · ${deleteTarget.question.id}`
-            : deleteTarget?.kind === "all"
-              ? "Questions with assessment or learner-attempt history will be preserved."
-              : undefined
-        }
-        warningMessage={
-          deleteTarget?.kind === "all"
-            ? "This action cannot be undone. Questions referenced by assessments or learner attempts will be skipped to protect assessment records and historical results. Media files still referenced elsewhere will be preserved."
-            : "Questions already used in an assessment or learner attempt cannot be deleted. Media files referenced by other questions or historical attempts will be preserved."
-        }
-        confirmLabel={
-          deleteTarget?.kind === "all" ? "Delete all eligible" : "Delete question"
-        }
-        isDeleting={isDeleting}
-        onConfirm={() => void deleteQuestionOrBank()}
-        onClose={closeDeleteModal}
-      />
+     <DeleteConfirmationModal
+  isOpen={deleteTarget !== null}
+  title={
+    deleteTarget?.kind === "all"
+      ? "Delete all eligible questions?"
+      : deleteTarget?.kind === "selected"
+        ? "Delete selected questions?"
+        : "Delete this question?"
+  }
+  description={
+    deleteTarget?.kind === "all"
+      ? "This permanently deletes every eligible question in the question bank. This action is not limited by the current search, filters, or page."
+      : deleteTarget?.kind === "selected"
+        ? "This permanently deletes only the questions you selected. Questions not selected will remain in the question bank."
+        : "This permanently deletes the selected question and its answer options and curriculum links."
+  }
+  itemName={
+    deleteTarget?.kind === "single"
+      ? getQuestionPreview(deleteTarget.question.prompt, 180)
+      : deleteTarget?.kind === "selected"
+        ? `${deleteTarget.questionIds.length.toLocaleString()} selected question(s)`
+        : deleteTarget?.kind === "all"
+          ? `${data?.stats.total.toLocaleString() ?? "All"} questions in the question bank`
+          : undefined
+  }
+  itemDetails={
+    deleteTarget?.kind === "single"
+      ? `${deleteTarget.question.topicName} · ${deleteTarget.question.status} · ${deleteTarget.question.id}`
+      : deleteTarget?.kind === "selected"
+        ? "Only the selected question IDs will be submitted for deletion."
+        : deleteTarget?.kind === "all"
+          ? "Questions with assessment or learner-attempt history will be preserved."
+          : undefined
+  }
+  warningMessage={
+    deleteTarget?.kind === "all"
+      ? "This action cannot be undone. Questions referenced by assessments or learner attempts will be skipped to protect assessment records and historical results. Media files still referenced elsewhere will be preserved."
+      : deleteTarget?.kind === "selected"
+        ? "This action cannot be undone. Selected questions referenced by assessments or learner attempts will be skipped. Unselected questions will not be affected."
+        : "Questions already used in an assessment or learner attempt cannot be deleted. Media files referenced by other questions or historical attempts will be preserved."
+  }
+  confirmLabel={
+    deleteTarget?.kind === "all"
+      ? "Delete all eligible"
+      : deleteTarget?.kind === "selected"
+        ? "Delete selected"
+        : "Delete question"
+  }
+  isDeleting={isDeleting}
+  onConfirm={() => void deleteQuestionOrBank()}
+  onClose={closeDeleteModal}
+/>
 
     </main>
   );
