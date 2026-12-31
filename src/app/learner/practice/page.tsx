@@ -5,10 +5,10 @@ import { redirect } from "next/navigation";
 import {
   BookOpen,
   Clock,
-  GraduationCap,
   Layers,
   ClipboardCheck,
   ArrowRight,
+   LayoutDashboard,
 } from "lucide-react";
 
 import { getCurrentLearner } from "@/lib/auth";
@@ -77,28 +77,6 @@ async function PracticeDashboardContent() {
 
   return (
     <>
-      <header className="rounded-2xl bg-blue-700 px-6 py-8 text-white sm:px-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
-            <GraduationCap size={27} />
-          </div>
-
-          <div>
-            <p className="text-sm font-medium text-blue-100">
-              MathBridge Academy
-            </p>
-            <h1 className="text-2xl font-bold sm:text-3xl">
-              Welcome, {learner.fullName}
-            </h1>
-          </div>
-        </div>
-
-        <p className="mt-5 max-w-2xl text-sm leading-6 text-blue-100">
-          Your mathematics learning space. Choose a practice mode to strengthen
-          your skills and prepare for your examinations.
-        </p>
-      </header>
-
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <p className="text-sm font-medium text-slate-500">
           Your learning profile
@@ -133,14 +111,24 @@ async function PracticeDashboardContent() {
       </section>
 
       <section>
-        <div className="mb-5">
-          <h2 className="text-xl font-bold text-slate-900">
-            Mathematics practice
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Select a practice mode to get started.
-          </p>
-        </div>
+       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <h2 className="text-xl font-bold text-slate-900">
+      Mathematics practice
+    </h2>
+    <p className="mt-1 text-sm text-slate-500">
+      Select a practice mode to get started.
+    </p>
+  </div>
+
+  <Link
+    href="/learner"
+    className="inline-flex w-fit items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+  >
+    <LayoutDashboard size={17} />
+    Learner dashboard
+  </Link>
+</div>
 
         <div className="grid gap-5 sm:grid-cols-2">
           {practiceModes.map((mode) => {

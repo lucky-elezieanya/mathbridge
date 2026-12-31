@@ -3,6 +3,7 @@ import { or } from "@prisma/orm-postgres/orm-client";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/prisma/db";
 import { getCurrentAdmin } from "@/lib/auth";
+import bcrypt from "bcryptjs";
 
 const allowedPageSizes = [10, 20, 50, 100];
 
@@ -77,24 +78,10 @@ export async function GET(request: NextRequest) {
             .all()
         : [];
 
-    const classLevelIds = [
-      ...new Set(
-        profiles
-          .map((profile) => profile.currentClassLevelId)
-          .filter(
-            (id): id is NonNullable<typeof id> => id !== null,
-          ),
-      ),
-    ];
-
-    // Fetch class levels in one query.
-    const classLevels =
-      classLevelIds.length > 0
-        ? await db.orm.public.ClassLevel
-            .where((level) => level.id.in(classLevelIds))
-            .select("id", "name")
-            .all()
-        : [];
+   const classLevels = await db.orm.public.ClassLevel
+  .select("id", "name", "sortOrder")
+  .orderBy((level) => level.sortOrder.asc())
+  .all();
 
     const profileMap = new Map(
       profiles.map((profile) => [profile.userId, profile]),
@@ -134,6 +121,178 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       { message: "Unable to load learners." },
+      { status: 500 },
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  await connection();
+
+  try {
+    const admin = await getCurrentAdmin();
+
+    if (!admin) {
+      return NextResponse.json(
+        { message: "Unauthorized." },
+        { status: 401 },
+      );
+    }
+
+    // Reject cross-origin requests.
+    const origin = request.headers.get("origin");
+
+    if (origin && origin !== request.nextUrl.origin) {
+      return NextResponse.json(
+        { message: "Invalid request origin." },
+        { status: 403 },
+      );
+    }
+
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { message: "Invalid request body." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      typeof body !== "object" ||
+      body === null ||
+      Array.isArray(body)
+    ) {
+      return NextResponse.json(
+        { message: "Invalid request body." },
+        { status: 400 },
+      );
+    }
+
+    const {
+      fullName,
+      email,
+      password,
+      classLevelId,
+    } = body as Record<string, unknown>;
+
+    if (
+      typeof fullName !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      typeof classLevelId !== "string"
+    ) {
+      return NextResponse.json(
+        { message: "All learner account fields are required." },
+        { status: 400 },
+      );
+    }
+
+    const normalizedName = fullName.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedClassLevelId = classLevelId.trim();
+
+    if (
+      !normalizedName ||
+      !normalizedEmail ||
+      !password ||
+      !normalizedClassLevelId
+    ) {
+      return NextResponse.json(
+        { message: "All learner account fields are required." },
+        { status: 400 },
+      );
+    }
+
+    if (normalizedName.length > 150) {
+      return NextResponse.json(
+        { message: "Full name must not exceed 150 characters." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      normalizedEmail.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
+    ) {
+      return NextResponse.json(
+        { message: "Enter a valid email address." },
+        { status: 400 },
+      );
+    }
+
+    if (password.length < 8 || password.length > 72) {
+      return NextResponse.json(
+        { message: "Password must be between 8 and 72 characters." },
+        { status: 400 },
+      );
+    }
+
+    const [existingUser, classLevel] = await Promise.all([
+      db.orm.public.User
+        .where({ email: normalizedEmail })
+        .select("id")
+        .first(),
+
+      db.orm.public.ClassLevel
+        .where({ id: normalizedClassLevelId })
+        .select("id", "name")
+        .first(),
+    ]);
+
+    if (existingUser) {
+      return NextResponse.json(
+        { message: "An account with this email address already exists." },
+        { status: 409 },
+      );
+    }
+
+    if (!classLevel) {
+      return NextResponse.json(
+        { message: "The selected class level does not exist." },
+        { status: 400 },
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const learner = await db.transaction(async (tx) => {
+      const user = await tx.orm.public.User.create({
+        fullName: normalizedName,
+        email: normalizedEmail,
+        passwordHash,
+        role: "learner",
+        isActive: true,
+      });
+
+      await tx.orm.public.LearnerProfile.create({
+        userId: user.id,
+        currentClassLevelId: classLevel.id,
+      });
+
+      return {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        isActive: user.isActive,
+        classLevel: classLevel.name,
+      };
+    });
+
+    return NextResponse.json(
+      {
+        message: "Learner account created successfully.",
+        learner,
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    console.error("Admin learner creation error:", error);
+
+    return NextResponse.json(
+      { message: "Unable to create learner account." },
       { status: 500 },
     );
   }

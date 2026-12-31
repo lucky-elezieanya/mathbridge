@@ -7,6 +7,8 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Eye,
+  EyeOff,
   Loader2,
   Plus,
   RefreshCw,
@@ -67,6 +69,10 @@ export default function LearnersClient() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+const [confirmPassword, setConfirmPassword] = useState("");
+const [showPassword, setShowPassword] = useState(false);
+const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const [classLevelId, setClassLevelId] = useState("");
   const [learnerToDelete, setLearnerToDelete] =
   useState<Learner | null>(null);
@@ -136,9 +142,13 @@ const [deletingLearnerId, setDeletingLearnerId] =
   }, [loadLearners, search]);
 
   const handleCreateLearner = async (
-    event: React.FormEvent<HTMLFormElement>,
+    event: React.SubmitEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
+    if (password !== confirmPassword) {
+  setError("Passwords do not match.");
+  return;
+}
 
     setCreating(true);
     setError("");
@@ -177,6 +187,9 @@ const [deletingLearnerId, setDeletingLearnerId] =
       setEmail("");
       setPassword("");
       setClassLevelId("");
+      setConfirmPassword("");
+      setShowPassword(false);
+      setShowConfirmPassword(false);
       setShowForm(false);
       setSearch("");
       setPage(1);
@@ -426,23 +439,88 @@ const [deletingLearnerId, setDeletingLearnerId] =
                     Temporary password
                   </label>
 
-                  <input
-                    id="learner-password"
-                    type="password"
-                    required
-                    minLength={8}
-                    maxLength={72}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="At least 8 characters"
-                    autoComplete="new-password"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
+                  <div className="relative">
+                    <input
+                      id="learner-password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={8}
+                      maxLength={72}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      placeholder="At least 8 characters"
+                      autoComplete="new-password"
+                      className="w-full rounded-lg border border-slate-300 py-2.5 pl-3 pr-11 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((current) => !current)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-800"
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
 
                   <p className="mt-1.5 text-xs text-slate-500">
-                    Share this password securely with the learner.
+                    Use at least 8 characters. Share this password securely with the learner.
                   </p>
                 </div>
+                <div>
+  <label
+    htmlFor="learner-confirm-password"
+    className="mb-1.5 block text-sm font-medium text-slate-700"
+  >
+    Confirm password
+  </label>
+
+  <div className="relative">
+    <input
+      id="learner-confirm-password"
+      type={showConfirmPassword ? "text" : "password"}
+      required
+      minLength={8}
+      maxLength={72}
+      value={confirmPassword}
+      onChange={(event) => setConfirmPassword(event.target.value)}
+      placeholder="Enter the password again"
+      autoComplete="new-password"
+      className="w-full rounded-lg border border-slate-300 py-2.5 pl-3 pr-11 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+    />
+
+    <button
+      type="button"
+      onClick={() =>
+        setShowConfirmPassword((current) => !current)
+      }
+      aria-label={
+        showConfirmPassword ? "Hide confirm password" : "Show confirm password"
+      }
+      className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-800"
+    >
+      {showConfirmPassword ? (
+        <EyeOff size={18} />
+      ) : (
+        <Eye size={18} />
+      )}
+    </button>
+  </div>
+
+  {confirmPassword && (
+    <p
+      className={`mt-1.5 text-xs ${
+        password === confirmPassword
+          ? "text-emerald-600"
+          : "text-red-600"
+      }`}
+    >
+      {password === confirmPassword
+        ? "Passwords match."
+        : "Passwords do not match."}
+    </p>
+  )}
+</div>
 
                 <div>
                   <label
@@ -488,14 +566,16 @@ const [deletingLearnerId, setDeletingLearnerId] =
 
                 <button
                   type="submit"
-                  disabled={
-                    creating ||
-                    classLevels.length === 0 ||
-                    !fullName.trim() ||
-                    !email.trim() ||
-                    !password ||
-                    !classLevelId
-                  }
+                disabled={
+                  creating ||
+                  classLevels.length === 0 ||
+                  !fullName.trim() ||
+                  !email.trim() ||
+                  !password ||
+                  !confirmPassword ||
+                  password !== confirmPassword ||
+                  !classLevelId
+                }
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {creating ? (
