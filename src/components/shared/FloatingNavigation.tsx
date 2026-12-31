@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 
 export default function FloatingNavigation() {
   return (
-  <section>
+  <section className="z-9999">
               {/* Floating page navigation */}
       <div className="fixed bottom-6 right-5 z-50 flex flex-col gap-2 sm:right-7">
             <button
