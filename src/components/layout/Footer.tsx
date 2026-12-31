@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { GraduationCap } from "lucide-react";
-import { connection } from "next/server";
 import { Suspense } from "react";
 
 async function Copyright() {
-  await connection();
+  
   const currentYear = new Date().getFullYear();
 
   return (
