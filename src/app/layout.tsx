@@ -40,7 +40,7 @@ export default function RootLayout({
         {children}
 
           </div>
-          <div className="fixed right-0 top-[60%] z-9999 translate-y-[-80%]">
+          <div className="fixed right-0 top-[60%] z-9999 -translate-y-3/4">
   <FloatingNavigation />
 </div>
 
