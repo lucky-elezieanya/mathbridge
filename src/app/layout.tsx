@@ -35,11 +35,15 @@ export default function RootLayout({
           {/* Navigation */}
         <Navbar/>
         <div className="min-h-screen">
+          <div>
 
         {children}
-          <div className="fixed right-0 top-[70%] z-[9999] -translate-y-1/2">a    
-          <FloatingNavigation />
-           </div> 
+
+          </div>
+          <div className="fixed right-0 top-[60%] z-9999 translate-y-[-80%]">
+  <FloatingNavigation />
+</div>
+
         </div>
             <Footer />
       </body>
